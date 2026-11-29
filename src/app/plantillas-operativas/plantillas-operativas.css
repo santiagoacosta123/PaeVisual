@@ -137,6 +137,49 @@
   font-weight: 800;
 }
 
+.kardex-badge-menu {
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font-size: 8px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.kardex-select-menu {
+  width: 40px;
+  max-width: 100%;
+  padding: 1px 2px;
+  font-size: 8px;
+  font-weight: 700;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.kardex-select-menu:focus {
+  outline: none;
+  border-color: #f5b81f;
+  background: #fffbeb;
+}
+
+.only-print {
+  display: none;
+}
+
+@media print {
+  .only-print {
+    display: inline !important;
+  }
+}
+
 /* Header oficial de las planillas en pantalla */
 .hoja-oficial-preview {
   background: #ffffff;

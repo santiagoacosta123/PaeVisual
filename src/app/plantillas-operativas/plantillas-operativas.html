@@ -80,25 +80,44 @@
       </button>
     </nav>
 
-    <!-- BARRA DE CONFIGURACIÓN Y FILTROS POR FECHAS (Para las Planillas) -->
-    <section *ngIf="pestanaActiva !== 'historial'" class="fx-panel p-4 sm:p-5 no-print" aria-label="Filtros de Fechas y Sincronización">
-      <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3">
+    <!-- BARRA DE CONFIGURACIÓN Y FILTROS POR MINUTA O RANGO DE FECHAS -->
+    <section *ngIf="pestanaActiva !== 'historial'" class="fx-panel p-4 sm:p-5 no-print" aria-label="Filtros de Minutas y Fechas">
+      <!-- Selector de Modo -->
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+          <button type="button"
+            (click)="alCambiarModoFiltro('minuta')"
+            [class]="modoFiltroFecha === 'minuta'
+              ? 'rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-slate-900 shadow-xs'
+              : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900'">
+            Por Minuta
+          </button>
+          <button type="button"
+            (click)="alCambiarModoFiltro('rango')"
+            [class]="modoFiltroFecha === 'rango'
+              ? 'rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-slate-900 shadow-xs'
+              : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900'">
+            Por Rango de Fechas
+          </button>
+        </div>
 
-        <!-- Fecha Inicio (Semana 1) -->
+        <label *ngIf="modoFiltroFecha === 'rango'" class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <input type="checkbox" [(ngModel)]="permitirRangoDistinto4Semanas" (change)="validarYAplicarRangoManual()"
+            class="h-4 w-4 rounded border-slate-300 text-[#F5B81F] focus:ring-[#F5B81F]" />
+          La minuta ya no es de 4 semanas hábiles (permitir otro rango)
+        </label>
+      </div>
+
+      <!-- Modo Por Minuta -->
+      <div *ngIf="modoFiltroFecha === 'minuta'" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
         <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
-          Fecha Inicio (Semana 1)
-          <input type="date" [(ngModel)]="fechaInicioPlanilla" (change)="alCambiarPeriodoOFecha()"
-            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none" />
+          Seleccionar Minuta (4 semanas, Lun a Vie)
+          <select [(ngModel)]="minutaSeleccionadaNumero" (ngModelChange)="aplicarMinutaSeleccionada(true)"
+            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none">
+            <option *ngFor="let m of minutasDisponibles" [ngValue]="m.numero">{{ m.label }}</option>
+          </select>
         </label>
 
-        <!-- Fecha Fin (Semana 4) -->
-        <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
-          Fecha Fin (Semana 4)
-          <input type="date" [(ngModel)]="fechaFinPlanilla" (change)="alCambiarPeriodoOFecha()"
-            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none" />
-        </label>
-
-        <!-- Selector de Sede -->
         <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
           Sede a Generar
           <select [(ngModel)]="sedeFiltro" (change)="alCambiarPeriodoOFecha()"
@@ -107,8 +126,35 @@
             <option *ngFor="let s of sedesDisponibles" [ngValue]="s.id">{{ s.nombre }} ({{ s.cupos }} cupos)</option>
           </select>
         </label>
-
       </div>
+
+      <!-- Modo Por Rango de Fechas -->
+      <div *ngIf="modoFiltroFecha === 'rango'" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3">
+        <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
+          Fecha Inicio
+          <input type="date" [(ngModel)]="fechaInicioPlanilla" (change)="validarYAplicarRangoManual()"
+            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none" />
+        </label>
+
+        <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
+          Fecha Fin
+          <input type="date" [(ngModel)]="fechaFinPlanilla" (change)="validarYAplicarRangoManual()"
+            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none" />
+        </label>
+
+        <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
+          Sede a Generar
+          <select [(ngModel)]="sedeFiltro" (change)="alCambiarPeriodoOFecha()"
+            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none">
+            <option [ngValue]="'Todas'">Todas las sedes</option>
+            <option *ngFor="let s of sedesDisponibles" [ngValue]="s.id">{{ s.nombre }} ({{ s.cupos }} cupos)</option>
+          </select>
+        </label>
+      </div>
+
+      <p *ngIf="avisoRangoFechas" class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
+        {{ avisoRangoFechas }}
+      </p>
     </section>
 
     <!-- Indicador de carga de planillas -->
@@ -456,33 +502,65 @@
           </div>
         </header>
 
+        <!-- RESUMEN Y GUÍA DEL KÁRDEX -->
+        <div *ngIf="kar.diasCalendario && kar.diasCalendario.length > 0"
+          class="no-print mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-950">
+          <div class="flex flex-wrap items-center gap-3">
+            <span><strong>Días con menú aplicado:</strong> {{ contarDiasConMenuKardex() }} / 20</span>
+            <span *ngIf="(kar.totalAtendido || 0) > 0"><strong>Raciones atendidas (asistencia real):</strong> {{ kar.totalAtendido }}</span>
+          </div>
+          <span class="text-[10.5px] text-amber-900/90">
+            Los días aprobados se calculan por receta y gramaje por grado; en los días sin menú puedes seleccionar <strong>M1–M20</strong> directamente en la cabecera.
+          </span>
+        </div>
+
         <!-- TABLA KARDEX COMPLETA (SEMANA 1 A 4: L-M-M-J-V) -->
         <div class="tabla-oficial-wrap" style="max-height: 600px; overflow-y: auto;">
           <table class="tabla-oficial tabla-kardex" style="font-size: 10px;">
             <thead style="position: sticky; top: 0; z-index: 2; background: #fff;">
               <tr>
                 <th colspan="4" style="background: #e0f2fe; text-align: center;">ENTRADA</th>
-                <th rowspan="2" style="width: 14%; text-align: left; background: #f8fafc;">ALIMENTO</th>
+                <th rowspan="3" style="width: 14%; text-align: left; background: #f8fafc;">ALIMENTO</th>
                 <th colspan="5" class="col-semana" style="text-align: center;">SEMANA 1</th>
                 <th colspan="5" class="col-semana" style="text-align: center;">SEMANA 2</th>
                 <th colspan="5" class="col-semana" style="text-align: center;">SEMANA 3</th>
                 <th colspan="5" class="col-semana" style="text-align: center;">SEMANA 4</th>
-                <th rowspan="2" style="background: #fee2e2; color: #991b1b; text-align: right; width: 6%;">TOTAL SALIDAS</th>
-                <th rowspan="2" style="background: #dcfce7; color: #166534; text-align: right; width: 6%;">SALDO DEL MES</th>
+                <th rowspan="3" style="background: #fee2e2; color: #991b1b; text-align: right; width: 6%;">TOTAL SALIDAS</th>
+                <th rowspan="3" style="background: #dcfce7; color: #166534; text-align: right; width: 6%;">SALDO DEL MES</th>
               </tr>
               <tr style="font-size: 9px;">
-                <th style="width: 5%;">FECHA</th>
-                <th style="width: 5%;">MENÚ</th>
-                <th style="width: 5%;">CANT.</th>
-                <th style="width: 4%;">UND.</th>
-                <!-- S1 -->
-                <th>L</th><th>M</th><th>M</th><th>J</th><th>V</th>
-                <!-- S2 -->
-                <th>L</th><th>M</th><th>M</th><th>J</th><th>V</th>
-                <!-- S3 -->
-                <th>L</th><th>M</th><th>M</th><th>J</th><th>V</th>
-                <!-- S4 -->
-                <th>L</th><th>M</th><th>M</th><th>J</th><th>V</th>
+                <th rowspan="2" style="width: 5%;">FECHA</th>
+                <th rowspan="2" style="width: 5%;">MENÚ</th>
+                <th rowspan="2" style="width: 5%;">CANT.</th>
+                <th rowspan="2" style="width: 4%;">UND.</th>
+                <!-- S1..S4 DÍAS + FECHA CORTA -->
+                <th *ngFor="let dia of (kar.diasCalendario || [])"
+                  [title]="(dia.fecha || '') + (dia.raciones > 0 ? ' · ' + dia.raciones + ' niños presentes' : ' · Sin asistencia registrada')">
+                  <div>{{ dia.diaSemana }}</div>
+                  <div *ngIf="dia.fechaCorta" style="font-size: 7.5px; font-weight: 600; color: #64748b;">{{ dia.fechaCorta }}</div>
+                </th>
+              </tr>
+              <tr style="font-size: 8px; background: #fffbeb;">
+                <th *ngFor="let dia of (kar.diasCalendario || [])" style="padding: 2px 1px; vertical-align: middle;">
+                  <ng-container *ngIf="dia.origen === 'MINUTA' || dia.origen === 'SALIDA_REAL'; else selectorMenuDiaTpl">
+                    <span class="kardex-badge-menu"
+                      [title]="(dia.menusDelDia.length > 0 ? dia.menusDelDia.join(' + ') : 'Consumo real') + (dia.raciones > 0 ? ' (' + dia.raciones + ' niños)' : '')">
+                      {{ dia.menuEtiqueta || 'Real' }}
+                    </span>
+                  </ng-container>
+                  <ng-template #selectorMenuDiaTpl>
+                    <select class="kardex-select-menu no-print"
+                      [ngModel]="dia.menuSeleccionado"
+                      (ngModelChange)="alSeleccionarMenuDiaKardex(dia.diaIdx, $event)"
+                      [title]="dia.menusDelDia.length > 0 ? dia.menusDelDia.join(' + ') : 'Seleccionar menú para ' + (dia.fechaCorta || 'este día')">
+                      <option value="">—</option>
+                      <option *ngFor="let op of (kar.catalogoMenus || [])" [value]="op.etiqueta">
+                        {{ op.etiqueta }}
+                      </option>
+                    </select>
+                    <span class="only-print" style="font-size: 7px; font-weight: 700;">{{ dia.menuEtiqueta || '—' }}</span>
+                  </ng-template>
+                </th>
               </tr>
             </thead>
             <tbody>

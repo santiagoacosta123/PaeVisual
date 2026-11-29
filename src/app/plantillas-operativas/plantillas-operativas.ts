@@ -111,8 +111,21 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
   fechaDesde = '';
   fechaHasta = '';
 
-  // Selector de Periodos y Fechas de las Planillas
-  periodoSeleccionado = 'PRIMERA';
+  // Selector de Minutas y Fechas de las Planillas
+  modoFiltroFecha: 'minuta' | 'rango' = 'minuta';
+  minutasDisponibles: Array<{
+    numero: number;
+    label: string;
+    fechaInicio: string;
+    fechaFin: string;
+  }> = [];
+  minutaSeleccionadaNumero = 1;
+  permitirRangoDistinto4Semanas = false;
+  avisoRangoFechas = '';
+  fechaInicioContratoRef = '2026-02-09';
+  fechaFinContratoRef = '2026-12-11';
+
+  periodoSeleccionado = 'MINUTA_1';
   periodosDisponibles: string[] = ['PRIMERA', 'SEGUNDA', 'TERCERA', 'CUARTA', 'QUINTA', 'SEXTA'];
   fechaInicioPlanilla = this.calcularInicioPeriodoActual();
   fechaFinPlanilla = this.hoyISO();
@@ -312,8 +325,159 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
     });
   }
 
-  alCambiarPeriodoOFecha(): void {
+  private parsearISOLocal(iso: string): Date {
+    const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+    return new Date(y || 2026, (m || 1) - 1, d || 1, 12, 0, 0);
+  }
+
+  private sumarDias(fecha: Date, dias: number): Date {
+    const copy = new Date(fecha.getTime());
+    copy.setDate(copy.getDate() + dias);
+    return copy;
+  }
+
+  private formatearCorto(iso: string): string {
+    const d = this.parsearISOLocal(iso);
+    const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    return `${String(d.getDate()).padStart(2, '0')} ${meses[d.getMonth()]}`;
+  }
+
+  formatearFechaLarga(iso: string): string {
+    if (!iso) return '';
+    const d = this.parsearISOLocal(iso);
+    const meses = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+    return `${String(d.getDate()).padStart(2, '0')} de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
+  }
+
+  private inicializarMinutasDesdeContrato(): void {
+    const inicioContrato = this.parsearISOLocal(this.fechaInicioContratoRef);
+    const finContrato = this.parsearISOLocal(this.fechaFinContratoRef);
+    const hoy = new Date();
+    const limite = finContrato.getTime() > hoy.getTime() ? finContrato : this.sumarDias(hoy, 28);
+
+    const minutas: Array<{ numero: number; label: string; fechaInicio: string; fechaFin: string }> = [];
+    let num = 1;
+    let cursorInicio = new Date(inicioContrato.getTime());
+
+    // Si el contrato inicia en sábado o domingo, mover al lunes siguiente
+    if (cursorInicio.getDay() === 6) cursorInicio = this.sumarDias(cursorInicio, 2);
+    else if (cursorInicio.getDay() === 0) cursorInicio = this.sumarDias(cursorInicio, 1);
+
+    while (cursorInicio.getTime() <= limite.getTime() && num <= 30) {
+      // Viernes de esa primera semana + 3 semanas (21 días) = Viernes de la semana 4
+      const dow = cursorInicio.getDay(); // 1..5
+      const diasHastaViernesSem1 = 5 - dow;
+      const viernesSem4 = this.sumarDias(cursorInicio, diasHastaViernesSem1 + 21);
+
+      const fIniISO = this.isoDe(cursorInicio);
+      const fFinISO = this.isoDe(viernesSem4);
+      minutas.push({
+        numero: num,
+        label: `Minuta N° ${num} (${this.formatearCorto(fIniISO)} – ${this.formatearCorto(fFinISO)})`,
+        fechaInicio: fIniISO,
+        fechaFin: fFinISO,
+      });
+
+      // Siguiente minuta inicia el lunes siguiente (viernes + 3 días)
+      cursorInicio = this.sumarDias(viernesSem4, 3);
+      num++;
+    }
+
+    this.minutasDisponibles = minutas;
+    if (minutas.length === 0) return;
+
+    // Detectar qué minuta corresponde a hoy (la que se está creando actualmente) y elegir la anterior (N - 1)
+    const hoyISO = this.hoyISO();
+    let idxActual = minutas.findIndex(m => hoyISO >= m.fechaInicio && hoyISO <= m.fechaFin);
+    if (idxActual === -1) {
+      const idxSiguiente = minutas.findIndex(m => m.fechaInicio > hoyISO);
+      idxActual = idxSiguiente !== -1 ? idxSiguiente : minutas.length - 1;
+    }
+
+    const idxAnterior = Math.max(0, idxActual - 1);
+    const minutaPorDefecto = minutas[idxAnterior];
+    this.minutaSeleccionadaNumero = minutaPorDefecto.numero;
+    if (this.modoFiltroFecha === 'minuta') {
+      this.aplicarMinutaSeleccionada(false);
+      this.cargarPlanillas(true);
+    }
+  }
+
+  alCambiarModoFiltro(nuevoModo: 'minuta' | 'rango'): void {
+    this.modoFiltroFecha = nuevoModo;
+    this.avisoRangoFechas = '';
+    if (nuevoModo === 'minuta') {
+      this.aplicarMinutaSeleccionada(true);
+    } else {
+      this.validarYAplicarRangoManual();
+    }
+  }
+
+  aplicarMinutaSeleccionada(recargar = true): void {
+    const m = this.minutasDisponibles.find(x => x.numero === Number(this.minutaSeleccionadaNumero));
+    if (!m) return;
+    this.fechaInicioPlanilla = m.fechaInicio;
+    this.fechaFinPlanilla = m.fechaFin;
+    this.periodoSeleccionado = `MINUTA_${m.numero}`;
+    this.avisoRangoFechas = '';
+    if (recargar) {
+      this.cargarPlanillas(true);
+    }
+  }
+
+  private contarDiasHabiles(inicioISO: string, finISO: string): number {
+    if (!inicioISO || !finISO || finISO < inicioISO) return 0;
+    const cur = this.parsearISOLocal(inicioISO);
+    const end = this.parsearISOLocal(finISO);
+    let habiles = 0;
+    while (cur.getTime() <= end.getTime()) {
+      const dow = cur.getDay();
+      if (dow >= 1 && dow <= 5) habiles++;
+      cur.setDate(cur.getDate() + 1);
+      if (habiles > 200) break;
+    }
+    return habiles;
+  }
+
+  private calcularTope4SemanasHabiles(inicioISO: string): string {
+    const cur = this.parsearISOLocal(inicioISO);
+    let habiles = 0;
+    while (habiles < 20) {
+      const dow = cur.getDay();
+      if (dow >= 1 && dow <= 5) {
+        habiles++;
+        if (habiles === 20) break;
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+    return this.isoDe(cur);
+  }
+
+  validarYAplicarRangoManual(): void {
+    this.avisoRangoFechas = '';
+    if (this.fechaInicioPlanilla && this.fechaFinPlanilla && this.fechaFinPlanilla < this.fechaInicioPlanilla) {
+      this.fechaFinPlanilla = this.fechaInicioPlanilla;
+    }
+    if (!this.permitirRangoDistinto4Semanas && this.fechaInicioPlanilla && this.fechaFinPlanilla) {
+      const habiles = this.contarDiasHabiles(this.fechaInicioPlanilla, this.fechaFinPlanilla);
+      if (habiles > 20) {
+        this.fechaFinPlanilla = this.calcularTope4SemanasHabiles(this.fechaInicioPlanilla);
+        this.avisoRangoFechas = 'El rango no puede superar 4 semanas hábiles (20 días de lunes a viernes). Se ajustó a la fecha máxima permitida.';
+      }
+    }
+    this.periodoSeleccionado = `RANGO_${this.fechaInicioPlanilla}_${this.fechaFinPlanilla}`;
     this.cargarPlanillas(true);
+  }
+
+  alCambiarPeriodoOFecha(): void {
+    if (this.modoFiltroFecha === 'minuta') {
+      this.aplicarMinutaSeleccionada(true);
+    } else {
+      this.validarYAplicarRangoManual();
+    }
   }
 
   private obtenerSedeKeyActual(): number {
@@ -364,8 +528,18 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
         suma += Number(d.cantidad) || 0;
       }
     }
-    fila.totalSalidas = Math.round(suma * 10) / 10;
-    fila.saldoMes = Math.max(0, Math.round(((Number(fila.cantidadEntrada) || 0) - fila.totalSalidas) * 10) / 10);
+    fila.totalSalidas = Math.round(suma * 100) / 100;
+    fila.saldoMes = Math.max(0, Math.round(((Number(fila.cantidadEntrada) || 0) - fila.totalSalidas) * 100) / 100);
+  }
+
+  alSeleccionarMenuDiaKardex(diaIdx: number, menuEtiqueta: string): void {
+    if (!this.planillaKardex) return;
+    this.planillasPaeService.aplicarMenuEnDiaKardex(this.planillaKardex, diaIdx, menuEtiqueta);
+    this.cdr.detectChanges();
+  }
+
+  contarDiasConMenuKardex(): number {
+    return (this.planillaKardex?.diasCalendario || []).filter(d => d.origen !== 'VACIO').length;
   }
 
   exportarPdf(formato: 'remision' | 'kardex' | 'minuta'): void {
@@ -429,6 +603,19 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
     this.sedesBase = Array.from(mapaSedes.values());
     this.entregas = conSede.map(e => this.aEntregaSede(e, mapaSedes.get(e.idSede!)!.nombre));
     this.versionDatos++;
+
+    // Detectar fechas del contrato vigente para construir las Minutas de 4 semanas (Lun-Vie)
+    const contratoActivo = listaDe(contratos).find(c =>
+      this.contratoVigente(c) && (!idInstitucion || Number(c.id_institucion) === idInstitucion || mapaSedes.has(Number(c.id_sede)))
+    ) || listaDe(contratos).find(c => this.contratoVigente(c));
+
+    if (contratoActivo?.fecha_inicio) {
+      this.fechaInicioContratoRef = String(contratoActivo.fecha_inicio).slice(0, 10);
+    }
+    if (contratoActivo?.fecha_fin) {
+      this.fechaFinContratoRef = String(contratoActivo.fecha_fin).slice(0, 10);
+    }
+    this.inicializarMinutasDesdeContrato();
 
     const avisos: string[] = [];
     if (fallos.length > 0) avisos.push(`No se pudieron cargar ${fallos.join(', ')}. Los datos de esas partes pueden estar incompletos; usa "Actualizar datos" para reintentar.`);
