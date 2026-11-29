@@ -2315,13 +2315,14 @@ export class BancoDatosComponent implements OnInit, OnDestroy {
     );
     if (!tienePasosLocales && Array.isArray(plato?.pasos_preparacion) && plato.pasos_preparacion.length > 0) {
       for (const pasoBd of plato.pasos_preparacion) {
-        const descRaw = String(pasoBd.descripcion_paso || '').trim();
+        const descRaw = String(pasoBd.descripcion_paso || pasoBd.descripcion || '').trim();
         if (!descRaw) continue;
-        // Detectar si viene con prefijo "[NombreComponente] Descripción"
+        // Detectar componente desde el campo dedicado o desde el prefijo "[NombreComponente] Descripción"
         const matchComp = descRaw.match(/^\[([^\]]+)\]\s*(.+)$/);
-        if (matchComp) {
-          const nomComp = matchComp[1].trim().toLowerCase();
-          const textoPaso = matchComp[2].trim();
+        const compCampo = String(pasoBd.componente || '').trim();
+        if (compCampo || matchComp) {
+          const nomComp = (compCampo || matchComp![1]).trim().toLowerCase();
+          const textoPaso = (matchComp ? matchComp[2] : descRaw).trim();
           const compDestino = componentes.find(c => c.nombre_componente.trim().toLowerCase() === nomComp) || componentes[0];
           compDestino.pasos = compDestino.pasos.filter(p => p.descripcion_paso.trim() !== '');
           compDestino.pasos.push({
@@ -2700,6 +2701,7 @@ export class BancoDatosComponent implements OnInit, OnDestroy {
           this.bancoDatosService
             .crearDato('pasos_preparacion', {
               id_plato: idPlato,
+              componente: comp.nombre_componente,
               numero_paso: String(contadorGlobal++),
               descripcion: `[${comp.nombre_componente}] ${texto}`
             })

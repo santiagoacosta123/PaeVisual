@@ -109,6 +109,7 @@ export interface SemanaSalida {
 
 export interface FilaKardex {
   id: number;
+  idIngrediente?: number | null;
   alimento: string;
   fechaEntrada: string;
   menu: string;
@@ -119,6 +120,28 @@ export interface FilaKardex {
   saldoMes: number;
 }
 
+export interface KardexPlatoOpcion {
+  id: number;
+  numeroMenu: number;
+  etiqueta: string;      // "M1".."M20"
+  nombre: string;
+  ingredientesIds: number[];
+  ingredientesClaves: string[];
+}
+
+export interface KardexDiaInfo {
+  diaIdx: number;        // 0..19
+  semanaNumero: number;  // 1..4
+  diaSemana: 'L' | 'M' | 'M' | 'J' | 'V';
+  fecha: string;         // YYYY-MM-DD
+  fechaCorta: string;    // dd/MM
+  raciones: number;
+  menusDelDia: string[];
+  menuEtiqueta: string;  // "M10/M11" | "M1" | ""
+  menuSeleccionado: string; // "" o "M1".."M20"
+  origen: 'SALIDA_REAL' | 'MINUTA' | 'MANUAL' | 'VACIO';
+}
+
 export interface PlanillaKardexData {
   municipio: string;
   institucionEducativa: string;
@@ -126,12 +149,14 @@ export interface PlanillaKardexData {
   periodo: string;
   fechaInicio: string;
   fechaTerminacion: string;
-  diasVentana?: string[];
-  racionesDia?: number[];
-  totalAtendido?: number;
   filas: FilaKardex[];
   firmas: FirmasPlanilla;
   guardadoManual?: boolean;
+  diasCalendario?: KardexDiaInfo[];
+  catalogoMenus?: KardexPlatoOpcion[];
+  cuposNiveles?: CuposNivel;
+  totalAtendido?: number;
+  gramajesPorIngrediente?: Record<string, { gramajes: GramajeNivel; unidad: string }>;
 }
 
 export interface ItemMinutaPatron {
@@ -284,16 +309,33 @@ export class PlanillasOperativasService {
       httpParams = httpParams.set('id_sede', String(params.sedeId));
     }
 
-    return this.http
-      .get<any>(`${environment.apiUrl}/reportes/plantillas-operativas/datos/`, { params: httpParams })
-      .pipe(
-        timeout(15000),
-        map((resp) => {
+    return forkJoin({
+      resp: this.http
+        .get<any>(`${environment.apiUrl}/reportes/plantillas-operativas/datos/`, { params: httpParams })
+        .pipe(timeout(15000)),
+      menusRaw: this.http
+        .get<any>(`${environment.apiUrl}/menus/?page_size=500`)
+        .pipe(timeout(12000), catchError(() => of([]))),
+      platosRaw: this.http
+        .get<any>(`${environment.apiUrl}/platos/?page_size=500`)
+        .pipe(timeout(12000), catchError(() => of([]))),
+      gramajesRaw: this.http
+        .get<any>(`${environment.apiUrl}/gramage/?page_size=500`)
+        .pipe(timeout(12000), catchError(() => of([]))),
+    }).pipe(
+        map(({ resp, menusRaw, platosRaw, gramajesRaw }) => {
           const remGuardada = !params.forzarRecarga ? this.leerCacheManual<PlanillaRemisionData>(cacheRemKey) : null;
-          const karGuardado = !params.forzarRecarga ? this.leerCacheManual<PlanillaKardexData>(cacheKarKey) : null;
+          const karCacheRaw = !params.forzarRecarga ? this.leerCacheManual<PlanillaKardexData>(cacheKarKey) : null;
+          const karGuardado = karCacheRaw && Array.isArray(karCacheRaw.diasCalendario) && karCacheRaw.diasCalendario.length === 20
+            ? karCacheRaw
+            : null;
 
           const remision = remGuardada || this.mapearRemisionDesdeBackend(resp, params);
-          const kardex = karGuardado || this.mapearKardexDesdeBackend(resp, params);
+          const kardex = karGuardado || this.mapearKardexDesdeBackend(resp, params, {
+            menus: this.safeArray(menusRaw),
+            platos: this.safeArray(platosRaw),
+            gramajes: this.safeArray(gramajesRaw),
+          });
           const minutaPatron = this.mapearMinutaDesdeBackend(resp);
 
           return {
@@ -468,88 +510,495 @@ export class PlanillasOperativasService {
     };
   }
 
+  private normalizarTexto(s: string): string {
+    return String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  private readonly RECETAS_RESPALDO_PAE: Array<{
+    numeroMenu: number;
+    nombre: string;
+    claves: string[];
+  }> = [
+    { numeroMenu: 1, nombre: 'Pericos con arroz', claves: ['huevo', 'arroz', 'tomate', 'cebolla', 'aceite', 'sal', 'avena', 'leche', 'panela'] },
+    { numeroMenu: 2, nombre: 'Pollo en salsa blanca con pasta', claves: ['pollo', 'pechuga', 'pasta', 'leche', 'harina', 'mantequilla', 'aceite', 'cebolla', 'sal'] },
+    { numeroMenu: 3, nombre: 'Arepa con chocolate y banano', claves: ['harina de maiz', 'chocolate', 'leche', 'banano', 'azucar', 'mantequilla', 'sal'] },
+    { numeroMenu: 4, nombre: 'Lentejas con arroz y guayaba', claves: ['lenteja', 'arroz', 'guayaba', 'cebolla', 'tomate', 'papa', 'aceite', 'sal'] },
+    { numeroMenu: 5, nombre: 'Torta de huevo con avena y fruta', claves: ['huevo', 'avena', 'leche', 'aceite', 'cebolla', 'tomate', 'panela', 'sal'] },
+    { numeroMenu: 6, nombre: 'Carne guisada con arroz y papa', claves: ['carne res', 'carne de res', 'arroz', 'papa', 'tomate', 'cebolla', 'zanahoria', 'aceite', 'sal'] },
+    { numeroMenu: 7, nombre: 'Hojaldras con chocolate y fruta', claves: ['harina de trigo', 'chocolate', 'leche', 'aceite', 'azucar', 'huevo', 'sal'] },
+    { numeroMenu: 8, nombre: 'Frijoles guisados con arroz y papa', claves: ['frijol', 'arroz', 'papa', 'tomate', 'cebolla', 'aceite', 'sal'] },
+    { numeroMenu: 9, nombre: 'Galleta cuca con leche y fruta', claves: ['galleta', 'leche', 'panela', 'banano', 'mandarina', 'papaya'] },
+    { numeroMenu: 10, nombre: 'Huevos revueltos con arroz', claves: ['huevo', 'arroz', 'cebolla', 'tomate', 'aceite', 'sal', 'leche'] },
+    { numeroMenu: 11, nombre: 'Pollo guisado con arroz y ensalada', claves: ['pollo', 'pechuga', 'arroz', 'papa', 'tomate', 'cebolla', 'zanahoria', 'aceite', 'sal'] },
+    { numeroMenu: 12, nombre: 'Lentejas guisadas con arroz', claves: ['lenteja', 'arroz', 'papa', 'tomate', 'cebolla', 'zanahoria', 'aceite', 'sal'] },
+    { numeroMenu: 13, nombre: 'Torta de huevo con quinua', claves: ['huevo', 'leche', 'harina', 'aceite', 'cebolla', 'tomate', 'panela', 'sal'] },
+    { numeroMenu: 14, nombre: 'Torta pastel con yogurt', claves: ['harina de trigo', 'huevo', 'yogur', 'azucar', 'mantequilla', 'polvo de hornear', 'leche'] },
+    { numeroMenu: 15, nombre: 'Arroz con cerdo y verduras', claves: ['cerdo', 'arroz', 'zanahoria', 'habichuela', 'cebolla', 'tomate', 'aceite', 'sal'] },
+    { numeroMenu: 16, nombre: 'Lentejas con colada de quinua', claves: ['lenteja', 'arroz', 'leche', 'panela', 'cebolla', 'tomate', 'aceite', 'sal'] },
+    { numeroMenu: 17, nombre: 'Pericos con chocolate', claves: ['huevo', 'chocolate', 'leche', 'tomate', 'cebolla', 'harina de maiz', 'aceite', 'sal'] },
+    { numeroMenu: 18, nombre: 'Arroz con leche y fruta', claves: ['arroz', 'leche', 'azucar', 'panela', 'mango', 'papaya', 'banano'] },
+    { numeroMenu: 19, nombre: 'Pollo con verduras y arroz', claves: ['pollo', 'pechuga', 'arroz', 'zanahoria', 'habichuela', 'cebolla', 'tomate', 'aceite', 'sal'] },
+    { numeroMenu: 20, nombre: 'Frijoles con arroz y fideos', claves: ['frijol', 'arroz', 'pasta', 'cabello', 'tomate', 'cebolla', 'aceite', 'sal'] },
+  ];
+
+  private construirIndiceGramajes(
+    gramajesApi: any[],
+    minutaPatronRaw: any[]
+  ): Record<string, { gramajes: GramajeNivel; unidad: string }> {
+    const idx: Record<string, { gramajes: GramajeNivel; unidad: string }> = {};
+
+    const nivelDeGrado = (idGrado: number): keyof GramajeNivel | null => {
+      if (idGrado === 20) return 'preescolar';
+      if ([15, 9, 19].includes(idGrado)) return 'primaria13';
+      if ([16, 13].includes(idGrado)) return 'primaria45';
+      if ([11, 21, 22, 23].includes(idGrado)) return 'secundaria';
+      if ([24, 25, 26].includes(idGrado)) return 'media';
+      return null;
+    };
+
+    // 1. Desde /api/gramage/ (oficial por grado e ingrediente)
+    for (const g of gramajesApi || []) {
+      if (g.estado && String(g.estado).toUpperCase() !== 'ACTIVO') continue;
+      const cant = Number(g.cantidad_gramaje ?? g.cantidad_gramage ?? 0);
+      if (!cant || cant <= 0) continue;
+      const niv = nivelDeGrado(Number(g.id_grado || 0));
+      const abrev = String(g.abreviatura_unidad_medida || 'g').toLowerCase();
+      const claves = [
+        g.id_ingrediente ? `id:${g.id_ingrediente}` : '',
+        g.nombre_ingrediente ? `nom:${this.normalizarTexto(g.nombre_ingrediente)}` : '',
+      ].filter(Boolean);
+
+      for (const k of claves) {
+        if (!idx[k]) {
+          idx[k] = {
+            gramajes: { preescolar: 0, primaria13: 0, primaria45: 0, secundaria: 0, media: 0 },
+            unidad: abrev,
+          };
+        }
+        if (niv) {
+          idx[k].gramajes[niv] = cant;
+        }
+      }
+    }
+
+    // Completar niveles faltantes dentro de cada registro usando el promedio de sus niveles existentes
+    for (const k of Object.keys(idx)) {
+      const gr = idx[k].gramajes;
+      const vals = [gr.preescolar, gr.primaria13, gr.primaria45, gr.secundaria, gr.media].filter(v => v > 0);
+      if (vals.length > 0 && vals.length < 5) {
+        const prom = vals.reduce((a, b) => a + b, 0) / vals.length;
+        if (gr.preescolar <= 0) gr.preescolar = Math.round(prom * 0.75 * 10) / 10;
+        if (gr.primaria13 <= 0) gr.primaria13 = Math.round(prom * 0.9 * 10) / 10;
+        if (gr.primaria45 <= 0) gr.primaria45 = Math.round(prom * 10) / 10;
+        if (gr.secundaria <= 0) gr.secundaria = Math.round(prom * 1.15 * 10) / 10;
+        if (gr.media <= 0) gr.media = Math.round(prom * 1.2 * 10) / 10;
+      }
+    }
+
+    // 2. Respaldo desde minuta_patron y catálogos base oficiales PAE
+    for (const mp of minutaPatronRaw || []) {
+      const k = `nom:${this.normalizarTexto(mp.alimento)}`;
+      if (!idx[k]) {
+        idx[k] = {
+          gramajes: {
+            preescolar: Number(mp.gramajePreescolar || 0),
+            primaria13: Number(mp.gramajePrimaria13 || 0),
+            primaria45: Number(mp.gramajePrimaria45 || 0),
+            secundaria: Number(mp.gramajeSecundaria || 0),
+            media: Number(mp.gramajeMedia || 0),
+          },
+          unidad: String(mp.unidad || 'g').toLowerCase(),
+        };
+      }
+    }
+    for (const base of [...this.NO_PERECEDEROS_BASE, ...this.PERECEDEROS_BASE]) {
+      const k = `nom:${this.normalizarTexto(base.alimento)}`;
+      if (!idx[k]) {
+        idx[k] = { gramajes: { ...base.gramajes }, unidad: base.unidad.toLowerCase() };
+      }
+    }
+
+    return idx;
+  }
+
+  private construirCatalogoMenusKardex(platosApi: any[]): KardexPlatoOpcion[] {
+    const opciones: KardexPlatoOpcion[] = [];
+
+    for (const base of this.RECETAS_RESPALDO_PAE) {
+      const normBase = this.normalizarTexto(base.nombre);
+      const platoMatch = (platosApi || []).find((p: any) => {
+        const pn = this.normalizarTexto(String(p.nombre_plato || '').replace(/^Men[uú]\s*\d+\s*[:\-–]\s*/i, ''));
+        return pn === normBase || (pn.length > 4 && (pn.includes(normBase) || normBase.includes(pn)));
+      });
+
+      const ids: number[] = [];
+      const claves = new Set<string>(base.claves.map(c => this.normalizarTexto(c)));
+      if (platoMatch && Array.isArray(platoMatch.receta_componentes)) {
+        for (const rc of platoMatch.receta_componentes) {
+          if (rc.id_ingrediente) ids.push(Number(rc.id_ingrediente));
+          if (rc.nombre_ingrediente) claves.add(this.normalizarTexto(rc.nombre_ingrediente));
+        }
+      }
+
+      opciones.push({
+        id: platoMatch ? Number(platoMatch.id_plato) : base.numeroMenu,
+        numeroMenu: base.numeroMenu,
+        etiqueta: `M${base.numeroMenu}`,
+        nombre: platoMatch?.nombre_plato
+          ? String(platoMatch.nombre_plato).replace(/^Men[uú]\s*\d+\s*[:\-–]\s*/i, '').trim()
+          : base.nombre,
+        ingredientesIds: Array.from(new Set(ids)),
+        ingredientesClaves: Array.from(claves),
+      });
+    }
+    return opciones;
+  }
+
+  private alimentoPerteneceAPlato(fila: FilaKardex, plato: KardexPlatoOpcion): boolean {
+    if (fila.idIngrediente && plato.ingredientesIds.includes(Number(fila.idIngrediente))) {
+      return true;
+    }
+    const nomFila = this.normalizarTexto(fila.alimento);
+    if (!nomFila) return false;
+    return plato.ingredientesClaves.some(c => {
+      if (c.length < 3) return false;
+      return nomFila.includes(c) || c.includes(nomFila);
+    });
+  }
+
+  calcularGastoFilaParaDia(
+    fila: FilaKardex,
+    raciones: number,
+    cupos: CuposNivel,
+    gramajesIdx: Record<string, { gramajes: GramajeNivel; unidad: string }>
+  ): number {
+    if (!raciones || raciones <= 0) return 0;
+
+    // Buscar gramaje por id_ingrediente o nombre normalizado (coincidencia exacta o parcial)
+    const nomFila = this.normalizarTexto(fila.alimento);
+    let gEntry = (fila.idIngrediente ? gramajesIdx[`id:${fila.idIngrediente}`] : undefined)
+      || gramajesIdx[`nom:${nomFila}`];
+    if (!gEntry) {
+      const matchKey = Object.keys(gramajesIdx).find(k => {
+        if (!k.startsWith('nom:')) return false;
+        const kn = k.slice(4);
+        return kn.length >= 4 && (nomFila.includes(kn) || kn.includes(nomFila));
+      });
+      if (matchKey) gEntry = gramajesIdx[matchKey];
+    }
+
+    const totalCupos = Math.max(
+      1,
+      (cupos.preescolar || 0) + (cupos.primaria13 || 0) + (cupos.primaria45 || 0) + (cupos.secundaria || 0) + (cupos.media || 0)
+    );
+    const props = cupos.totalCupos > 0
+      ? {
+          preescolar: (cupos.preescolar || 0) / totalCupos,
+          primaria13: (cupos.primaria13 || 0) / totalCupos,
+          primaria45: (cupos.primaria45 || 0) / totalCupos,
+          secundaria: (cupos.secundaria || 0) / totalCupos,
+          media: (cupos.media || 0) / totalCupos,
+        }
+      : { preescolar: 0.1, primaria13: 0.35, primaria45: 0.2, secundaria: 0.25, media: 0.1 };
+
+    let gramajePonderado = 35; // fallback conservador en g si no existe en tabla
+    let unidadGramaje = 'g';
+    if (gEntry) {
+      const g = gEntry.gramajes;
+      const calc =
+        props.preescolar * (g.preescolar || 0) +
+        props.primaria13 * (g.primaria13 || 0) +
+        props.primaria45 * (g.primaria45 || 0) +
+        props.secundaria * (g.secundaria || 0) +
+        props.media * (g.media || 0);
+      if (calc > 0) gramajePonderado = calc;
+      unidadGramaje = (gEntry.unidad || 'g').toLowerCase();
+    }
+
+    const uFila = String(fila.unidad || 'g').toLowerCase().trim();
+    const gEsGramos = ['g', 'gr', 'gramo', 'gramos'].includes(unidadGramaje);
+    const gEsMl = ['ml', 'cc', 'mililitro', 'mililitros'].includes(unidadGramaje);
+    const fEsKg = ['kg', 'kilo', 'kilogramo', 'kilogramos'].includes(uFila);
+    const fEsLitro = ['l', 'lt', 'litro', 'litros'].includes(uFila);
+    const fEsUnd = ['und', 'unidad', 'unidades', 'u'].includes(uFila);
+
+    const bruto = gramajePonderado * raciones;
+    let convertido = bruto;
+    if (gEsGramos && fEsKg) {
+      convertido = bruto / 1000;
+    } else if (gEsMl && fEsLitro) {
+      convertido = bruto / 1000;
+    } else if ((gEsGramos || gEsMl) && fEsUnd) {
+      convertido = raciones; // 1 unidad (huevo, fruta, galleta) por estudiante
+    } else if (unidadGramaje === 'und' && fEsUnd) {
+      convertido = gramajePonderado <= 3 ? gramajePonderado * raciones : raciones;
+    } else if (unidadGramaje === 'und' && fEsKg) {
+      convertido = (gramajePonderado * raciones) / 1000;
+    }
+
+    return Math.round(convertido * 100) / 100;
+  }
+
+  /**
+   * Recalcula una columna específica (día 0..19) del Kárdex cuando el usuario selecciona
+   * manualmente un menú (M1..M20) en un día vacío o sin salida registrada.
+   */
+  aplicarMenuEnDiaKardex(kardex: PlanillaKardexData, diaIdx: number, menuEtiqueta: string): void {
+    const dias = kardex.diasCalendario || [];
+    const diaInfo = dias[diaIdx];
+    const catalogo = kardex.catalogoMenus || [];
+    const cupos = kardex.cuposNiveles || {
+      preescolar: 0, primaria13: 0, primaria45: 0, secundaria: 0, media: 0, totalCupos: 0, racionesTotales: 0
+    };
+    const gramajesIdx = kardex.gramajesPorIngrediente || {};
+    if (!diaInfo) return;
+
+    const semIdx = Math.floor(diaIdx / 5);
+    const dEnSem = diaIdx % 5;
+
+    if (!menuEtiqueta) {
+      diaInfo.menuSeleccionado = '';
+      diaInfo.menuEtiqueta = '';
+      diaInfo.menusDelDia = [];
+      diaInfo.origen = 'VACIO';
+      for (const fila of kardex.filas) {
+        fila.semanas[semIdx].dias[dEnSem].cantidad = 0;
+        this.recalcularTotalesFilaKardex(fila);
+      }
+      return;
+    }
+
+    const plato = catalogo.find(c => c.etiqueta === menuEtiqueta);
+    if (!plato) return;
+
+    // Si el día no tiene asistencia registrada aún (ej. día futuro), usar promedio de raciones del periodo o cupos
+    const racionesConDatos = dias.filter(d => d.raciones > 0).map(d => d.raciones);
+    const promedioAsist = racionesConDatos.length > 0
+      ? Math.round(racionesConDatos.reduce((a, b) => a + b, 0) / racionesConDatos.length)
+      : (cupos.totalCupos > 0 ? Math.round(cupos.totalCupos * 0.5) : 120);
+    const racionesUsar = diaInfo.raciones > 0 ? diaInfo.raciones : promedioAsist;
+
+    diaInfo.menuSeleccionado = plato.etiqueta;
+    diaInfo.menuEtiqueta = plato.etiqueta;
+    diaInfo.menusDelDia = [`Menú ${plato.numeroMenu}: ${plato.nombre}`];
+    diaInfo.origen = 'MANUAL';
+
+    for (const fila of kardex.filas) {
+      const usa = this.alimentoPerteneceAPlato(fila, plato);
+      fila.semanas[semIdx].dias[dEnSem].cantidad = usa
+        ? this.calcularGastoFilaParaDia(fila, racionesUsar, cupos, gramajesIdx)
+        : 0;
+      this.recalcularTotalesFilaKardex(fila);
+    }
+  }
+
+  private recalcularTotalesFilaKardex(fila: FilaKardex): void {
+    let suma = 0;
+    for (const sem of fila.semanas) {
+      for (const d of sem.dias) {
+        suma += Number(d.cantidad) || 0;
+      }
+    }
+    fila.totalSalidas = Math.round(suma * 100) / 100;
+    if (fila.cantidadEntrada > 0) {
+      fila.saldoMes = Math.max(0, Math.round((fila.cantidadEntrada - fila.totalSalidas) * 100) / 100);
+    }
+  }
+
   private mapearKardexDesdeBackend(
     resp: any,
     params: {
       institucionNombre: string;
       institucionRector?: string;
       institucionTelefono?: string;
+      sedeId?: number | null;
       sedeNombre?: string;
       periodo: string;
       fechaInicio: string;
       fechaFin: string;
-    }
+    },
+    extra?: { menus: any[]; platos: any[]; gramajes: any[] }
   ): PlanillaKardexData {
     const enc = resp?.encabezado || {};
     const kardexRaw = resp?.kardex || {};
+    const cRaw = resp?.cupos || {};
+    const diasAtender = Number(enc.dias_atender || 20);
+    const totalCupos = Number(cRaw.total || 0);
+    const cuposNiveles: CuposNivel = {
+      preescolar: Number(cRaw.preescolar || 0),
+      primaria13: Number(cRaw.primaria13 || 0),
+      primaria45: Number(cRaw.primaria45 || 0),
+      secundaria: Number(cRaw.secundaria || 0),
+      media: Number(cRaw.media || 0),
+      totalCupos,
+      racionesTotales: totalCupos * diasAtender,
+    };
+
     const diasIso: string[] = Array.isArray(kardexRaw.dias) && kardexRaw.dias.length > 0
       ? kardexRaw.dias
       : this.generarDiasHabiles(params.fechaInicio);
-    const offset = Math.max(0, diasIso.length - 20);
-    const diasVentana = diasIso.slice(offset, offset + 20);
-    const racionesRaw: number[] = Array.isArray(kardexRaw.raciones_dia) ? kardexRaw.raciones_dia : [];
-    const racionesDia: number[] = Array.from({ length: 20 }, (_, i) => Number(racionesRaw[offset + i] || 0));
+    const racionesDiaArr: number[] = Array.isArray(kardexRaw.raciones_dia) ? kardexRaw.raciones_dia : [];
     const diasSemanaNombres: Array<'L' | 'M' | 'M' | 'J' | 'V'> = ['L', 'M', 'M', 'J', 'V'];
+
+    const catalogoMenus = this.construirCatalogoMenusKardex(extra?.platos || []);
+    const gramajesPorIngrediente = this.construirIndiceGramajes(extra?.gramajes || [], resp?.minuta_patron || []);
+
+    // Filtrar menús reales de esta sede (excluyendo borradores)
+    const sedeIdNum = Number(params.sedeId || 0);
+    const menusSede = (extra?.menus || []).filter((m: any) => {
+      if (String(m.estado || '').toLowerCase().includes('borrador')) return false;
+      if (sedeIdNum <= 0) return true;
+      if (m.id_sede && Number(m.id_sede) === sedeIdNum) return true;
+      const info = String(m.informacion_nutricional || '');
+      const matchSede = info.match(/\[SEDE:(\d+)\]/);
+      return matchSede ? Number(matchSede[1]) === sedeIdNum : false;
+    });
+
+    // Mapear cada día (0..19) a los platos reales de la minuta
+    const platosPorDia: KardexPlatoOpcion[][] = [];
+    const diasCalendario: KardexDiaInfo[] = [];
+
+    for (let diaIdx = 0; diaIdx < 20; diaIdx++) {
+      const fechaDia = diasIso[diaIdx] || '';
+      const [, mm, dd] = fechaDia ? fechaDia.split('-') : ['', '', ''];
+      const fechaCorta = dd && mm ? `${dd}/${mm}` : '';
+      const raciones = Number(racionesDiaArr[diaIdx] || 0);
+      const menusFecha = fechaDia
+        ? menusSede.filter((m: any) => String(m.fecha || '').slice(0, 10) === fechaDia)
+        : [];
+
+      const platosEncontrados: KardexPlatoOpcion[] = [];
+      const nombresDia: string[] = [];
+      const etiquetasDia: string[] = [];
+
+      for (const mb of menusFecha) {
+        const info = String(mb.informacion_nutricional || '');
+        const matchJefa = info.match(/\[(?:Elegido Jefa|Estipulado PAE|Sugerencia IA)\]\s*([^|]+)/i);
+        const nombreCrudo = (matchJefa?.[1]?.trim()) || String(mb.nombre_plato || '');
+        if (!nombreCrudo) continue;
+        nombresDia.push(nombreCrudo);
+
+        const matchNum = nombreCrudo.match(/Men[uú]\s*(\d+)/i);
+        const numMenuExplicito = matchNum ? Number(matchNum[1]) : 0;
+        const nombreLimpio = this.normalizarTexto(nombreCrudo.replace(/^Men[uú]\s*\d+\s*[:\-–]\s*/i, ''));
+
+        const platoMatch =
+          (numMenuExplicito > 0 ? catalogoMenus.find(c => c.numeroMenu === numMenuExplicito) : undefined) ||
+          catalogoMenus.find(c => {
+            const cn = this.normalizarTexto(c.nombre);
+            return cn === nombreLimpio || (cn.length > 4 && (cn.includes(nombreLimpio) || nombreLimpio.includes(cn)));
+          });
+
+        if (platoMatch) {
+          if (!platosEncontrados.some(p => p.numeroMenu === platoMatch.numeroMenu)) {
+            platosEncontrados.push(platoMatch);
+          }
+          if (!etiquetasDia.includes(platoMatch.etiqueta)) {
+            etiquetasDia.push(platoMatch.etiqueta);
+          }
+        }
+      }
+
+      platosPorDia.push(platosEncontrados);
+      const tieneMenuReal = platosEncontrados.length > 0;
+      diasCalendario.push({
+        diaIdx,
+        semanaNumero: Math.floor(diaIdx / 5) + 1,
+        diaSemana: diasSemanaNombres[diaIdx % 5],
+        fecha: fechaDia,
+        fechaCorta,
+        raciones,
+        menusDelDia: nombresDia,
+        menuEtiqueta: etiquetasDia.join('/'),
+        menuSeleccionado: platosEncontrados[0]?.etiqueta || '',
+        origen: tieneMenuReal ? 'MINUTA' : 'VACIO',
+      });
+    }
 
     const filas: FilaKardex[] = (kardexRaw.alimentos || []).map((al: any, idx: number) => {
       const entradaReal =
         al.id_ingrediente != null
           ? Math.round((Number(al.entradaEntregas || 0) + Number(al.entradaInventarioManual || 0)) * 100) / 100
           : 0;
-      const gastos: number[] = Array.isArray(al.gastos) ? al.gastos : [];
+      const gastosBackend: number[] = Array.isArray(al.gastos) ? al.gastos : [];
 
-      const semanas: [SemanaSalida, SemanaSalida, SemanaSalida, SemanaSalida] = [
-        { semanaNumero: 1, dias: [] },
-        { semanaNumero: 2, dias: [] },
-        { semanaNumero: 3, dias: [] },
-        { semanaNumero: 4, dias: [] },
-      ];
+      const filaBase: FilaKardex = {
+        id: idx + 1,
+        idIngrediente: al.id_ingrediente != null ? Number(al.id_ingrediente) : null,
+        alimento: al.nombre || '',
+        fechaEntrada: al.fechaEntrada || diasIso[0] || params.fechaInicio,
+        menu: al.menu || 'Minuta SIRAE',
+        cantidadEntrada: entradaReal,
+        unidad: al.unidad || 'g',
+        semanas: [
+          { semanaNumero: 1, dias: [] },
+          { semanaNumero: 2, dias: [] },
+          { semanaNumero: 3, dias: [] },
+          { semanaNumero: 4, dias: [] },
+        ],
+        totalSalidas: 0,
+        saldoMes: 0,
+      };
+
+      const menusUsadosEnFila = new Set<string>();
+      let sumaSalidas = 0;
 
       for (let s = 0; s < 4; s++) {
         for (let d = 0; d < 5; d++) {
-          const localIdx = s * 5 + d;
-          const diaIdx = offset + localIdx;
-          const fechaDia = diasVentana[localIdx] || '';
-          const cant = al.id_ingrediente != null ? Number(gastos[diaIdx] || 0) : 0;
-          let letraDia = diasSemanaNombres[d];
-          if (fechaDia) {
-            const dow = new Date(`${fechaDia}T00:00:00`).getDay();
-            if (dow >= 1 && dow <= 5) {
-              letraDia = diasSemanaNombres[dow - 1];
+          const diaIdx = s * 5 + d;
+          const fechaDia = diasIso[diaIdx] || '';
+          const gastoReal = al.id_ingrediente != null ? Number(gastosBackend[diaIdx] || 0) : 0;
+          let cant = gastoReal;
+
+          if (gastoReal > 0) {
+            diasCalendario[diaIdx].origen = 'SALIDA_REAL';
+          } else {
+            const platosDia = platosPorDia[diaIdx] || [];
+            const raciones = diasCalendario[diaIdx]?.raciones || 0;
+            if (platosDia.length > 0 && raciones > 0) {
+              let gastoEstimado = 0;
+              for (const plato of platosDia) {
+                if (this.alimentoPerteneceAPlato(filaBase, plato)) {
+                  gastoEstimado += this.calcularGastoFilaParaDia(filaBase, raciones, cuposNiveles, gramajesPorIngrediente);
+                  menusUsadosEnFila.add(plato.etiqueta);
+                }
+              }
+              cant = Math.round(gastoEstimado * 100) / 100;
             }
           }
-          semanas[s].dias.push({
-            diaSemana: letraDia,
-            diaNumero: localIdx + 1,
+
+          sumaSalidas += cant;
+          filaBase.semanas[s].dias.push({
+            diaSemana: diasSemanaNombres[d],
+            diaNumero: diaIdx + 1,
             fecha: fechaDia,
             cantidad: cant,
           });
         }
       }
 
-      const totalSalidas = al.id_ingrediente != null ? Number(al.totalGasto || 0) : 0;
+      const totalSalidas = Math.round(sumaSalidas * 100) / 100;
       const saldoMes =
         al.id_ingrediente != null && al.stockActualInventario != null
           ? Number(al.stockActualInventario)
           : Math.max(0, Math.round((entradaReal - totalSalidas) * 100) / 100);
 
-      return {
-        id: idx + 1,
-        alimento: al.nombre || '',
-        fechaEntrada: al.fechaEntrada || diasVentana[0] || params.fechaInicio,
-        menu: al.menu || 'Minuta SIRAE',
-        cantidadEntrada: entradaReal,
-        unidad: al.unidad || 'g',
-        semanas,
-        totalSalidas,
-        saldoMes,
-      };
-    });
+      filaBase.totalSalidas = totalSalidas;
+      filaBase.saldoMes = saldoMes;
+      if (menusUsadosEnFila.size > 0) {
+        const listaMenus = Array.from(menusUsadosEnFila);
+        filaBase.menu = listaMenus.length <= 3
+          ? listaMenus.join(', ')
+          : `${listaMenus.slice(0, 3).join(', ')} +${listaMenus.length - 3}`;
+      }
 
-    filas.sort((a, b) => {
-      const aAct = a.cantidadEntrada > 0 || a.totalSalidas > 0 || a.saldoMes > 0 ? 1 : 0;
-      const bAct = b.cantidadEntrada > 0 || b.totalSalidas > 0 || b.saldoMes > 0 ? 1 : 0;
-      return bAct - aAct;
+      return filaBase;
     });
 
     return {
@@ -559,11 +1008,13 @@ export class PlanillasOperativasService {
       periodo: params.periodo || 'PRIMERA',
       fechaInicio: enc.fecha_inicio || params.fechaInicio,
       fechaTerminacion: enc.fecha_fin || params.fechaFin,
-      diasVentana,
-      racionesDia,
-      totalAtendido: Number(kardexRaw.total_atendido || 0),
       filas,
       firmas: this.mapearFirmasDesdeBackend(resp, params),
+      diasCalendario,
+      catalogoMenus,
+      cuposNiveles,
+      totalAtendido: Number(kardexRaw.total_atendido || 0),
+      gramajesPorIngrediente,
     };
   }
 
@@ -1222,6 +1673,23 @@ export class PlanillasOperativasService {
       };
     });
 
+    const diasSemanaNombresVacia: Array<'L' | 'M' | 'M' | 'J' | 'V'> = ['L', 'M', 'M', 'J', 'V'];
+    const diasCalendarioVacia: KardexDiaInfo[] = diasHabiles.slice(0, 20).map((fechaDia, idx) => {
+      const [, mm, dd] = fechaDia ? fechaDia.split('-') : ['', '', ''];
+      return {
+        diaIdx: idx,
+        semanaNumero: Math.floor(idx / 5) + 1,
+        diaSemana: diasSemanaNombresVacia[idx % 5],
+        fecha: fechaDia,
+        fechaCorta: dd && mm ? `${dd}/${mm}` : '',
+        raciones: 0,
+        menusDelDia: [],
+        menuEtiqueta: '',
+        menuSeleccionado: '',
+        origen: 'VACIO',
+      };
+    });
+
     return {
       municipio: 'POPAYÁN',
       institucionEducativa: params.institucionNombre || 'INSTITUCIÓN EDUCATIVA SAN JOSÉ',
@@ -1230,6 +1698,9 @@ export class PlanillasOperativasService {
       fechaInicio: params.fechaInicio || '2026-10-19',
       fechaTerminacion: params.fechaFin || '2026-11-13',
       filas,
+      diasCalendario: diasCalendarioVacia,
+      catalogoMenus: this.construirCatalogoMenusKardex([]),
+      gramajesPorIngrediente: this.construirIndiceGramajes([], []),
       firmas: {
         manipuladoraNombre: params.nombreUsuario || '_________________',
         manipuladoraCedula: '_________________',

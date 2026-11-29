@@ -1938,6 +1938,7 @@ export class MenusComponent implements OnInit {
             if (!texto) continue;
             this.http.post<any>(`${this.apiUrl}/pasos_preparacion/`, {
               id_plato: idPlato,
+              componente: comp.nombre_componente,
               numero_paso: contador++,
               descripcion_paso: `[${comp.nombre_componente}] ${texto}`
             }).pipe(catchError(() => of(null))).subscribe();
