@@ -108,7 +108,7 @@
     min-width: 0;
     max-width: 100%;
     height: 100%;
-    padding: 20px 32px 24px 24px;
+    padding: 0 32px 24px 24px;
     position: relative;
     z-index: 40;
     overflow-y: auto;
@@ -461,15 +461,26 @@
 
   .svh-sticky-header {
     position: sticky;
-    top: -20px;
+    top: 0;
     z-index: 1000;
-    padding-top: 20px;
+    margin: 0 -32px 0 -24px;
+    padding: 20px 32px 14px 24px;
     background: transparent;
+    pointer-events: none;
   }
 
   .svh-bar {
     position: relative;
     z-index: 1;
+    width: 100%;
+    box-sizing: border-box;
+    pointer-events: auto;
+    background: rgba(255, 255, 255, 0.75) !important;
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12), 0 4px 6px -2px rgba(15, 23, 42, 0.04) !important;
   }
 
   .svh-notif-btn {
@@ -816,10 +827,9 @@
 
 
 <!-- ================================================================= -->
-<!-- CASO 1: SUPERVISOR — RIEL LATERAL                                 -->
+<!-- PLANTILLA REUTILIZABLE: FONDO DEL SISTEMA Y DESTELLOS TECNOLÓGICOS -->
 <!-- ================================================================= -->
-<div *ngIf="esSupervisor" class="adm-shell">
-
+<ng-template #fondoDestellosLayout>
   <!-- Fondo del sistema y destellos integrados en el mismo SVG (alineación 100% matemática, sin desbordes) -->
   <svg class="adm-destellos-bg" viewBox="0 0 1600 901" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <!-- Imagen de fondo que comparte la misma escala, posición y viewBox que los trazos -->
@@ -957,6 +967,16 @@
       </path>
     </g>
   </svg>
+</ng-template>
+
+
+<!-- ================================================================= -->
+<!-- CASO 1: SUPERVISOR — RIEL LATERAL                                 -->
+<!-- ================================================================= -->
+<div *ngIf="esSupervisor" class="adm-shell">
+
+  <!-- Fondo del sistema y destellos integrados en el mismo SVG -->
+  <ng-container *ngTemplateOutlet="fondoDestellosLayout"></ng-container>
 
   <!-- ================= SIDEBAR ================= -->
   <div class="adm-slot">
@@ -1022,7 +1042,7 @@
 
     <!-- Barra superior Header Supervisor: visible únicamente cuando hay una institución seleccionada -->
     <div *ngIf="institucionActiva" class="svh-sticky-header">
-      <div class="svh-bar" style="position:relative; z-index:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 18px; min-height:68px; padding:10px 22px; border:1px solid #e9edf2; border-radius:20px; background:#fff; box-shadow:0 8px 22px -14px rgba(15,23,42,.18);">
+      <div class="svh-bar" style="position:relative; z-index:1; display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:10px 18px; min-height:68px; padding:10px 22px; border-radius:20px; background:rgba(255,255,255,0.75); backdrop-filter:blur(14px) saturate(160%); -webkit-backdrop-filter:blur(14px) saturate(160%); border:1px solid rgba(255,255,255,0.65); box-shadow:0 10px 30px -10px rgba(15,23,42,0.12), 0 4px 6px -2px rgba(15,23,42,0.04);">
         <div class="svh-left" style="display:flex; align-items:center; flex:1 1 15rem; min-width:0;">
           <div style="min-width:0;">
             <h1 class="svh-title" style="margin:0; color:#17263a; font-size:17px; line-height:1.25; overflow-wrap:anywhere;">{{ tituloEncabezado }}</h1>
@@ -1068,6 +1088,9 @@
 <!-- CASO 2A: SUPER ADMINISTRADOR — RIEL LATERAL                       -->
 <!-- ================================================================= -->
 <div *ngIf="esSuperAdministrador && !esSupervisor" class="adm-shell adm-verde">
+
+  <!-- Fondo del sistema y destellos integrados en el mismo SVG -->
+  <ng-container *ngTemplateOutlet="fondoDestellosLayout"></ng-container>
 
   <!-- ================= SIDEBAR ================= -->
   <div class="adm-slot">
@@ -1142,7 +1165,7 @@
 
     <!-- Header Superior Super Administrador (mismo diseño que el supervisor) -->
     <div class="svh-sticky-header">
-      <div class="svh-bar" style="position:relative; z-index:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 18px; min-height:68px; padding:10px 22px; border:1px solid #e9edf2; border-radius:20px; background:#fff; box-shadow:0 8px 22px -14px rgba(15,23,42,.18);">
+      <div class="svh-bar" style="position:relative; z-index:1; display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:10px 18px; min-height:68px; padding:10px 22px; border-radius:20px; background:rgba(255,255,255,0.75); backdrop-filter:blur(14px) saturate(160%); -webkit-backdrop-filter:blur(14px) saturate(160%); border:1px solid rgba(255,255,255,0.65); box-shadow:0 10px 30px -10px rgba(15,23,42,0.12), 0 4px 6px -2px rgba(15,23,42,0.04);">
         <div class="svh-left" style="display:flex; align-items:center; flex:1 1 15rem; min-width:0;">
           <div style="min-width:0;">
             <h1 class="svh-title" style="margin:0; color:#17263a; font-size:17px; line-height:1.25; overflow-wrap:anywhere;">Bienvenido: {{ perfil.nombre || 'Super Administrador' }}</h1>
@@ -1182,6 +1205,9 @@
 <!-- CASO 2C: ADMINISTRADOR INSTITUCIONAL — RIEL LATERAL               -->
 <!-- ================================================================= -->
 <div *ngIf="esAdministrador && !esSuperAdministrador && !esSupervisor" class="adm-shell">
+
+  <!-- Fondo del sistema y destellos integrados en el mismo SVG -->
+  <ng-container *ngTemplateOutlet="fondoDestellosLayout"></ng-container>
 
   <!-- ================= SIDEBAR ================= -->
   <div class="adm-slot">
@@ -1244,7 +1270,7 @@
 
     <!-- Header Superior Administrador (mismo diseño que el supervisor) -->
     <div class="svh-sticky-header">
-      <div class="svh-bar" style="position:relative; z-index:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 18px; min-height:68px; padding:10px 22px; border:1px solid #e9edf2; border-radius:20px; background:#fff; box-shadow:0 8px 22px -14px rgba(15,23,42,.18);">
+      <div class="svh-bar" style="position:relative; z-index:1; display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:10px 18px; min-height:68px; padding:10px 22px; border-radius:20px; background:rgba(255,255,255,0.75); backdrop-filter:blur(14px) saturate(160%); -webkit-backdrop-filter:blur(14px) saturate(160%); border:1px solid rgba(255,255,255,0.65); box-shadow:0 10px 30px -10px rgba(15,23,42,0.12), 0 4px 6px -2px rgba(15,23,42,0.04);">
         <div class="svh-left" style="display:flex; align-items:center; flex:1 1 15rem; min-width:0;">
           <div style="min-width:0;">
             <h1 class="svh-title" style="margin:0; color:#17263a; font-size:17px; line-height:1.25; overflow-wrap:anywhere;">Bienvenido: {{ perfil.nombre }}</h1>
