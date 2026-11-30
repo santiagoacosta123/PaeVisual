@@ -53,9 +53,9 @@ const ALERT_STYLES = `
   --bd-close: rgba(15, 23, 42, 0.4); --bd-bar: #F5B81F; --bd-glow: 15, 23, 42;
 }
 .bd-note--warning, .bd-alert--warning {
-  --bd-bg: #ffffff; --bd-title: #e11d48; --bd-text: #475569; --bd-accent: #ee4a72;
-  --bd-btn: #ee4a72; --bd-btn-ink: #ffffff;
-  --bd-close: rgba(15, 23, 42, 0.4); --bd-bar: #ee4a72; --bd-glow: 15, 23, 42;
+  --bd-bg: #ffffff; --bd-title: #92400E; --bd-text: #475569; --bd-accent: #F5B81F;
+  --bd-btn: #F5B81F; --bd-btn-ink: #ffffff;
+  --bd-close: rgba(15, 23, 42, 0.45); --bd-bar: #F5B81F; --bd-glow: 15, 23, 42;
 }
 .bd-note--success, .bd-alert--success {
   --bd-bg: #ffffff; --bd-title: #2B5424; --bd-text: #475569; --bd-accent: #2B5424;
@@ -91,44 +91,52 @@ const ALERT_STYLES = `
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 1rem;
+  column-gap: 0.85rem;
   box-sizing: border-box;
   overflow: hidden;
   pointer-events: auto;
-  padding: 1.05rem 2.9rem 1.05rem 1.3rem;
-  border-radius: 18px;
+  padding: 0.8rem 2.4rem 0.8rem 0.95rem;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
   background: var(--bd-bg);
   color: var(--bd-text);
-  box-shadow:
-    inset 5px 0 0 var(--bd-accent),
-    inset 0 0 0 1px #e2e8f0,
-    0 16px 30px -12px rgba(var(--bd-glow), 0.3);
-  animation: bd-note-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+  animation: bd-note-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.bd-note--danger { animation-name: bd-note-in-shake; animation-duration: 1s; }
-.bd-note--out { animation: bd-note-out 0.35s ease-in forwards; pointer-events: none; }
+.bd-note--danger { animation-name: bd-note-in-shake; animation-duration: 0.85s; }
+.bd-note--out { animation: bd-note-out 0.3s ease-in forwards; pointer-events: none; }
 
 .bd-note__icon {
   display: flex;
-  width: 3rem;
-  height: 3rem;
-  animation: bd-icon-pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  background: #f8fafc;
+  padding: 0.25rem;
+  box-sizing: border-box;
+  animation: bd-icon-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
 }
+.bd-note--warning .bd-note__icon { background: #FEF3C7; }
+.bd-note--success .bd-note__icon { background: #eaf2e8; }
+.bd-note--info .bd-note__icon, .bd-note--question .bd-note__icon { background: #FEF3C7; }
+.bd-note--danger .bd-note__icon { background: #fee2e2; }
 .bd-note__icon svg { display: block; width: 100%; height: 100%; }
 
 .bd-note__body { min-width: 0; }
 .bd-note__title {
-  font-size: 1.08rem;
+  font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.25;
   color: var(--bd-title);
   overflow-wrap: anywhere;
 }
 .bd-note__text {
-  margin-top: 0.25rem;
-  font-size: 0.93rem;
+  margin-top: 0.18rem;
+  font-size: 0.83rem;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.35;
   color: var(--bd-text);
   overflow-wrap: anywhere;
 }
@@ -413,9 +421,9 @@ const SVG = (contenido: string, clase = '') =>
   `<svg viewBox="0 0 48 48" ${clase ? `class="${clase}" ` : ''}aria-hidden="true">${contenido}</svg>`;
 
 const ICONOS = {
-  /** Triángulo rosado con signo de exclamación */
+  /** Triángulo ámbar con signo de exclamación */
   warning: SVG(
-    '<path d="M24 9 7 38.5h34L24 9Z" fill="#ee4a72" stroke="#ee4a72" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M24 9 7 38.5h34L24 9Z" fill="#F5B81F" stroke="#F5B81F" stroke-width="5" stroke-linejoin="round"/>' +
     '<rect x="21.9" y="18.5" width="4.2" height="11" rx="2.1" fill="#fff"/>' +
     '<circle cx="24" cy="34" r="2.5" fill="#fff"/>'
   ),

@@ -5,6 +5,7 @@ import { provideStore } from '@ngrx/store';
 import { authReduce } from './store/reducer';
 import { routes } from './app.routes';
 import { authInterceptor, AuthService } from '@core/auth';
+import { loadingInterceptor } from './core/auth/loading.interceptor';
 
 /**
  * Criterios 2 y 3: Inicializador de la aplicación que comprueba y valida
@@ -17,7 +18,7 @@ export function inicializarSesionApp(authService: AuthService) {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, loadingInterceptor])),
     provideStore({
       auth: authReduce
     }),

@@ -5,7 +5,8 @@ import {
   RouterLink,
   RouterLinkActive,
   Router,
-  NavigationEnd
+  NavigationEnd,
+  NavigationStart
 } from '@angular/router';
 import { filter, timeout, catchError, expand, map, reduce } from 'rxjs/operators';
 import { EMPTY, interval, of, Subscription } from 'rxjs';
@@ -18,6 +19,7 @@ import { SiraeService } from '../features/contratos/services/contratos_pae.servi
 import { FacturasCompraService } from '../services/facturas-compra.service';
 import { environment } from '../../environments/environment';
 import { SweetAlertService } from '../core/services/sweet-alert.service';
+import { LoadingService } from '../core/services/loading.service';
 import { ReconocimientoFacialService } from '../services/reconocimiento-facial.service';
 import {
   listaSedesDePagina,
@@ -41,6 +43,41 @@ import {
   styleUrls: ['./layout.css']
 })
 export class LayoutComponent implements OnInit, OnDestroy {
+
+  // Skeleton loader global para todas las vistas autenticadas (excepto login)
+  readonly loadingService = inject(LoadingService);
+  readonly cargandoVista$ = this.loadingService.loading$;
+
+  get tipoSkeletonVista(): 'dashboard' | 'cards' | 'form' | 'table' {
+    const url = (this.router.url || '').split('?')[0].toLowerCase();
+    if (
+      url.includes('/inicio') ||
+      url.includes('/dashboard')
+    ) {
+      return 'dashboard';
+    }
+    if (
+      url.includes('/instituciones') ||
+      url.includes('/sedes') ||
+      url.includes('/menus') ||
+      url.includes('/banco-datos') ||
+      url.includes('/usuarios') ||
+      url.includes('/contratos') && !url.includes('/contrato-detalle')
+    ) {
+      return 'cards';
+    }
+    if (
+      url.includes('/perfil') ||
+      url.includes('/crear-usuario') ||
+      url.includes('/nuevo-producto') ||
+      url.includes('/registrar-entrega') ||
+      url.includes('/contrato-detalle') ||
+      url.includes('/asistencia-diaria')
+    ) {
+      return 'form';
+    }
+    return 'table';
+  }
 
   // Declaración de pageTitle
   pageTitle: string = 'Panel de Control';
@@ -82,9 +119,9 @@ export class LayoutComponent implements OnInit, OnDestroy {
     return nom.slice(0, 2).toUpperCase();
   }
 
-  // Badges exclusivos de Super Administrador (valores por defecto según diseño)
-  conteoContratos: number = 12;
-  conteoFacturas: number = 3;
+  // Badges exclusivos de Super Administrador (se actualizan desde el backend)
+  conteoContratos: number = 0;
+  conteoFacturas: number = 0;
 
   // Control de Roles
   rolUsuario: string = '';
@@ -165,6 +202,13 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
   constructor() {
     // Escuchar los cambios de ruta para actualizar el título automáticamente
+    this.loadingService.beginNavigation();
+    this.router.events.pipe(
+      filter((event): event is NavigationStart => event instanceof NavigationStart)
+    ).subscribe(() => {
+      this.loadingService.beginNavigation();
+    });
+
     this.navegacionSubscription = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd)
     ).subscribe((event: NavigationEnd) => {
