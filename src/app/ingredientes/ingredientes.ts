@@ -102,7 +102,7 @@ export class Ingredientes implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private productoService = inject(ProductoService);
 
-  constructor() {}
+  constructor() { }
 
   ngOnInit(): void {
     this.cargarDatos();

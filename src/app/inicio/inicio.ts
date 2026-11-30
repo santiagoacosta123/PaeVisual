@@ -535,17 +535,17 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     if (this.esSuperAdministrador) {
-      // 1. CARGA INMEDIATA EN 0 MS
-      this.contratosBase = this.obtenerContratosFallback();
-      this.entregasBase = this.obtenerEntregasFallback();
-      this.institucionesBase = this.obtenerInstitucionesFallback();
-      this.sedesBase = this.obtenerSedesFallback();
+      // Iniciar vacío sin datos quemados y sincronizar directo desde el backend
+      this.contratosBase = [];
+      this.entregasBase = [];
+      this.institucionesBase = [];
+      this.sedesBase = [];
       this.recalcularMetricas();
 
       // Exponer referencia global para integración/pruebas
       (window as any).siraeSuperAdmin = this;
 
-      // 2. SINCRONIZACIÓN ASÍNCRONA EN SEGUNDO PLANO
+      // SINCRONIZACIÓN ASÍNCRONA CON EL SERVIDOR
       this.cargarDatosDashboard();
     } else {
       // CARGA DE DASHBOARD ADMINISTRADOR INSTITUCIONAL

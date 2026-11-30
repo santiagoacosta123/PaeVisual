@@ -56,7 +56,7 @@
 
       <!-- Botón Exportar PDF -->
       <button type="button" (click)="exportarPdf(pestanaActiva === 'minuta' ? 'minuta' : (pestanaActiva === 'remision' ? 'remision' : 'kardex'))"
-        class="btn-rojo-pdf inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black shadow-md">
+        class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#2B5424] hover:bg-[#1f3f1a] text-white px-4 py-2.5 text-xs font-black shadow-md transition">
         Exportar PDF / Imprimir
       </button>
     </div>
@@ -109,7 +109,7 @@
       </div>
 
       <!-- Modo Por Minuta -->
-      <div *ngIf="modoFiltroFecha === 'minuta'" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
+      <div *ngIf="modoFiltroFecha === 'minuta'" class="grid grid-cols-1 items-end gap-3">
         <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
           Seleccionar Minuta (4 semanas, Lun a Vie)
           <select [(ngModel)]="minutaSeleccionadaNumero" (ngModelChange)="aplicarMinutaSeleccionada(true)"
@@ -117,19 +117,10 @@
             <option *ngFor="let m of minutasDisponibles" [ngValue]="m.numero">{{ m.label }}</option>
           </select>
         </label>
-
-        <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
-          Sede a Generar
-          <select [(ngModel)]="sedeFiltro" (change)="alCambiarPeriodoOFecha()"
-            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none">
-            <option [ngValue]="'Todas'">Todas las sedes</option>
-            <option *ngFor="let s of sedesDisponibles" [ngValue]="s.id">{{ s.nombre }} ({{ s.cupos }} cupos)</option>
-          </select>
-        </label>
       </div>
 
       <!-- Modo Por Rango de Fechas -->
-      <div *ngIf="modoFiltroFecha === 'rango'" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-3">
+      <div *ngIf="modoFiltroFecha === 'rango'" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
         <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
           Fecha Inicio
           <input type="date" [(ngModel)]="fechaInicioPlanilla" (change)="validarYAplicarRangoManual()"
@@ -141,15 +132,6 @@
           <input type="date" [(ngModel)]="fechaFinPlanilla" (change)="validarYAplicarRangoManual()"
             class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none" />
         </label>
-
-        <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
-          Sede a Generar
-          <select [(ngModel)]="sedeFiltro" (change)="alCambiarPeriodoOFecha()"
-            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none">
-            <option [ngValue]="'Todas'">Todas las sedes</option>
-            <option *ngFor="let s of sedesDisponibles" [ngValue]="s.id">{{ s.nombre }} ({{ s.cupos }} cupos)</option>
-          </select>
-        </label>
       </div>
 
       <p *ngIf="avisoRangoFechas" class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
@@ -157,11 +139,29 @@
       </p>
     </section>
 
-    <!-- Indicador de carga de planillas -->
-    <div *ngIf="cargandoPlanillas" class="flex flex-col items-center justify-center p-12 text-center no-print">
-      <div class="h-10 w-10 animate-spin rounded-full border-4 border-[#F5B81F] border-t-transparent mb-3"></div>
-      <p class="text-sm font-bold text-slate-800">Cargando información en tiempo real de manipuladoras...</p>
-      <p class="text-xs text-slate-500">Sincronizando recepciones, entregas y reportes diarios de asistencia</p>
+    <!-- Skeleton Loader de planillas (forma de hoja/tabla oficial) -->
+    <div *ngIf="cargandoPlanillas" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs no-print animate-pulse space-y-4" role="status" aria-label="Cargando planilla">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div class="space-y-2">
+          <div class="h-3 w-40 rounded-full bg-slate-200"></div>
+          <div class="h-5 w-72 rounded-md bg-slate-200"></div>
+        </div>
+        <div class="h-9 w-24 rounded-xl bg-slate-200"></div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="h-10 rounded-lg bg-slate-100"></div>
+        <div class="h-10 rounded-lg bg-slate-100"></div>
+        <div class="h-10 rounded-lg bg-slate-100"></div>
+        <div class="h-10 rounded-lg bg-slate-100"></div>
+      </div>
+      <div class="space-y-2.5 pt-2">
+        <div *ngFor="let _ of [1,2,3,4,5,6,7,8]" class="flex items-center justify-between gap-4 border-b border-slate-100 pb-2.5">
+          <div class="h-3.5 w-2/5 rounded-full bg-slate-200"></div>
+          <div class="h-3.5 w-16 rounded-full bg-slate-200"></div>
+          <div class="h-3.5 w-16 rounded-full bg-slate-200"></div>
+          <div class="h-3.5 w-20 rounded-full bg-slate-200"></div>
+        </div>
+      </div>
     </div>
 
     <!-- ======================================================================= -->
@@ -711,23 +711,9 @@
               class="fx-input h-11 w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 text-xs font-bold text-slate-800 transition" />
           </label>
 
-          <label class="flex flex-col gap-1.5 text-xs font-bold text-slate-600">
-            Filtrar por sede
-            <select [(ngModel)]="sedeFiltro" (change)="paginaActual = 1"
-              class="fx-input h-11 w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 text-xs font-bold text-slate-800 transition">
-              <option [ngValue]="'Todas'">Todas las sedes ({{ sedesDisponibles.length }})</option>
-              <option *ngFor="let s of sedesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
-            </select>
-          </label>
-
-          <div class="flex items-center gap-2">
-            <button type="button" (click)="cargar()"
-              class="btn-naranja flex-1 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-2xl text-xs font-black shadow-md">
-              <span class="material-symbols-outlined text-[18px]">refresh</span>
-              Actualizar
-            </button>
+          <div class="flex items-center justify-end">
             <button type="button" (click)="exportarExcelOficial()" [disabled]="exportandoExcel"
-              class="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#2B5424]/40 bg-[#eaf2e8] px-3 text-xs font-black text-[#2B5424] shadow-sm hover:bg-[#eaf2e8]">
+              class="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#2B5424]/40 bg-[#eaf2e8] px-4 text-xs font-black text-[#2B5424] shadow-sm hover:bg-[#dce9d8] transition">
               <span class="material-symbols-outlined text-[18px]">table_view</span>
               Excel
             </button>

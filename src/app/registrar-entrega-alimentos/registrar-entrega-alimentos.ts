@@ -1483,7 +1483,7 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
     if (esNuevoPerecedero && tieneNoPerecederos) {
       void this.alertas.warning(
         'Tipo de mercado diferente',
-        'No se pueden combinar productos perecederos con no perecederos en un mismo despacho. Debes despacharlos por separado.',
+        'No mezcles perecederos y no perecederos en un mismo despacho.',
       );
       return;
     }
@@ -1491,7 +1491,7 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
     if (!esNuevoPerecedero && tienePerecederos) {
       void this.alertas.warning(
         'Tipo de mercado diferente',
-        'No se pueden combinar productos no perecederos con productos perecederos en un mismo despacho. Debes despacharlos por separado.',
+        'No mezcles perecederos y no perecederos en un mismo despacho.',
       );
       return;
     }
@@ -1520,8 +1520,8 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
     this.fijarCantidadEnviar(item, Math.round(cantInicial * 100) / 100);
     if (this.sedeTieneParametrizacionCalculo && maximo <= 0) {
       void this.alertas.warning(
-        'Stock ya cubierto en sede',
-        `${item.ingrediente} ya tiene suficiente stock o no requiere despacho en este periodo (requerido neto: 0 ${item.unidad}).`,
+        'Stock cubierto en sede',
+        `${item.ingrediente} ya tiene stock suficiente.`,
       );
     }
     this.cdr.markForCheck();
@@ -2274,11 +2274,11 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
     const tieneNoPer = this.entradaFilas.some(f => !f.perecedero);
 
     if (esNuevoPerecedero && tieneNoPer) {
-      void this.alertas.warning('Tipo de mercado diferente', 'No se pueden combinar productos perecederos con no perecederos en un mismo registro. Debes registrarlos por separado.');
+      void this.alertas.warning('Tipo de mercado diferente', 'No mezcles perecederos y no perecederos en un mismo registro.');
       return;
     }
     if (!esNuevoPerecedero && tienePer) {
-      void this.alertas.warning('Tipo de mercado diferente', 'No se pueden combinar productos no perecederos con perecederos en un mismo registro. Debes registrarlos por separado.');
+      void this.alertas.warning('Tipo de mercado diferente', 'No mezcles perecederos y no perecederos en un mismo registro.');
       return;
     }
 

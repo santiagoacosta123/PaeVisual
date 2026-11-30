@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Observable, Subscription, combineLatest, forkJoin, of } from 'rxjs';
-import { catchError, debounceTime, take, timeout } from 'rxjs/operators';
+import { catchError, debounceTime, distinctUntilChanged, take, timeout } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { AuthService, InstitucionAsignada, SedeActiva } from '@core/auth';
 import { SweetAlertService } from '../sweet-alert.service';
@@ -185,17 +185,22 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
       this.auth.institucionActiva$,
       this.auth.sedeActiva$
     ]).pipe(
-      debounceTime(25)
+      debounceTime(25),
+      distinctUntilChanged(
+        (prev, curr) =>
+          (prev[0]?.id_institucion ?? null) === (curr[0]?.id_institucion ?? null) &&
+          (prev[1]?.id_sede ?? null) === (curr[1]?.id_sede ?? null)
+      )
     ).subscribe(([institucion, sede]) => {
       const cambioInstitucion = institucion?.id_institucion !== this.institucionActiva?.id_institucion;
       this.institucionActiva = institucion;
       this.sedeActiva = sede;
-      if (cambioInstitucion) {
-        this.sedeFiltro = sede?.id_sede ?? 'Todas';
-        this.sedeDetalle = null;
-        this.paginaActual = 1;
-      } else if (sede && this.sedeFiltro === 'Todas') {
+      if (sede?.id_sede) {
         this.sedeFiltro = sede.id_sede;
+        this.paginaActual = 1;
+      } else if (cambioInstitucion) {
+        this.sedeFiltro = 'Todas';
+        this.sedeDetalle = null;
         this.paginaActual = 1;
       }
       this.cargar();

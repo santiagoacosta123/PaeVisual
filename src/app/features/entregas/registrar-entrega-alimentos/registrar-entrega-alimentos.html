@@ -62,7 +62,7 @@
             No se pudo cargar el historial de entregas.
             <button type="button" (click)="cargarHistorial()" class="ml-2 underline">Reintentar</button>
         </div>
-        <p *ngIf="cargandoHistorial" class="mb-4 text-center text-xs font-semibold text-slate-500" role="status">Cargando entregas...</p>
+
 
         <!-- CUERPO PRINCIPAL -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -115,7 +115,13 @@
                         <h3 class="text-sm font-black text-slate-900 m-0">Productos de Abastecimiento</h3>
                         <span class="text-xs font-semibold text-slate-400">{{ productosMenu.length }} productos</span>
                     </div>
-                    <p *ngIf="cargandoCatalogos" class="mb-3 text-center text-xs font-semibold text-slate-500" role="status">Cargando productos...</p>
+                    <div *ngIf="cargandoCatalogos" class="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-2 xl:grid-cols-3 animate-pulse" role="status" aria-label="Cargando productos">
+                        <div *ngFor="let _ of [1,2,3,4,5,6]" class="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5">
+                            <div class="h-20 w-full rounded-lg bg-slate-200"></div>
+                            <div class="h-3.5 w-3/4 rounded-full bg-slate-200"></div>
+                            <div class="h-3 w-1/2 rounded-full bg-slate-100"></div>
+                        </div>
+                    </div>
 
                     <div *ngFor="let grupo of gruposMenu; trackBy: trackGrupo" class="mb-4">
                         <div class="mt-4 flex items-center gap-2 border-b border-orange-100 pb-1.5">
