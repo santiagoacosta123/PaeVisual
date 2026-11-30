@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription, forkJoin, merge, of } from 'rxjs';
-import { catchError, map, toArray } from 'rxjs/operators';
+import { catchError, map, skip, toArray } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SweetAlertService } from '../sweet-alert.service';
 import { EntregasService } from '../services/entregas.service';
@@ -197,7 +197,7 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
     this.idSede = sedeActual?.id_sede ?? null;
     this.cargarSedesInstitucion();
 
-    this.subInstitucion = this.authService.institucionActiva$.subscribe(institucion => {
+    this.subInstitucion = this.authService.institucionActiva$.pipe(skip(1)).subscribe(institucion => {
       this.institucionActiva = institucion;
       this.idInstitucion = institucion?.id_institucion ?? this.authService.obtenerUsuario()?.id_institucion ?? null;
       this.cargarSedesInstitucion();
@@ -206,7 +206,7 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
       this.cdr.markForCheck();
     });
 
-    this.subSede = this.authService.sedeActiva$.subscribe(sede => {
+    this.subSede = this.authService.sedeActiva$.pipe(skip(1)).subscribe(sede => {
       this.idSede = sede?.id_sede ?? null;
       this.cargarHistorial();
       this.actualizarCalculoAbastecimiento();
@@ -230,10 +230,10 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
     this.actualizarReloj();
     this.reloj = setInterval(() => { this.actualizarReloj(); this.cdr.markForCheck(); }, 60_000);
 
-    // ===== NUEVO: revisa el servidor cada 8 s (solo si la pestaña está visible) =====
+    // ===== NUEVO: revisa el servidor cada 8 s en segundo plano (sin activar skeleton global) =====
     this.pollingHistorial = setInterval(() => {
       if (document.hidden || this.guardandoEntrada || this.guardandoEnvio) return;
-      this.cargarHistorial();
+      this.cargarHistorial(true);
     }, 8_000);
     document.addEventListener('visibilitychange', this.alVolver);
     window.addEventListener('focus', this.alVolver);
@@ -521,31 +521,9 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
     forkJoin([
       this.facturasCompraService.getInventarioCentral(),
       this.entregasService.cargarTiposMercado(),
-      this.http.get<any>(`${environment.apiUrl}/ingredientes/`).pipe(
-        catchError(() => of([]))
-      ),
     ]).subscribe({
-      next: ([inventarioCentral, tiposMercado, ingredientesRaw]: readonly [InventarioCentralItem[], TipoMercadoOpcion[], any]) => {
-        // 1. Guardar imágenes de ingredientes cargadas directamente del endpoint general (Cloudinary)
-        const listaIngredientes: any[] = Array.isArray(ingredientesRaw)
-          ? ingredientesRaw
-          : (ingredientesRaw?.results ?? ingredientesRaw?.data ?? []);
-        for (const ing of listaIngredientes) {
-          const id = Number(ing.id_ingrediente ?? ing.id);
-          const foto = typeof ing.imagen_ingrediente === 'string' && ing.imagen_ingrediente.trim()
-            ? ing.imagen_ingrediente.trim()
-            : (typeof ing.imagen === 'string' ? ing.imagen.trim() : '');
-          const nom = (ing.nombre_ingrediente || ing.nombre || '').trim();
-          if (id && foto) {
-            this.imagenesInventario.set(id, foto);
-          }
-          if (nom && foto) {
-            this.imagenesPorNombre.set(this.norm(nom), foto);
-            this.imagenesPorNombre.set(this.norm(nom.replace(/[()]/g, '')), foto);
-          }
-        }
-
-        // 2. Mapear inventario central (cantidades, unidades, tipos y posibles fotos)
+      next: ([inventarioCentral, tiposMercado]: readonly [InventarioCentralItem[], TipoMercadoOpcion[]]) => {
+        // 1. Mapear inventario central (cantidades, unidades, tipos y posibles fotos)
         for (const item of inventarioCentral) {
           const id = item.id_ingrediente;
           this.saldosInventario.set(id, Number(item.cantidad_disponible) || 0);
@@ -568,6 +546,33 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
         this.tiposMercado = tiposMercado.length ? tiposMercado : this.tiposBase;
         if (tiposMercado.length) this.guardarCache(this.claveCacheTipos, tiposMercado);
         this.terminarCatalogos();
+
+        // 2. Completar imágenes faltantes en segundo plano sin bloquear la vista ni el skeleton global
+        this.http.get<any>(`${environment.apiUrl}/ingredientes/`, {
+          headers: { 'X-Skip-Loader': 'true' }
+        }).pipe(catchError(() => of([]))).subscribe((ingredientesRaw: any) => {
+          const listaIngredientes: any[] = Array.isArray(ingredientesRaw)
+            ? ingredientesRaw
+            : (ingredientesRaw?.results ?? ingredientesRaw?.data ?? []);
+          let huboNuevasFotos = false;
+          for (const ing of listaIngredientes) {
+            const id = Number(ing.id_ingrediente ?? ing.id);
+            const foto = typeof ing.imagen_ingrediente === 'string' && ing.imagen_ingrediente.trim()
+              ? ing.imagen_ingrediente.trim()
+              : (typeof ing.imagen === 'string' ? ing.imagen.trim() : '');
+            const nom = (ing.nombre_ingrediente || ing.nombre || '').trim();
+            if (id && foto && !this.imagenesInventario.has(id)) {
+              this.imagenesInventario.set(id, foto);
+              huboNuevasFotos = true;
+            }
+            if (nom && foto && !this.imagenesPorNombre.has(this.norm(nom))) {
+              this.imagenesPorNombre.set(this.norm(nom), foto);
+              this.imagenesPorNombre.set(this.norm(nom.replace(/[()]/g, '')), foto);
+              huboNuevasFotos = true;
+            }
+          }
+          if (huboNuevasFotos) this.cdr.markForCheck();
+        });
       },
       error: error => {
         console.error('Error al cargar el inventario central para registrar entregas:', error);
@@ -585,8 +590,8 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
   }
 
   // ===================== CARGA DEL HISTORIAL (entradas y envíos) =====================
-  cargarHistorial(): void {
-    this.cargandoHistorial = this.entregasRaw.length === 0 && this.historialEnvios.length === 0;
+  cargarHistorial(esSegundoPlano = false): void {
+    this.cargandoHistorial = !esSegundoPlano && this.entregasRaw.length === 0 && this.historialEnvios.length === 0;
     this.errorHistorial = false;
 
     const idPedido = this.idInstitucion, sedePedida = this.idSede;
@@ -597,7 +602,11 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
     if (idPedido != null) params = params.set('id_institucion', idPedido);
     if (sedePedida != null) params = params.set('id_sede', sedePedida);
 
-    this.http.get<any>(this.urlEntregas, { params }).subscribe({
+    const opciones = esSegundoPlano
+      ? { params, headers: { 'X-Skip-Loader': 'true' } }
+      : { params };
+
+    this.http.get<any>(this.urlEntregas, opciones).subscribe({
       next: respuesta => {
         if (!esConsultaActual()) return;
         const datos = Array.isArray(respuesta) ? respuesta

@@ -333,19 +333,15 @@ export class MenusComponent implements OnInit {
   cargarContextoSedesYDatos(): void {
     forkJoin({
       sedes: this.http.get<any>(`${this.apiUrl}/sedes/`).pipe(catchError(() => of([]))),
-      usuarios: this.http.get<any>(`${this.apiUrl}/usuarios/?page_size=500&funcionalidad=supervision_pae`).pipe(catchError(() => of([]))),
       jornadas: this.http.get<any>(`${this.apiUrl}/jornadas/`).pipe(catchError(() => of([]))),
       contratos: this.http.get<any>(`${this.apiUrl}/contratos/`).pipe(catchError(() => of([]))),
       contratosSecciones: this.http.get<any>(`${this.apiUrl}/contratos-secciones-menu/`).pipe(catchError(() => of([]))),
       secciones: this.http.get<any>(`${this.apiUrl}/secciones-menu/`).pipe(catchError(() => of([]))),
       platos: this.http.get<any>(`${this.apiUrl}/platos/`).pipe(catchError(() => of([]))),
       menus: this.http.get<any>(`${this.apiUrl}/menus/?page_size=500`).pipe(catchError(() => of([]))),
-      detalles: this.http.get<any>(`${this.apiUrl}/detalle-platos/`).pipe(catchError(() => of([]))),
-      preparaciones: this.http.get<any>(`${this.apiUrl}/preparaciones-asignadas/`).pipe(catchError(() => of([]))),
-      ingredientes: this.http.get<any>(`${this.apiUrl}/ingredientes/`).pipe(catchError(() => of([])))
-    }).subscribe(({ sedes, usuarios, jornadas, contratos, contratosSecciones, secciones, platos, menus, detalles, preparaciones, ingredientes }) => {
+      detalles: this.http.get<any>(`${this.apiUrl}/detalle-platos/`).pipe(catchError(() => of([])))
+    }).subscribe(({ sedes, jornadas, contratos, contratosSecciones, secciones, platos, menus, detalles }) => {
       const listaSedes = Array.isArray(sedes) ? sedes : (sedes?.results || []);
-      const listaUsuarios = Array.isArray(usuarios) ? usuarios : (usuarios?.results || []);
 
       const idInstUsuario = typeof this.currentUser?.id_institucion === 'object'
         ? (this.currentUser?.id_institucion?.id_institucion || this.currentUser?.id_institucion?.id)
@@ -384,18 +380,6 @@ export class MenusComponent implements OnInit {
         );
       }
 
-      this.usuariosInstitucion = listaUsuarios;
-      this.usuariosManipuladoras = listaUsuarios
-        .filter((u: any) => {
-          const rolNom = (u.rol_detalle?.nombre_rol || u.rol_detalle?.nombre || u.rol || '').toString().toLowerCase();
-          return rolNom.includes('manipuladora') || rolNom.includes('jefa') || rolNom.includes('cocina');
-        })
-        .map((u: any) => ({
-          id_usuario_manipuladora: u.id_usuario || u.id,
-          nombre: `${u.nombre || ''} ${u.apellido || ''}`.trim() || u.correo,
-          id_sede: typeof u.id_sede === 'object' ? (u.id_sede?.id_sede || u.id_sede?.id) : u.id_sede
-        }));
-
       this.jornadas = Array.isArray(jornadas) ? jornadas : (jornadas?.results || []);
       this.contratos = Array.isArray(contratos) ? contratos : (contratos?.results || []);
       this.semanaSeleccionada = this.calcularSemanaActualDelCiclo();
@@ -408,21 +392,47 @@ export class MenusComponent implements OnInit {
       this.platos = Array.isArray(platos) ? platos : (platos?.results || []);
       this.menusDiarios = Array.isArray(menus) ? menus : (menus?.results || []);
       this.detallesPlatoTodos = Array.isArray(detalles) ? detalles : (detalles?.results || []);
-      const preps = Array.isArray(preparaciones) ? preparaciones : (preparaciones?.results || []);
-      this.preparacionesAsignadas = preps.map((p: any) => ({
-        ...p,
-        nombre_menu: `Menú #${p.id_menu}`,
-        nombre_plato: this.getNombrePlato(p.id_plato),
-        manipuladora: this.getNombreManipuladora(p.id_usuario_manipuladora)
-      }));
 
-      const listaIng = Array.isArray(ingredientes) ? ingredientes : (ingredientes?.results || []);
-      this.opcionesIngredientes = listaIng
-        .filter((i: any) => !String(i.nombre_ingrediente ?? i.nombre ?? '').startsWith('[ELIMINAR]'))
-        .map((i: any) => ({
-          id: i.id_ingrediente || i.id,
-          label: i.nombre_ingrediente || i.nombre || `Ingrediente #${i.id_ingrediente || i.id}`
+      // Cargar datos secundarios en segundo plano (sin bloquear el render inicial ni el skeleton global)
+      const bgHeaders = { headers: { 'X-Skip-Loader': 'true' } };
+      forkJoin({
+        usuarios: this.http.get<any>(`${this.apiUrl}/usuarios/?page_size=500&funcionalidad=supervision_pae`, bgHeaders).pipe(catchError(() => of([]))),
+        preparaciones: this.http.get<any>(`${this.apiUrl}/preparaciones-asignadas/`, bgHeaders).pipe(catchError(() => of([]))),
+        ingredientes: this.http.get<any>(`${this.apiUrl}/ingredientes/`, bgHeaders).pipe(catchError(() => of([])))
+      }).subscribe(({ usuarios, preparaciones, ingredientes }) => {
+        const listaUsuarios = Array.isArray(usuarios) ? usuarios : (usuarios?.results || []);
+        this.usuariosInstitucion = listaUsuarios;
+        this.usuariosManipuladoras = listaUsuarios
+          .filter((u: any) => {
+            const rolNom = (u.rol_detalle?.nombre_rol || u.rol_detalle?.nombre || u.rol || '').toString().toLowerCase();
+            return rolNom.includes('manipuladora') || rolNom.includes('jefa') || rolNom.includes('cocina');
+          })
+          .map((u: any) => ({
+            id_usuario_manipuladora: u.id_usuario || u.id,
+            nombre: `${u.nombre || ''} ${u.apellido || ''}`.trim() || u.correo,
+            id_sede: typeof u.id_sede === 'object' ? (u.id_sede?.id_sede || u.id_sede?.id) : u.id_sede
+          }));
+
+        const preps = Array.isArray(preparaciones) ? preparaciones : (preparaciones?.results || []);
+        this.preparacionesAsignadas = preps.map((p: any) => ({
+          ...p,
+          nombre_menu: `Menú #${p.id_menu}`,
+          nombre_plato: this.getNombrePlato(p.id_plato),
+          manipuladora: this.getNombreManipuladora(p.id_usuario_manipuladora)
         }));
+
+        const listaIng = Array.isArray(ingredientes) ? ingredientes : (ingredientes?.results || []);
+        if (listaIng.length > 0) {
+          this.opcionesIngredientes = listaIng
+            .filter((i: any) => !String(i.nombre_ingrediente ?? i.nombre ?? '').startsWith('[ELIMINAR]'))
+            .map((i: any) => ({
+              id: i.id_ingrediente || i.id,
+              label: i.nombre_ingrediente || i.nombre || `Ingrediente #${i.id_ingrediente || i.id}`
+            }));
+        }
+        this.cdr.detectChanges();
+      });
+
       if (this.opcionesIngredientes.length === 0) {
         this.opcionesIngredientes = [
           { id: 1, label: 'Huevos tipo A' },
@@ -878,13 +888,14 @@ export class MenusComponent implements OnInit {
     });
 
     const contratosAConsultar = (contratosDeInst.length > 0 ? contratosDeInst : ordenados).slice(0, 3);
+    const bgHeaders = { headers: { 'X-Skip-Loader': 'true' } };
     const distRequests = contratosAConsultar.map(c => {
       const idC = Number(c.id_contrato || c.id);
-      return this.http.get<any>(`${this.apiUrl}/contratos/${idC}/distribucion/`).pipe(catchError(() => of(null)));
+      return this.http.get<any>(`${this.apiUrl}/contratos/${idC}/distribucion/`, bgHeaders).pipe(catchError(() => of(null)));
     });
     const sedesConfigRequests = this.sedesInstitucion.map(s => {
       const idS = Number(s.id_sede || s.id);
-      return this.http.get<any>(`${this.apiUrl}/sedes/${idS}/configuracion/`).pipe(catchError(() => of(null)));
+      return this.http.get<any>(`${this.apiUrl}/sedes/${idS}/configuracion/`, bgHeaders).pipe(catchError(() => of(null)));
     });
 
     forkJoin({
@@ -1899,7 +1910,7 @@ export class MenusComponent implements OnInit {
     }
 
     if (idsIngredientes.size > 0) {
-      this.http.get<any[]>(`${this.apiUrl}/receta_componente/`).pipe(catchError(() => of([]))).subscribe((resRc: any) => {
+      this.http.get<any[]>(`${this.apiUrl}/receta_componente/`, { headers: { 'X-Skip-Loader': 'true' } }).pipe(catchError(() => of([]))).subscribe((resRc: any) => {
         const listaRc = Array.isArray(resRc) ? resRc : (resRc?.results || []);
         const yaRegistrados = new Set<number>(
           listaRc
@@ -1926,7 +1937,7 @@ export class MenusComponent implements OnInit {
     }
 
     // 2. Sincronizar pasos de preparación en /api/pasos_preparacion/
-    this.http.get<any[]>(`${this.apiUrl}/pasos_preparacion/`).pipe(catchError(() => of([]))).subscribe((resPasos: any) => {
+    this.http.get<any[]>(`${this.apiUrl}/pasos_preparacion/`, { headers: { 'X-Skip-Loader': 'true' } }).pipe(catchError(() => of([]))).subscribe((resPasos: any) => {
       const listaPasos = Array.isArray(resPasos) ? resPasos : (resPasos?.results || []);
       const viejos = listaPasos.filter((p: any) => {
         const pId = typeof p.id_plato === 'object' ? (p.id_plato?.id_plato || p.id_plato?.id) : p.id_plato;
@@ -2073,28 +2084,34 @@ export class MenusComponent implements OnInit {
       forkJoin(patchReqs).subscribe();
     }
 
-    // Mostrar notificación verde inmediatamente y enviar notificación detallada a la Jefa de la Sede
-    void this.sweetAlert.success(
-      'Notificación enviada exitosamente',
-      tieneRechazados
-        ? `Se notificó a la jefa de cocina sobre ${rechazadosSemana.length} menú(s) rechazado(s) para su corrección.`
-        : `Se notificó a la jefa de cocina sobre la Semana ${semana} de la sede ${this.sedeActualObj?.nombre_sede || 'asignada'}.`
-    );
-    this.cdr.detectChanges();
-
     const jefaSede = this.obtenerJefaDeSede(Number(sedeId));
     const idJefaDestino = Number(jefaSede?.id_usuario ?? jefaSede?.id ?? 0) || null;
     const idInstitucion = Number(this.currentUser?.id_institucion ?? this.sedeActualObj?.id_institucion ?? 0) || null;
+    const nombreJefa = jefaSede
+      ? `${jefaSede.nombre || ''} ${jefaSede.apellido || ''}`.trim() || jefaSede.correo || 'Jefa de manipuladoras'
+      : 'Jefa de manipuladoras';
+    const nombreInst = this.authService.obtenerInstitucionActiva()?.nombre_institucion
+      || this.sedeActualObj?.institucion_nombre
+      || this.sedeActualObj?.nombre_institucion
+      || 'la institución';
+    const nombreSede = this.sedeActualObj?.nombre_sede || this.sedeActualObj?.nombre || 'la sede';
+
+    // Mostrar notificación verde inmediatamente con el nombre de la jefe, institución y sede
+    void this.sweetAlert.success(
+      'Notificación enviada exitosamente',
+      `La notificación se envió exitosamente a la jefe de manipuladoras ${nombreJefa} de la ${nombreInst}, ${nombreSede}.`
+    );
+    this.cdr.detectChanges();
 
     const tituloNotif = tieneRechazados
-      ? `Menú rechazado — Corrección requerida (Semana ${semana})`
-      : `Minuta Semana ${semana} Aprobada por Supervisor`;
+      ? `Menú rechazado: corrección requerida, Semana ${semana}`
+      : `Minuta Semana ${semana} aprobada por Supervisor`;
 
     const mensajeNotif = tieneRechazados
       ? rechazadosSemana
-          .map(r => `Debes cambiar el menú de ${r.momento} (${r.nombre_plato}) del ${r.fecha} (${r.diaSemana}). Motivo: ${r.motivo}.`)
+          .map(r => `Debes cambiar el menú de ${r.momento}: ${r.nombre_plato}, del ${r.diaSemana} ${r.fecha}. Motivo: ${r.motivo}.`)
           .join(' | ')
-      : `El Supervisor PAE (${nombreSup}) ha aprobado la programación de la Semana ${semana} para la sede ${this.sedeActualObj?.nombre_sede || 'asignada'}. La minuta oficial ha quedado fijada.`;
+      : `El Supervisor PAE, ${nombreSup}, aprobó la programación de la Semana ${semana} para la sede ${nombreSede}. La minuta oficial quedó fijada.`;
 
     this.notificacionService.enviarNotificacion(
       tituloNotif,
@@ -2223,22 +2240,49 @@ export class MenusComponent implements OnInit {
         }).pipe(catchError(() => of(null))).subscribe(() => this.cargarMenus());
       }
 
-      // Enviar notificación a la Jefa de la Sede con el motivo del rechazo
-      const formData = new FormData();
-      formData.append('titulo', `Plato devuelto por Supervisor - ${momento}`);
-      formData.append(
-        'mensaje',
-        `El plato "${item.nombre_plato}" del ${dia.diaSemana} (${momento}) fue devuelto por el supervisor para la sede ${this.sedeActualObj?.nombre_sede || 'asignada'}. Motivo: ${motivo.trim()}. Debes ingresar a la app y cambiar este plato.`
+      // Enviar notificación dirigida a la Jefa de la Sede con id_destinatario (requerido por el backend)
+      const jefaSede = this.obtenerJefaDeSede(idSede);
+      const idJefaDestino = Number(jefaSede?.id_usuario ?? jefaSede?.id ?? 0) || null;
+      const idInstitucion = Number(this.currentUser?.id_institucion ?? this.sedeActualObj?.id_institucion ?? 0) || null;
+      const nombreJefa = jefaSede
+        ? `${jefaSede.nombre || ''} ${jefaSede.apellido || ''}`.trim() || jefaSede.correo || 'Jefa de manipuladoras'
+        : 'Jefa de manipuladoras';
+      const nombreInst = this.authService.obtenerInstitucionActiva()?.nombre_institucion
+        || this.sedeActualObj?.institucion_nombre
+        || this.sedeActualObj?.nombre_institucion
+        || 'la institución';
+      const nombreSede = this.sedeActualObj?.nombre_sede || this.sedeActualObj?.nombre || 'la sede';
+
+      const tituloRechazo = `Plato devuelto por Supervisor: ${momento}`;
+      const mensajeRechazo = `El plato "${item.nombre_plato}" de ${momento}, del ${dia.diaSemana}, fue devuelto por el supervisor para la sede ${nombreSede}. Motivo: ${motivo.trim()}. Ingresa a la app y cambia este plato.`;
+
+      this.notificacionService.enviarNotificacion(
+        tituloRechazo,
+        mensajeRechazo,
+        null,
+        idJefaDestino,
+        {
+          prioridad: 'alta',
+          categoria: 'preparacion',
+          rol_destino: 'Manipuladora Jefe',
+          id_institucion: idInstitucion,
+          id_sede: idSede
+        }
+      ).pipe(catchError((err) => {
+        console.warn('Error al enviar notificación de rechazo:', err);
+        return of(null);
+      })).subscribe();
+
+      this.mostrarModalRechazoSupervisor = false;
+      this.sweetAlert.success(
+        'Notificación enviada exitosamente',
+        `La notificación se envió exitosamente a la jefe de manipuladoras ${nombreJefa} de la ${nombreInst}, ${nombreSede}.`
       );
-      this.http.post(`${this.apiUrl}/notificaciones/enviar/`, formData)
-        .pipe(catchError(() => of(null))).subscribe();
+      this.cdr.detectChanges();
+      return;
     }
 
     this.mostrarModalRechazoSupervisor = false;
-    this.sweetAlert.success(
-      'Plato Rechazado',
-      `Se registró la observación para ${momento} del ${dia.diaSemana}. La jefa de cocina verá la alerta para cambiarlo.`
-    );
     this.cdr.detectChanges();
   }
 
