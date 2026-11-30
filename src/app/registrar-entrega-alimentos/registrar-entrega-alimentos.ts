@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
-import { Subscription, concat, forkJoin, of } from 'rxjs';
+import { Subscription, forkJoin, merge, of } from 'rxjs';
 import { catchError, map, toArray } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SweetAlertService } from '../sweet-alert.service';
@@ -2020,8 +2020,8 @@ export class RegistrarEntregaAlimentosComponent implements OnInit, OnDestroy {
       );
     });
 
-    // Uno tras otro, por si el servidor falla al recibir varios envíos a la vez
-    concat(...peticiones).pipe(toArray()).subscribe(resultados => {
+    // Enviar en lotes paralelos de hasta 4 peticiones para acelerar el despacho sin saturar el servidor
+    merge(...peticiones, 4).pipe(toArray()).subscribe(resultados => {
       this.guardandoEnvio = false;
       const exitosos = resultados.filter(r => r.ok);
       const fallidos = resultados.filter(r => !r.ok);

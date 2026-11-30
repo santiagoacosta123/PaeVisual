@@ -6,7 +6,9 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '@env/environment';
 import { AuthService } from '@core/auth';
+import Swal from 'sweetalert2';
 import { SweetAlertService } from '../sweet-alert.service';
+import { NotificacionService } from '../notificaciones/notificacion.service';
 import { CustomSelectComponent } from '../shared/custom-select/custom-select';
 import { CATALOGO_PREPARACIONES_PAE } from '../banco-datos/recetas-pae-base';
 
@@ -303,7 +305,8 @@ export class MenusComponent implements OnInit {
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
     private authService: AuthService,
-    private sweetAlert: SweetAlertService
+    private sweetAlert: SweetAlertService,
+    private notificacionService: NotificacionService
   ) { }
 
   ngOnInit(): void {
@@ -2003,70 +2006,114 @@ export class MenusComponent implements OnInit {
   aprobarSemanaComoSupervisor(semana: number): void {
     const sedeId = this.sedeSeleccionadaId;
     if (!sedeId) return;
-    this.sweetAlert.confirm(
-      `¿Aprobar Minuta de la Semana ${semana}?`,
-      `Al dar tu visto bueno como Supervisor PAE, confirmas que todos los menús programados de esta semana cumplen con los lineamientos del programa.`
-    ).then((conf) => {
-      if (conf) {
-        const mapa = this.obtenerAprobacionesLocales();
-        const clave = `sede_${sedeId}_sem_${semana}`;
-        const actual = mapa[clave] || { aprobado_jefa: true };
-        const nombreSup = `${this.currentUser?.nombre || 'Supervisor'} ${this.currentUser?.apellido || ''}`.trim();
-        const fechaSup = new Date().toLocaleDateString('es-CO');
 
-        mapa[clave] = {
-          ...actual,
-          aprobado_supervisor: true,
-          supervisor_nombre: nombreSup,
-          fecha_supervisor: fechaSup
-        };
-        localStorage.setItem(this.STORAGE_APROBACIONES_KEY, JSON.stringify(mapa));
+    const mapa = this.obtenerAprobacionesLocales();
+    const clave = `sede_${sedeId}_sem_${semana}`;
+    const actual = mapa[clave] || { aprobado_jefa: true };
+    const nombreSup = `${this.currentUser?.nombre || 'Supervisor'} ${this.currentUser?.apellido || ''}`.trim();
+    const fechaSup = new Date().toLocaleDateString('es-CO');
 
-        // Actualizar todos los momentos de los días de la semana a APROBADO
-        const semObj = (this.semanaActualMinuta?.numeroSemana === semana
-          ? this.semanaActualMinuta
-          : this.semanasMinutaSedeActual.find(s => s.numeroSemana === semana));
-        const patchReqs: any[] = [];
-        if (semObj) {
-          for (const dia of semObj.dias) {
-            for (const mom of ['Desayuno', 'Almuerzo', 'Merienda'] as const) {
-              const item = dia.momentos[mom];
-              if (item && item.tiene_menu_registrado && item.estado_aprobacion !== 'CANCELADO' && item.estado_aprobacion !== 'SIN_SERVICIO') {
-                item.estado_aprobacion = 'APROBADO';
-                item.usuario_evaluador = nombreSup;
-                item.fecha_evaluacion = fechaSup;
-                this.guardarMomentoEnMinutaLocalSede(Number(sedeId), dia.numeroMenu, mom, item);
+    // Revisar los menús de la semana: respetar los RECHAZADO y aprobar los demás
+    const semObj = (this.semanaActualMinuta?.numeroSemana === semana
+      ? this.semanaActualMinuta
+      : this.semanasMinutaSedeActual.find(s => s.numeroSemana === semana));
+    const patchReqs: any[] = [];
+    const rechazadosSemana: Array<{
+      fecha: string;
+      diaSemana: string;
+      momento: string;
+      nombre_plato: string;
+      motivo: string;
+    }> = [];
 
-                if (item.id_menu) {
-                  const mMem = this.menusDiarios.find(m => Number(m.id_menu) === Number(item.id_menu));
-                  if (mMem) mMem.estado = 'Aprobado';
-                  patchReqs.push(
-                    this.http.patch<any>(`${this.apiUrl}/menus/${item.id_menu}/`, { estado: 'Aprobado' })
-                      .pipe(catchError(() => of(null)))
-                  );
-                }
-              }
-            }
+    if (semObj) {
+      for (const dia of semObj.dias) {
+        for (const mom of ['Desayuno', 'Almuerzo', 'Merienda'] as const) {
+          const item = dia.momentos[mom];
+          if (!item || !item.tiene_menu_registrado || item.estado_aprobacion === 'CANCELADO' || item.estado_aprobacion === 'SIN_SERVICIO') {
+            continue;
+          }
+          if (item.estado_aprobacion === 'RECHAZADO') {
+            rechazadosSemana.push({
+              fecha: dia.fecha || '',
+              diaSemana: dia.diaSemana,
+              momento: mom,
+              nombre_plato: item.nombre_plato,
+              motivo: (item.motivo_rechazo_o_cancelacion || 'Sin motivo especificado').trim()
+            });
+            continue;
+          }
+          item.estado_aprobacion = 'APROBADO';
+          item.usuario_evaluador = nombreSup;
+          item.fecha_evaluacion = fechaSup;
+          this.guardarMomentoEnMinutaLocalSede(Number(sedeId), dia.numeroMenu, mom, item);
+
+          if (item.id_menu) {
+            const mMem = this.menusDiarios.find(m => Number(m.id_menu) === Number(item.id_menu));
+            if (mMem) mMem.estado = 'Aprobado';
+            patchReqs.push(
+              this.http.patch<any>(`${this.apiUrl}/menus/${item.id_menu}/`, { estado: 'Aprobado' })
+                .pipe(catchError(() => of(null)))
+            );
           }
         }
-        if (patchReqs.length > 0) {
-          forkJoin(patchReqs).subscribe(() => this.cargarMenus());
-        }
-
-        // Notificar al móvil de la Jefa de la Sede
-        const formData = new FormData();
-        formData.append('titulo', `Minuta Semana ${semana} Aprobada por Supervisor`);
-        formData.append(
-          'mensaje',
-          `El Supervisor PAE (${nombreSup}) ha aprobado la programación de la Semana ${semana} para la sede ${this.sedeActualObj?.nombre_sede || 'asignada'}. La minuta oficial ha quedado fijada.`
-        );
-        this.http.post(`${this.apiUrl}/notificaciones/enviar/`, formData)
-          .pipe(catchError(() => of(null))).subscribe();
-
-        this.sweetAlert.success('Minuta Aprobada', `La Semana ${semana} ha sido formalmente aprobada por el Supervisor PAE.`);
-        this.cdr.detectChanges();
       }
-    });
+    }
+
+    const tieneRechazados = rechazadosSemana.length > 0;
+    mapa[clave] = {
+      ...actual,
+      aprobado_supervisor: !tieneRechazados,
+      supervisor_nombre: nombreSup,
+      fecha_supervisor: fechaSup
+    };
+    localStorage.setItem(this.STORAGE_APROBACIONES_KEY, JSON.stringify(mapa));
+
+    if (patchReqs.length > 0) {
+      forkJoin(patchReqs).subscribe();
+    }
+
+    // Mostrar notificación verde inmediatamente y enviar notificación detallada a la Jefa de la Sede
+    void this.sweetAlert.success(
+      'Notificación enviada exitosamente',
+      tieneRechazados
+        ? `Se notificó a la jefa de cocina sobre ${rechazadosSemana.length} menú(s) rechazado(s) para su corrección.`
+        : `Se notificó a la jefa de cocina sobre la Semana ${semana} de la sede ${this.sedeActualObj?.nombre_sede || 'asignada'}.`
+    );
+    this.cdr.detectChanges();
+
+    const jefaSede = this.obtenerJefaDeSede(Number(sedeId));
+    const idJefaDestino = Number(jefaSede?.id_usuario ?? jefaSede?.id ?? 0) || null;
+    const idInstitucion = Number(this.currentUser?.id_institucion ?? this.sedeActualObj?.id_institucion ?? 0) || null;
+
+    const tituloNotif = tieneRechazados
+      ? `Menú rechazado — Corrección requerida (Semana ${semana})`
+      : `Minuta Semana ${semana} Aprobada por Supervisor`;
+
+    const mensajeNotif = tieneRechazados
+      ? rechazadosSemana
+          .map(r => `Debes cambiar el menú de ${r.momento} (${r.nombre_plato}) del ${r.fecha} (${r.diaSemana}). Motivo: ${r.motivo}.`)
+          .join(' | ')
+      : `El Supervisor PAE (${nombreSup}) ha aprobado la programación de la Semana ${semana} para la sede ${this.sedeActualObj?.nombre_sede || 'asignada'}. La minuta oficial ha quedado fijada.`;
+
+    this.notificacionService.enviarNotificacion(
+      tituloNotif,
+      mensajeNotif,
+      null,
+      idJefaDestino,
+      {
+        prioridad: 'alta',
+        categoria: 'preparacion',
+        rol_destino: 'Manipuladora Jefe',
+        id_institucion: idInstitucion,
+        id_sede: Number(sedeId)
+      }
+    ).pipe(
+      catchError((err) => {
+        console.warn('Error al enviar notificación de minuta:', err);
+        return of(null);
+      })
+    ).subscribe();
   }
 
   aprobarSemanaComoJefa(semana: number): void {
@@ -2105,18 +2152,10 @@ export class MenusComponent implements OnInit {
       if (mMem) mMem.estado = 'Aprobado';
       this.http.patch<any>(`${this.apiUrl}/menus/${item.id_menu}/`, {
         estado: 'Aprobado'
-      }).pipe(catchError(() => of(null))).subscribe(() => this.cargarMenus());
+      }).pipe(catchError(() => of(null))).subscribe();
     }
 
-    const formData = new FormData();
-    formData.append('titulo', `Plato Aprobado (${momento} · ${dia.diaSemana})`);
-    formData.append(
-      'mensaje',
-      `El Supervisor PAE (${item.usuario_evaluador}) aprobó "${item.nombre_plato}" (${momento} del ${dia.diaSemana}) para la sede ${this.sedeActualObj?.nombre_sede || 'asignada'}.`
-    );
-    this.http.post(`${this.apiUrl}/notificaciones/enviar/`, formData)
-      .pipe(catchError(() => of(null))).subscribe();
-
+    // No se notifica individualmente aquí; el Supervisor notifica al final con el botón "Notificar minuta"
     this.sweetAlert.success(
       'Plato Aprobado',
       `El menú de ${momento} del ${dia.diaSemana} ha sido aprobado para la sede.`
@@ -2126,34 +2165,32 @@ export class MenusComponent implements OnInit {
 
   puedeRechazarMomento(dia: CeldaDiaMinutaSede, momento: 'Desayuno' | 'Almuerzo' | 'Merienda'): boolean {
     const item = dia.momentos[momento];
-    if (!item || item.estado_aprobacion === 'RECHAZADO') return false;
-    if (item.estado_aprobacion === 'APROBADO' && dia.fecha && /^\d{4}-\d{2}-\d{2}$/.test(dia.fecha)) {
-      const [y, m, d] = dia.fecha.split('-').map(Number);
-      const fechaPlato = new Date(y, m - 1, d);
-      const hoy = new Date();
-      const limite = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
-      if (fechaPlato.getTime() <= limite.getTime()) {
-        return false;
-      }
-    }
+    if (!item || item.estado_aprobacion === 'RECHAZADO' || item.estado_aprobacion === 'APROBADO') return false;
     return true;
   }
 
-  abrirModalRechazoSupervisor(dia: CeldaDiaMinutaSede, momento: 'Desayuno' | 'Almuerzo' | 'Merienda'): void {
-    if (!this.puedeRechazarMomento(dia, momento)) {
-      this.sweetAlert.warning(
-        'No se puede rechazar',
-        'Los platos que ya fueron aprobados hasta un día antes de su fecha ya no se pueden rechazar.'
-      );
+  abrirModalRechazoSupervisor(dia: CeldaDiaMinutaSede, momento: 'Desayuno' | 'Almuerzo' | 'Merienda', permitirAprobado = false): void {
+    if (!permitirAprobado && !this.puedeRechazarMomento(dia, momento)) {
       return;
     }
-    this.rechazoForm = {
-      dia,
-      momento,
-      motivo: dia.momentos[momento]?.motivo_rechazo_o_cancelacion || ''
-    };
-    this.mostrarModalRechazoSupervisor = true;
-    this.cdr.detectChanges();
+    Swal.fire({
+      title: '¿Desea rechazar el menú?',
+      icon: 'question',
+      showCloseButton: true,
+      showCancelButton: false,
+      confirmButtonText: 'Aceptar',
+      confirmButtonColor: '#F5B81F',
+    }).then((res) => {
+      if (res.isConfirmed) {
+        this.rechazoForm = {
+          dia,
+          momento,
+          motivo: dia.momentos[momento]?.motivo_rechazo_o_cancelacion || ''
+        };
+        this.mostrarModalRechazoSupervisor = true;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   confirmarRechazoSupervisor(): void {
