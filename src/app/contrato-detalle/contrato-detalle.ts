@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { SiraeService } from '../services/contratos_pae.service';
 import { UsuarioService } from '../services/usuario.service';
 import { RolService } from '../services/rol.service';
@@ -88,6 +89,72 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
   contratosSeccionMenu: any[] = [];
   supervisores: any[] = [];
   cargandoSupervisores = false;
+  dropdownZonaAbierto = false;
+  dropdownSupervisorAbierto = false;
+
+  filasColumnasGrados(total: number): string {
+    return `repeat(${Math.max(1, Math.ceil((total || 1) / 2))}, auto)`;
+  }
+
+  get nombreSupervisorSeleccionado(): string {
+    const idSup = this.contrato?.id_usuario_supervisor;
+    if (!idSup) return 'Sin asignar';
+    const encontrado = (this.supervisores || []).find(s => Number(s.id_usuario) === Number(idSup));
+    return encontrado?.nombre_completo || 'Sin asignar';
+  }
+
+  toggleDropdownZona(event: Event): void {
+    event.stopPropagation();
+    this.dropdownSupervisorAbierto = false;
+    this.dropdownZonaAbierto = !this.dropdownZonaAbierto;
+  }
+
+  toggleDropdownSupervisor(event: Event): void {
+    event.stopPropagation();
+    this.dropdownZonaAbierto = false;
+    this.dropdownSupervisorAbierto = !this.dropdownSupervisorAbierto;
+  }
+
+  seleccionarZona(z: string): void {
+    if (this.contrato) this.contrato.zona = z;
+    this.dropdownZonaAbierto = false;
+  }
+
+  seleccionarSupervisor(idSup: number | null): void {
+    if (this.contrato) this.contrato.id_usuario_supervisor = idSup;
+    this.dropdownSupervisorAbierto = false;
+  }
+
+  private obtenerOrdenGrado(nombre: string): number {
+    const n = String(nombre || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+    if (n.includes('preescolar') || n.includes('transicion') || n.includes('jardin')) return 0;
+    if (n.includes('primero') || n === '1' || n === '1°') return 1;
+    if (n.includes('segundo') || n === '2' || n === '2°') return 2;
+    if (n.includes('tercero') || n === '3' || n === '3°') return 3;
+    if (n.includes('cuarto') || n === '4' || n === '4°') return 4;
+    if (n.includes('quinto') || n === '5' || n === '5°') return 5;
+    if (n.includes('sexto') || n === '6' || n === '6°') return 6;
+    if (n.includes('septimo') || n === '7' || n === '7°') return 7;
+    if (n.includes('octavo') || n === '8' || n === '8°') return 8;
+    if (n.includes('noveno') || n === '9' || n === '9°') return 9;
+    if (n.includes('decimo') || n === '10' || n === '10°') return 10;
+    if (n.includes('once') || n.includes('undecimo') || n === '11' || n === '11°') return 11;
+    if (n.includes('ciclo')) return 12;
+    return 99;
+  }
+
+  private ordenarGradosEscolar<T extends { nombre_grado?: string; nombre?: string }>(lista: T[]): T[] {
+    return [...(lista || [])].sort((a, b) => {
+      const oa = this.obtenerOrdenGrado(a.nombre_grado || a.nombre || '');
+      const ob = this.obtenerOrdenGrado(b.nombre_grado || b.nombre || '');
+      if (oa !== ob) return oa - ob;
+      return String(a.nombre_grado || a.nombre || '').localeCompare(String(b.nombre_grado || b.nombre || ''));
+    });
+  }
   rolesCatalogo: any[] = [];
   // Inicialización por defecto en caso de no suministrarse @Input() contrato
   private contratoPorDefecto: any = { 
@@ -194,11 +261,28 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
     this.cdr.detectChanges();
   }
 
+  onCambioCuposGradoJornadaEdicion(sede: any, grado: any): void {
+    grado.cupos_manana = Math.max(0, Number(grado.cupos_manana) || 0);
+    grado.cupos_tarde = Math.max(0, Number(grado.cupos_tarde) || 0);
+    grado.cupos = grado.cupos_manana + grado.cupos_tarde;
+    this.onCambioCuposGrado(sede);
+  }
+
   onCambioCuposGrado(sede: any): void {
     if (sede.grados && Array.isArray(sede.grados)) {
+      const esM = !!(sede as any).jornada_manana;
+      const esT = !!(sede as any).jornada_tarde;
       sede.grados.forEach((g: any) => {
         if (g.cupos < 0) {
           g.cupos = 0;
+        }
+        const val = Math.max(0, Number(g.cupos) || 0);
+        if (esT && !esM) {
+          g.cupos_manana = 0;
+          g.cupos_tarde = val;
+        } else if (esM && !esT) {
+          g.cupos_manana = val;
+          g.cupos_tarde = 0;
         }
       });
     }
@@ -255,10 +339,12 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
       next: (datos: any) => {
         const res = Array.isArray(datos) ? datos : (datos.results || datos.data || []);
         if (res && res.length > 0) {
-          this.gradosCatalogoDistribucion = res.map((g: any) => ({
-            id_grado: Number(g.id_grado || g.id),
-            nombre_grado: g.nombre_grado || g.nombre || `Grado ${g.id_grado || g.id}`
-          }));
+          this.gradosCatalogoDistribucion = this.ordenarGradosEscolar(
+            res.map((g: any) => ({
+              id_grado: Number(g.id_grado || g.id),
+              nombre_grado: g.nombre_grado || g.nombre || `Grado ${g.id_grado || g.id}`
+            }))
+          );
         } else {
           this.asignarGradosPorDefecto();
         }
@@ -382,27 +468,46 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
       const sedeGuardada = distribucionGuardada?.sedes?.find((sg: any) => Number(sg.id_sede) === sId);
       const cuposSedeActuales = sedeGuardada?.cupos_asignados ?? this.obtenerCuposDeSede(s);
 
-      const gradosSede = this.gradosCatalogoDistribucion.map(g => {
-        let cupoGrado = 0;
-        if (sedeGuardada?.grados) {
-          const gGuardado = sedeGuardada.grados.find((gg: any) => Number(gg.id_grado) === g.id_grado);
-          if (gGuardado) cupoGrado = Number(gGuardado.cupos) || 0;
-        } else if (Array.isArray(s.grados)) {
-          const gExistente = s.grados.find((gg: any) => Number(gg.id_grado) === g.id_grado);
-          if (gExistente) cupoGrado = Number(gExistente.cupos) || 0;
-        }
-        return {
-          id_grado: g.id_grado,
-          nombre_grado: g.nombre_grado,
-          cupos: cupoGrado
-        };
-      });
+      const esM = s.jornada_manana !== undefined ? !!s.jornada_manana : !!sedeGuardada?.jornada_manana;
+      const esT = s.jornada_tarde !== undefined ? !!s.jornada_tarde : !!sedeGuardada?.jornada_tarde;
+      const gradosSede = this.ordenarGradosEscolar(
+        this.gradosCatalogoDistribucion.map(g => {
+          let cupoGrado = 0;
+          let cupoM = 0;
+          let cupoT = 0;
+          if (sedeGuardada?.grados) {
+            const gGuardado = sedeGuardada.grados.find((gg: any) => Number(gg.id_grado) === g.id_grado);
+            if (gGuardado) {
+              cupoGrado = Number(gGuardado.cupos) || 0;
+              cupoM = Number(gGuardado.cupos_manana) || 0;
+              cupoT = Number(gGuardado.cupos_tarde) || 0;
+            }
+          } else if (Array.isArray(s.grados)) {
+            const gExistente = s.grados.find((gg: any) => Number(gg.id_grado) === g.id_grado);
+            if (gExistente) {
+              cupoGrado = Number(gExistente.cupos) || 0;
+              cupoM = Number((gExistente as any).cupos_manana) || 0;
+              cupoT = Number((gExistente as any).cupos_tarde) || 0;
+            }
+          }
+          const tieneMT = cupoM > 0 || cupoT > 0;
+          return {
+            id_grado: g.id_grado,
+            nombre_grado: g.nombre_grado,
+            cupos: tieneMT ? (cupoM + cupoT) : cupoGrado,
+            cupos_manana: tieneMT ? cupoM : (esT && !esM ? 0 : cupoGrado),
+            cupos_tarde: tieneMT ? cupoT : (esT && !esM ? cupoGrado : 0)
+          };
+        })
+      );
 
       return {
         id_sede: sId,
         nombre_sede: s.nombre_sede || s.nombre || `Sede #${sId}`,
         codigo_dane: s.codigo_dane,
         cuposAsignados: cuposSedeActuales,
+        jornada_manana: esM,
+        jornada_tarde: esT,
         desplegada: index === 0,
         grados: gradosSede
       };
@@ -587,11 +692,21 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
           : (Array.isArray(sedeLocal?.grados) ? sedeLocal.grados : []);
 
         if (gradosFuente.length > 0) {
-          s.grados = gradosFuente.map((g: any) => ({
-            id_grado: Number(g.id_grado || g.id),
-            nombre_grado: g.nombre || g.nombre_grado || `Grado ${g.id_grado}`,
-            cupos: Number(g.cuposAsignados ?? g.cupos_asignados ?? g.cupos) || 0
-          }));
+          s.grados = this.ordenarGradosEscolar(
+            gradosFuente.map((g: any) => {
+              const cTotal = Number(g.cuposAsignados ?? g.cupos_asignados ?? g.cupos) || 0;
+              const cM = Number(g.cupos_manana) || 0;
+              const cT = Number(g.cupos_tarde) || 0;
+              const tieneMT = cM > 0 || cT > 0;
+              return {
+                id_grado: Number(g.id_grado || g.id),
+                nombre_grado: g.nombre || g.nombre_grado || `Grado ${g.id_grado}`,
+                cupos: tieneMT ? (cM + cT) : cTotal,
+                cupos_manana: tieneMT ? cM : (s.jornada_tarde && !s.jornada_manana ? 0 : cTotal),
+                cupos_tarde: tieneMT ? cT : (s.jornada_tarde && !s.jornada_manana ? cTotal : 0)
+              };
+            })
+          );
         }
       }
     });
@@ -651,7 +766,9 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
             nombre_grado: g.nombre_grado,
             cuposAsignados: Number(g.cupos) || 0,
             cupos_asignados: Number(g.cupos) || 0,
-            cupos: Number(g.cupos) || 0
+            cupos: Number(g.cupos) || 0,
+            cupos_manana: (esManana && esTarde) ? (Number((g as any).cupos_manana) || 0) : (esTarde && !esManana ? 0 : (Number(g.cupos) || 0)),
+            cupos_tarde: (esManana && esTarde) ? (Number((g as any).cupos_tarde) || 0) : (esTarde && !esManana ? (Number(g.cupos) || 0) : 0)
           }))
         };
       })
@@ -969,6 +1086,8 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
     this.historialModificaciones.unshift(registroModificacion);
     this.guardarHistorialLocal();
 
+    const labelOp = this.tipoOperacionVigencia === 'PRORROGA' ? 'Prórroga' : 'Renovación';
+
     // Sincronizar en base de datos
     if (this.contratoId && this.contratoId !== 'nuevo' && this.contratoId !== '0') {
       const payloadActualizado = {
@@ -979,21 +1098,30 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
         cupos: nuevosCupos
       };
       this.siraeService.actualizarContrato(Number(this.contratoId), payloadActualizado).subscribe({
-        next: () => {},
-        error: (err) => console.warn('Error sincronizando contrato prorrogado en backend:', err)
+        next: () => {
+          this.guardandoProrroga = false;
+          this.modalProrrogaAbierto = false;
+          void this.sweetAlert.success(
+            `¡${labelOp} registrada exitosamente!`,
+            `El contrato ${this.contrato.codigo} ha sido actualizado con nueva vigencia hasta el ${nuevaFFin}. Estado: ${this.contrato.estado}.`
+          );
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.guardandoProrroga = false;
+          this.datosProrroga.errorValidacion = err?.error?.detail || err?.error?.error || 'No se pudo guardar la renovación en el servidor.';
+          this.cdr.detectChanges();
+        }
       });
+    } else {
+      this.guardandoProrroga = false;
+      this.modalProrrogaAbierto = false;
+      void this.sweetAlert.success(
+        `¡${labelOp} registrada exitosamente!`,
+        `El contrato ${this.contrato.codigo} ha sido actualizado con nueva vigencia hasta el ${nuevaFFin}. Estado: ${this.contrato.estado}.`
+      );
+      this.cdr.detectChanges();
     }
-
-    this.guardandoProrroga = false;
-    this.modalProrrogaAbierto = false;
-
-    const labelOp = this.tipoOperacionVigencia === 'PRORROGA' ? 'Prórroga' : 'Renovación';
-    void this.sweetAlert.success(
-      `¡${labelOp} registrada exitosamente!`,
-      `El contrato ${this.contrato.codigo} ha sido actualizado con nueva vigencia hasta el ${nuevaFFin}. Estado: ${this.contrato.estado}.`
-    );
-
-    this.cdr.detectChanges();
   }
 
   // ========================================================
@@ -2030,8 +2158,8 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
    * Sincroniza la configuración de jornadas y secciones de cada sede en el backend
    * para que /sedes/{id}/configuracion/ refleje exactamente lo asignado en el contrato.
    */
-  private sincronizarConfiguracionSedesBackend(headers: HttpHeaders): void {
-    (this.sedesInstitucion || []).forEach((s: any) => {
+  private async sincronizarConfiguracionSedesBackend(headers: HttpHeaders): Promise<void> {
+    const tareas = (this.sedesInstitucion || []).map(async (s: any) => {
       const idSede = Number(s.id_sede || s.id || 0);
       if (!idSede) return;
 
@@ -2048,36 +2176,61 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
       const cuposSede = Number(s.cupos_asignados ?? s.cupos ?? 0) || 0;
       const tieneManana = !!s.jornada_manana;
       const tieneTarde = !!s.jornada_tarde;
+      const gradosSede = Array.isArray(s.grados) ? s.grados : [];
+
+      const gradosManana = gradosSede.map((g: any) => ({
+        id_grado: Number(g.id_grado || g.id),
+        cupos: tieneManana && tieneTarde
+          ? (Number(g.cupos_manana) || 0)
+          : (tieneManana ? (Number(g.cupos_manana ?? g.cupos) || 0) : 0),
+        estado: 'ACTIVO'
+      }));
+      const gradosTarde = gradosSede.map((g: any) => ({
+        id_grado: Number(g.id_grado || g.id),
+        cupos: tieneManana && tieneTarde
+          ? (Number(g.cupos_tarde) || 0)
+          : (tieneTarde ? (Number(g.cupos_tarde ?? g.cupos) || 0) : 0),
+        estado: 'ACTIVO'
+      }));
+
+      const sumaManana = gradosManana.reduce((acc: number, g: any) => acc + g.cupos, 0);
+      const sumaTarde = gradosTarde.reduce((acc: number, g: any) => acc + g.cupos, 0);
 
       if (tieneManana && this.jornadaManana?.id_jornada) {
         jornadasPayload.push({
           id_jornada: Number(this.jornadaManana.id_jornada),
           nombre_jornada: this.jornadaManana.nombre || 'Mañana',
-          cupos: tieneTarde ? 0 : cuposSede,
+          cupos: sumaManana > 0 ? sumaManana : (tieneTarde ? 0 : cuposSede),
           habilitada: true,
           secciones: seccionesDe('Mañana'),
-          grados: []
+          grados: gradosManana
         });
       }
       if (tieneTarde && this.jornadaTarde?.id_jornada) {
         jornadasPayload.push({
           id_jornada: Number(this.jornadaTarde.id_jornada),
           nombre_jornada: this.jornadaTarde.nombre || 'Tarde',
-          cupos: tieneManana ? 0 : cuposSede,
+          cupos: sumaTarde > 0 ? sumaTarde : (tieneManana ? 0 : cuposSede),
           habilitada: true,
           secciones: seccionesDe('Tarde'),
-          grados: []
+          grados: gradosTarde
         });
       }
 
       if (jornadasPayload.length === 0) return;
 
-      this.http.post(`${environment.apiUrl}/sedes/${idSede}/configuracion/`, {
-        id_sede: idSede,
-        cupos_totales: cuposSede,
-        jornadas: jornadasPayload
-      }, { headers }).subscribe({ next: () => {}, error: () => {} });
+      try {
+        await firstValueFrom(
+          this.http.post(`${environment.apiUrl}/sedes/${idSede}/configuracion/`, {
+            id_sede: idSede,
+            cupos_totales: cuposSede,
+            jornadas: jornadasPayload
+          }, { headers })
+        );
+      } catch (_) {}
     });
+
+    await Promise.all(tareas);
   }
 
   get tieneJornadaMananaEnAlgunaSede(): boolean {
@@ -2130,6 +2283,27 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
           if (!sede.secciones_ids.includes(sId)) sede.secciones_ids.push(sId);
         }
       }
+    }
+    if (Array.isArray(sede.grados)) {
+      const esM = !!sede.jornada_manana;
+      const esT = !!sede.jornada_tarde;
+      sede.grados.forEach((g: any) => {
+        if (esT && !esM) {
+          if ((Number(g.cupos_tarde) || 0) === 0 && (Number(g.cupos) || 0) > 0) {
+            g.cupos_tarde = Number(g.cupos) || 0;
+          }
+          g.cupos_manana = 0;
+          g.cupos = Number(g.cupos_tarde) || 0;
+        } else if (esM && !esT) {
+          if ((Number(g.cupos_manana) || 0) === 0 && (Number(g.cupos) || 0) > 0) {
+            g.cupos_manana = Number(g.cupos) || 0;
+          }
+          g.cupos_tarde = 0;
+          g.cupos = Number(g.cupos_manana) || 0;
+        } else if (esM && esT) {
+          g.cupos = (Number(g.cupos_manana) || 0) + (Number(g.cupos_tarde) || 0);
+        }
+      });
     }
     this.sincronizarJornadasYMenusDesdeSedes();
     this.cdr.detectChanges();
@@ -2524,18 +2698,43 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
       }
       if (!Array.isArray(s.grados) || s.grados.length === 0) {
         if (Array.isArray(sedeLocal?.grados) && sedeLocal.grados.length > 0) {
-          s.grados = sedeLocal.grados.map((g: any) => ({
-            id_grado: Number(g.id_grado || g.id),
-            nombre_grado: g.nombre || g.nombre_grado || `Grado ${g.id_grado}`,
-            cupos: Number(g.cuposAsignados ?? g.cupos_asignados ?? g.cupos) || 0
-          }));
+          s.grados = this.ordenarGradosEscolar(
+            sedeLocal.grados.map((g: any) => ({
+              id_grado: Number(g.id_grado || g.id),
+              nombre_grado: g.nombre || g.nombre_grado || `Grado ${g.id_grado}`,
+              cupos: Number(g.cuposAsignados ?? g.cupos_asignados ?? g.cupos) || 0,
+              cupos_manana: Number(g.cupos_manana ?? (g.cuposAsignados ?? g.cupos_asignados ?? g.cupos)) || 0,
+              cupos_tarde: Number(g.cupos_tarde) || 0
+            }))
+          );
         } else {
-          s.grados = (this.gradosCatalogoDistribucion || []).map(g => ({
-            id_grado: g.id_grado,
-            nombre_grado: g.nombre_grado,
-            cupos: 0
-          }));
+          s.grados = this.ordenarGradosEscolar(
+            (this.gradosCatalogoDistribucion || []).map(g => ({
+              id_grado: g.id_grado,
+              nombre_grado: g.nombre_grado,
+              cupos: 0,
+              cupos_manana: 0,
+              cupos_tarde: 0
+            }))
+          );
         }
+      } else {
+        s.grados = this.ordenarGradosEscolar(
+          s.grados.map((g: any) => {
+            const cM = Number(g.cupos_manana) || 0;
+            const cT = Number(g.cupos_tarde) || 0;
+            const cTotal = Number(g.cuposAsignados ?? g.cupos_asignados ?? g.cupos) || 0;
+            const tieneMT = cM > 0 || cT > 0;
+            return {
+              ...g,
+              id_grado: Number(g.id_grado || g.id),
+              nombre_grado: g.nombre_grado || g.nombre || `Grado ${g.id_grado}`,
+              cupos: tieneMT ? (cM + cT) : cTotal,
+              cupos_manana: tieneMT ? cM : (s.jornada_tarde && !s.jornada_manana ? 0 : cTotal),
+              cupos_tarde: tieneMT ? cT : (s.jornada_tarde && !s.jornada_manana ? cTotal : 0)
+            };
+          })
+        );
       }
       if (s.expandidoGrados === undefined) {
         s.expandidoGrados = false;
@@ -2600,17 +2799,42 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
       if (!this.gradosCatalogoDistribucion || this.gradosCatalogoDistribucion.length === 0) {
         this.asignarGradosPorDefecto();
       }
-      s.grados = (this.gradosCatalogoDistribucion || []).map(g => ({
-        id_grado: g.id_grado,
-        nombre_grado: g.nombre_grado,
-        cupos: 0
-      }));
+      s.grados = this.ordenarGradosEscolar(
+        (this.gradosCatalogoDistribucion || []).map(g => ({
+          id_grado: g.id_grado,
+          nombre_grado: g.nombre_grado,
+          cupos: 0,
+          cupos_manana: 0,
+          cupos_tarde: 0
+        }))
+      );
+    } else {
+      s.grados = this.ordenarGradosEscolar(s.grados);
     }
     this.cdr.detectChanges();
   }
 
+  onCambioCupoGradoJornada(s: any, g: any) {
+    g.cupos_manana = Math.max(0, Number(g.cupos_manana) || 0);
+    g.cupos_tarde = Math.max(0, Number(g.cupos_tarde) || 0);
+    g.cupos = g.cupos_manana + g.cupos_tarde;
+    this.onCambioCupoGradoFormulario(s);
+  }
+
   onCambioCupoGradoFormulario(s: any) {
     if (Array.isArray(s.grados)) {
+      const esM = !!s.jornada_manana;
+      const esT = !!s.jornada_tarde;
+      s.grados.forEach((g: any) => {
+        const val = Math.max(0, Number(g.cupos) || 0);
+        if (esT && !esM) {
+          g.cupos_manana = 0;
+          g.cupos_tarde = val;
+        } else if (esM && !esT) {
+          g.cupos_manana = val;
+          g.cupos_tarde = 0;
+        }
+      });
       const suma = s.grados.reduce((acc: number, g: any) => acc + (Number(g.cupos) || 0), 0);
       if (suma > 0) {
         s.cupos_asignados = suma;
@@ -3481,7 +3705,9 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
                   nombre_grado: g.nombre_grado,
                   cuposAsignados: Number(g.cupos) || 0,
                   cupos_asignados: Number(g.cupos) || 0,
-                  cupos: Number(g.cupos) || 0
+                  cupos: Number(g.cupos) || 0,
+                  cupos_manana: (s.jornada_manana && s.jornada_tarde) ? (Number(g.cupos_manana) || 0) : (s.jornada_tarde && !s.jornada_manana ? 0 : (Number(g.cupos) || 0)),
+                  cupos_tarde: (s.jornada_manana && s.jornada_tarde) ? (Number(g.cupos_tarde) || 0) : (s.jornada_tarde && !s.jornada_manana ? (Number(g.cupos) || 0) : 0)
                 })) : []
               }))
             };
@@ -3496,16 +3722,14 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
             let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
             if (token) headers = headers.set('Authorization', `Bearer ${token}`);
 
-            this.http.put(`${environment.apiUrl}/contratos/${newId}/distribucion/`, distribucionPayload, { headers }).subscribe({
-              next: () => {},
-              error: () => {
-                this.http.post(`${environment.apiUrl}/distribucion-cupos/`, distribucionPayload, { headers }).subscribe({
-                  next: () => {},
-                  error: () => {}
-                });
-              }
-            });
-            this.sincronizarConfiguracionSedesBackend(headers);
+            try {
+              await firstValueFrom(this.http.put(`${environment.apiUrl}/contratos/${newId}/distribucion/`, distribucionPayload, { headers }));
+            } catch (_) {
+              try {
+                await firstValueFrom(this.http.post(`${environment.apiUrl}/distribucion-cupos/`, distribucionPayload, { headers }));
+              } catch (_) {}
+            }
+            await this.sincronizarConfiguracionSedesBackend(headers);
           }
 
           // Historial de creación
@@ -3619,7 +3843,9 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
                   nombre_grado: g.nombre_grado,
                   cuposAsignados: Number(g.cupos) || 0,
                   cupos_asignados: Number(g.cupos) || 0,
-                  cupos: Number(g.cupos) || 0
+                  cupos: Number(g.cupos) || 0,
+                  cupos_manana: (s.jornada_manana && s.jornada_tarde) ? (Number(g.cupos_manana) || 0) : (s.jornada_tarde && !s.jornada_manana ? 0 : (Number(g.cupos) || 0)),
+                  cupos_tarde: (s.jornada_manana && s.jornada_tarde) ? (Number(g.cupos_tarde) || 0) : (s.jornada_tarde && !s.jornada_manana ? (Number(g.cupos) || 0) : 0)
                 })) : []
               }))
             };
@@ -3636,16 +3862,14 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
             let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
             if (token) headers = headers.set('Authorization', `Bearer ${token}`);
 
-            this.http.put(`${environment.apiUrl}/contratos/${this.contratoId}/distribucion/`, distribucionPayload, { headers }).subscribe({
-              next: () => {},
-              error: () => {
-                this.http.post(`${environment.apiUrl}/distribucion-cupos/`, distribucionPayload, { headers }).subscribe({
-                  next: () => {},
-                  error: () => {}
-                });
-              }
-            });
-            this.sincronizarConfiguracionSedesBackend(headers);
+            try {
+              await firstValueFrom(this.http.put(`${environment.apiUrl}/contratos/${this.contratoId}/distribucion/`, distribucionPayload, { headers }));
+            } catch (_) {
+              try {
+                await firstValueFrom(this.http.post(`${environment.apiUrl}/distribucion-cupos/`, distribucionPayload, { headers }));
+              } catch (_) {}
+            }
+            await this.sincronizarConfiguracionSedesBackend(headers);
           }
 
           // Historial de modificación

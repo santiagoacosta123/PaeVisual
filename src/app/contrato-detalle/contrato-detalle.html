@@ -77,6 +77,15 @@
             {{ contrato?.institucion || 'Sin institución asignada' }}
           </p>
         </div>
+
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button type="button"
+            (click)="abrirModalProrroga(contrato?.estado === 'Finalizado' || diasRestantesVigencia <= 0 ? 'RENOVACION' : 'PRORROGA')"
+            style="background: #ffffff; color: #2B5424; border: 1px solid #ffffff; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">
+            {{ contrato?.estado === 'Finalizado' || diasRestantesVigencia <= 0 ? 'Renovar contrato' : 'Prorrogar / Renovar' }}
+          </button>
+        </div>
+
         <button type="button" (click)="volver()" title="Cerrar" aria-label="Cerrar detalle del contrato"
           class="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B81F]"
           style="position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; padding: 0; border: none; border-radius: 50%; background: #ffffff; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); transition: background-color 0.15s;"
@@ -86,348 +95,159 @@
         </button>
       </div>
 
-      <!-- Barra de Pestañas -->
-      <div style="display: flex; gap: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px; overflow-x: auto;">
-        <button type="button" (click)="seleccionarPestana('resumen')"
-          class="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B81F]"
-          style="border: none; outline: none; border-radius: 9999px; padding: 7px 16px; font-size: 13px; cursor: pointer; transition: all 0.15s; white-space: nowrap;"
-          [style.color]="pestanaActiva === 'resumen' ? '#ffffff' : '#475569'"
-          [style.background]="pestanaActiva === 'resumen' ? '#2B5424' : 'transparent'"
-          [style.font-weight]="pestanaActiva === 'resumen' ? '700' : '600'">
-          Resumen
-        </button>
-
-        <button type="button" (click)="seleccionarPestana('distribucion')"
-          class="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B81F]"
-          style="border: none; outline: none; border-radius: 9999px; padding: 7px 16px; font-size: 13px; cursor: pointer; transition: all 0.15s; white-space: nowrap;"
-          [style.color]="pestanaActiva === 'distribucion' ? '#ffffff' : '#475569'"
-          [style.background]="pestanaActiva === 'distribucion' ? '#2B5424' : 'transparent'"
-          [style.font-weight]="pestanaActiva === 'distribucion' ? '700' : '600'">
-          Distribución de cupos
-        </button>
-
-        <button type="button" (click)="seleccionarPestana('jornadas')"
-          class="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B81F]"
-          style="border: none; outline: none; border-radius: 9999px; padding: 7px 16px; font-size: 13px; cursor: pointer; transition: all 0.15s; white-space: nowrap;"
-          [style.color]="pestanaActiva === 'jornadas' ? '#ffffff' : '#475569'"
-          [style.background]="pestanaActiva === 'jornadas' ? '#2B5424' : 'transparent'"
-          [style.font-weight]="pestanaActiva === 'jornadas' ? '700' : '600'">
-          Jornadas y menús
-        </button>
-
-
-      </div>
-
       <!-- ========================================== -->
-      <!-- PESTAÑA 1: RESUMEN                         -->
+      <!-- VISTA ÚNICA Y UNIFICADA DEL CONTRATO       -->
       <!-- ========================================== -->
-      <div *ngIf="pestanaActiva === 'resumen'" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; flex-direction: column; gap: 14px;">
 
-        <!-- 3 Tarjetas de Métricas -->
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px;">
-            <div style="font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 2px;">Cupos autorizados</div>
-            <div style="font-size: 22px; font-weight: 800; color: #2563eb; line-height: 1.1;">{{ cuposAutorizados }}
-            </div>
-          </div>
-
-          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px;">
-            <div style="font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 2px;">Sedes vinculadas</div>
-            <div style="font-size: 22px; font-weight: 800; color: #0f172a; line-height: 1.1;">{{ sedesInstitucion.length
-              }}</div>
-          </div>
-
-          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px;">
-            <div style="font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 2px;">Jornadas</div>
-            <div style="font-size: 22px; font-weight: 800; color: #0f172a; line-height: 1.1;">{{
-              totalJornadasContrato }}</div>
-          </div>
-        </div>
-
-        <!-- Tarjeta: Información contractual (3 columnas) -->
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px;">
-          <h3 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 700; color: #0f172a;">Información contractual
-          </h3>
-
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 20px;">
+        <!-- 1. Datos principales del contrato (en una sola tarjeta limpia) -->
+        <div style="background: #ffffff; border: 1px solid #dbe6d7; border-radius: 12px; padding: 14px 18px;">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px;">
             <div>
-              <div style="font-size: 11px; color: #64748b; margin-bottom: 1px;">Institución educativa</div>
-              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ contrato?.institucion || 'Sin asignar'
-                }}</div>
+              <div style="font-size: 11px; color: #64748b; margin-bottom: 2px;">Institución educativa</div>
+              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ contrato?.institucion || 'Sin asignar' }}</div>
             </div>
 
             <div>
-              <div style="font-size: 11px; color: #64748b; margin-bottom: 1px;">Código DANE</div>
+              <div style="font-size: 11px; color: #64748b; margin-bottom: 2px;">Código DANE</div>
               <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ institucionSeleccionadaInfo?.dane ||
-                institucionSeleccionadaInfo?.codigo_dane || ('DANE-' + (institucionSeleccionadaInfo?.id_institucion ||
-                '002')) }}</div>
+                institucionSeleccionadaInfo?.codigo_dane || ('DANE-' + (institucionSeleccionadaInfo?.id_institucion || '002')) }}</div>
             </div>
 
             <div>
-              <div style="font-size: 11px; color: #64748b; margin-bottom: 1px;">Zona</div>
-              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">Zona {{ contrato?.zona || 'Centro' }}
-              </div>
+              <div style="font-size: 11px; color: #64748b; margin-bottom: 2px;">Zona</div>
+              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ contrato?.zona || 'Centro' }}</div>
             </div>
 
             <div>
-              <div style="font-size: 11px; color: #64748b; margin-bottom: 1px;">Supervisor encargado</div>
+              <div style="font-size: 11px; color: #64748b; margin-bottom: 2px;">Supervisor encargado</div>
               <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ nombreSupervisorAsignado }}</div>
             </div>
 
             <div>
-              <div style="font-size: 11px; color: #64748b; margin-bottom: 1px;">Fecha de inicio</div>
-              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ formatearFecha(contrato?.fecha_inicio)
-                }}</div>
+              <div style="font-size: 11px; color: #64748b; margin-bottom: 2px;">Vigencia</div>
+              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">
+                {{ formatearFecha(contrato?.fecha_inicio) }} → {{ formatearFecha(contrato?.fecha_fin) }}
+              </div>
             </div>
 
             <div>
-              <div style="font-size: 11px; color: #64748b; margin-bottom: 1px;">Fecha de finalización</div>
-              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ formatearFecha(contrato?.fecha_fin) }}
+              <div style="font-size: 11px; color: #64748b; margin-bottom: 2px;">Totalidad de cupos</div>
+              <div style="font-size: 14px; font-weight: 800; color: #2B5424;">
+                {{ cuposAutorizados }} cupos
+                <span style="font-size: 11px; font-weight: 600; color: #64748b;">({{ sedesInstitucion.length }} {{ sedesInstitucion.length === 1 ? 'sede' : 'sedes' }})</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Tarjeta: Sedes vinculadas (cuadrícula compacta con cupos asignados) -->
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <h3 style="margin: 0; font-size: 14px; font-weight: 700; color: #0f172a;">Sedes vinculadas</h3>
-            <span style="font-size: 11.5px; font-weight: 700; color: #2563eb; background: #eff6ff; padding: 2px 8px; border-radius: 6px;">
-              {{ cuposAutorizados }} cupos autorizados
-            </span>
-          </div>
-
-          <div *ngIf="sedesInstitucion.length > 0"
-            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 140px; overflow-y: auto;">
-            <div *ngFor="let s of sedesInstitucion; trackBy: trackBySede"
-              style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-              <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-                <div style="min-width: 0;">
-                  <div
-                    style="font-size: 12px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    {{ s.nombre_sede }}</div>
-                  <div style="font-size: 10px; color: #94a3b8;">{{ s.codigo_dane || ('SD-' + (s.id_sede < 10 ? '0' +
-                      s.id_sede : s.id_sede)) }}</div>
-                </div>
-              </div>
-
-              <div style="text-align: right; flex-shrink: 0;">
-                <span style="font-size: 12px; font-weight: 800; color: #2563eb;">{{ obtenerCuposDeSede(s) }}</span>
-                <span style="font-size: 10px; color: #64748b; margin-left: 2px;">cupos</span>
-              </div>
-            </div>
-          </div>
-
-          <div *ngIf="sedesInstitucion.length === 0"
-            style="padding: 10px; text-align: center; color: #64748b; font-size: 12px; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
-            No hay sedes vinculadas a esta institución.
-          </div>
+        <!-- 2. Sedes vinculadas: jornadas, menús y cupos por grado -->
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <h3 style="margin: 0; font-size: 14px; font-weight: 800; color: #2B5424;">
+            Sedes, jornadas, menús y cupos por grado
+          </h3>
+          <button *ngIf="puedeEditarDistribucion" type="button" (click)="abrirEditarDistribucion()"
+            style="background: #2B5424; color: #ffffff; border: none; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">
+            Editar distribución
+          </button>
         </div>
 
-        </div>
+        <div *ngIf="sedesInstitucion.length > 0" style="display: flex; flex-direction: column; gap: 10px;">
+          <div *ngFor="let s of sedesInstitucion; trackBy: trackBySede"
+            style="background: #ffffff; border: 1px solid #dbe6d7; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
 
-        <!-- ========================================== -->
-        <!-- PESTAÑA 2: DISTRIBUCIÓN DE CUPOS           -->
-        <!-- ========================================== -->
-        <div *ngIf="pestanaActiva === 'distribucion'" style="display: flex; flex-direction: column; gap: 12px;">
-
-          <div
-            style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
-            <div>
-              <h2 style="margin: 0 0 2px 0; font-size: 17px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">
-                Distribución de cupos</h2>
-              <div style="font-size: 12px; color: #64748b; font-weight: 500;">Consulta de distribución actual</div>
-            </div>
-
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span
-                style="padding: 3px 10px; border-radius: 9999px; font-size: 10px; font-weight: 700; background: #2B5424; color: #ffffff; letter-spacing: 0.3px;">
-                {{ rolUsuarioActualNombre }}
-              </span>
-
-              <button *ngIf="puedeEditarDistribucion" type="button" (click)="abrirEditarDistribucion()"
-                style="background: #d4a01b; color: #ffffff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(234, 179, 8, 0.25); transition: background-color 0.15s;"
-                onmouseover="this.style.background='#ca8a04'" onmouseout="this.style.background='#d4a01b'">
-                Editar distribución
-              </button>
-            </div>
-          </div>
-
-          <div *ngIf="!puedeEditarDistribucion"
-            style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 9px 14px; font-size: 12px; line-height: 1.4;">
-            <strong style="color: #065f46; font-weight: 700;">Consulta de solo lectura.</strong>
-            <span style="color: #2B5424;"> La distribución es gestionada por el Administrador institucional y no puede
-              modificarse aquí.</span>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px;">
-              <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px;">Cupos distribuidos
-              </div>
-              <div style="font-size: 24px; font-weight: 800; color: #2B5424; margin-bottom: 8px; line-height: 1.1;">{{
-                totalCuposAsignadosSedes }}</div>
-              <div style="background: #e2e8f0; border-radius: 9999px; height: 5px; overflow: hidden; width: 100%;">
-                <div [style.width.%]="porcentajeDistribuido"
-                  style="background: #2B5424; height: 100%; transition: width 0.3s;"></div>
-              </div>
-            </div>
-
-            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px;">
-              <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px;">Pendientes por
-                distribuir</div>
-              <div style="font-size: 24px; font-weight: 800; color: #F5B81F; margin-bottom: 4px; line-height: 1.1;">{{
-                cuposPendientesDistribucion }}</div>
-              <div style="font-size: 11px; color: #64748b;">de {{ cuposAutorizados }} cupos autorizados</div>
-            </div>
-          </div>
-
-          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px;">
-            <h3 style="margin: 0 0 8px 0; font-size: 14px; font-weight: 700; color: #0f172a;">Distribución por sede</h3>
-
-            <div *ngIf="sedesInstitucion.length > 0"
-              style="display: flex; flex-direction: column; max-height: 190px; overflow-y: auto;">
-              <div *ngFor="let s of sedesInstitucion; let last = last"
-                style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0;"
-                [style.border-bottom]="!last ? '1px solid #f1f5f9' : 'none'">
-                <div>
-                  <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ s.nombre_sede }}</div>
-                  <div style="font-size: 11px; color: #94a3b8;">{{ s.codigo_dane || ('SD-' + (s.id_sede < 10 ? '0' +
-                      s.id_sede : s.id_sede)) }}</div>
-                  </div>
-
-                  <div>
-                    <span style="color: #2B5424; font-weight: 700; font-size: 13px;">
-                      {{ obtenerCuposDeSede(s) }} cupos
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div *ngIf="sedesInstitucion.length === 0"
-                style="padding: 10px; text-align: center; color: #64748b; font-size: 12px; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
-                No hay sedes vinculadas a esta institución.
-              </div>
-            </div>
-
-            <div style="font-size: 10px; color: #94a3b8;">
-              Representación de cómo quedaría la ventana actual con el nuevo botón.
-            </div>
-
-          </div>
-
-          <!-- ========================================== -->
-          <!-- PESTAÑA 3: JORNADAS Y MENÚS POR SEDE       -->
-          <!-- ========================================== -->
-          <div *ngIf="pestanaActiva === 'jornadas'" style="display: flex; flex-direction: column; gap: 12px;">
-
-            <!-- Encabezado de la pestaña con resumen global del contrato -->
-            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <!-- Cabecera de sede -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;">
               <div>
-                <h3 style="margin: 0 0 2px 0; font-size: 15px; font-weight: 700; color: #0f172a;">
-                  Jornadas y menús por sede
-                </h3>
-                <p style="margin: 0; font-size: 11px; color: #64748b;">
-                  Sedes vinculadas con sus respectivas jornadas y componentes de menú establecidos en el contrato.
-                </p>
+                <h4 style="margin: 0; font-size: 13.5px; font-weight: 800; color: #0f172a;">{{ s.nombre_sede }}</h4>
+                <span style="font-size: 10.5px; color: #64748b;">
+                  Código DANE: <strong style="color: #334155;">{{ s.codigo_dane || ('SD-' + (s.id_sede < 10 ? '0' + s.id_sede : s.id_sede)) }}</strong>
+                </span>
               </div>
 
-              <!-- Resumen global de jornadas activas en el contrato -->
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 11px; font-weight: 600; color: #475569;">Jornadas en el contrato:</span>
-                <span *ngIf="contratoTieneJornadaManana"
-                  style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;">
-                  Mañana
-                </span>
-                <span *ngIf="contratoTieneJornadaTarde"
-                  style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;">
-                  Tarde
-                </span>
-                <span *ngIf="!contratoTieneJornadaManana && !contratoTieneJornadaTarde"
-                  style="font-size: 11px; color: #94a3b8; font-style: italic;">
-                  Sin jornadas registradas
-                </span>
+              <div style="display: flex; align-items: center; gap: 6px; background: #eaf3e6; border: 1px solid #b9d3b0; padding: 4px 10px; border-radius: 8px;">
+                <span style="font-size: 10.5px; font-weight: 700; color: #2B5424; text-transform: uppercase;">Cupos:</span>
+                <strong style="font-size: 13px; font-weight: 800; color: #2B5424;">{{ obtenerCuposDeSede(s) }}</strong>
               </div>
             </div>
 
-            <!-- Listado de Sedes con sus Jornadas y Menús establecidos -->
-            <div *ngIf="sedesInstitucion.length > 0" style="display: flex; flex-direction: column; gap: 10px;">
-              <div *ngFor="let s of sedesInstitucion; trackBy: trackBySede"
-                style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px;">
-
-                <!-- Fila Superior de la Sede -->
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;">
-                  <div style="display: flex; align-items: center; gap: 10px;">
-                    <div>
-                      <h4 style="margin: 0; font-size: 13.5px; font-weight: 700; color: #0f172a;">{{ s.nombre_sede }}</h4>
-                      <span style="font-size: 10.5px; color: #64748b;">
-                        Código DANE: <strong style="color: #334155;">{{ s.codigo_dane || ('SD-' + (s.id_sede < 10 ? '0' + s.id_sede : s.id_sede)) }}</strong>
-                      </span>
-                    </div>
-                  </div>
-
-                  <!-- Badge de cupos asignados a esta sede -->
-                  <div style="display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 4px 10px; border-radius: 8px;">
-                    <span style="font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase;">Cupos sede:</span>
-                    <strong style="font-size: 13px; font-weight: 800; color: #2563eb;">{{ obtenerCuposDeSede(s) }}</strong>
-                  </div>
+            <!-- Jornadas y Menús en fila compacta -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;">
+                <div style="font-size: 10px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 5px;">
+                  Jornadas
                 </div>
-
-                <!-- Detalle de Jornadas y Menús amparados en esta sede -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-
-                  <!-- Columna 1: Jornadas amparadas en esta sede -->
-                  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
-                    <div style="font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 6px;">
-                      Jornadas amparadas en esta sede:
-                    </div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                      <span *ngIf="s.jornada_manana"
-                        style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: #ecfdf5; color: #065f46; border: 1.5px solid #2B5424;">
-                        Mañana
-                      </span>
-                      <span *ngIf="s.jornada_tarde"
-                        style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: #eff6ff; color: #1e40af; border: 1.5px solid #3b82f6;">
-                        Tarde
-                      </span>
-                      <span *ngIf="!s.jornada_manana && !s.jornada_tarde"
-                        style="font-size: 11px; color: #94a3b8; font-style: italic; padding: 4px 0;">
-                        Sin jornadas configuradas
-                      </span>
-                    </div>
-                  </div>
-
-                  <!-- Columna 2: Menús asignados a esta sede -->
-                  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
-                    <div style="font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 6px;">
-                      Menús / Raciones autorizadas:
-                    </div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                      <ng-container *ngIf="obtenerNombresSeccionesDeSede(s).length > 0">
-                        <span *ngFor="let sec of obtenerNombresSeccionesDeSede(s)"
-                          style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #2B5424; color: #ffffff; border: 1px solid #2B5424;">
-                          {{ sec.nombre }}
-                          <small *ngIf="sec.jornada" style="font-size: 9.5px; color: #ffffff; font-weight: 600;">({{ sec.jornada }})</small>
-                        </span>
-                      </ng-container>
-                      <span *ngIf="obtenerNombresSeccionesDeSede(s).length === 0"
-                        style="font-size: 11px; color: #94a3b8; font-style: italic; padding: 4px 0;">
-                        Sin menús asignados
-                      </span>
-                    </div>
-                  </div>
-
+                <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                  <span *ngIf="s.jornada_manana"
+                    style="padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #eaf3e6; color: #2B5424; border: 1px solid #b9d3b0;">
+                    Mañana
+                  </span>
+                  <span *ngIf="s.jornada_tarde"
+                    style="padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #eaf3e6; color: #2B5424; border: 1px solid #b9d3b0;">
+                    Tarde
+                  </span>
+                  <span *ngIf="!s.jornada_manana && !s.jornada_tarde"
+                    style="font-size: 11px; color: #94a3b8; font-style: italic;">
+                    Sin jornadas configuradas
+                  </span>
                 </div>
+              </div>
 
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;">
+                <div style="font-size: 10px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 5px;">
+                  Menús autorizados
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                  <ng-container *ngIf="obtenerNombresSeccionesDeSede(s).length > 0">
+                    <span *ngFor="let sec of obtenerNombresSeccionesDeSede(s)"
+                      style="padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #2B5424; color: #ffffff;">
+                      {{ sec.nombre }}
+                    </span>
+                  </ng-container>
+                  <span *ngIf="obtenerNombresSeccionesDeSede(s).length === 0"
+                    style="font-size: 11px; color: #94a3b8; font-style: italic;">
+                    Sin menús asignados
+                  </span>
+                </div>
               </div>
             </div>
 
-            <!-- Estado vacío si no hay sedes -->
-            <div *ngIf="sedesInstitucion.length === 0"
-              style="padding: 24px; text-align: center; color: #64748b; font-size: 13px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 10px;">
-              No hay sedes vinculadas a este contrato.
+            <!-- Cupos por grado (ordenados en 2 columnas si existen) -->
+            <div *ngIf="s.grados && s.grados.length > 0"
+              style="background: #f3f7f1; border: 1px dashed #b9d3b0; border-radius: 8px; padding: 8px 10px;">
+              <div style="font-size: 10.5px; font-weight: 700; color: #2B5424; margin-bottom: 6px;">
+                Cupos por grado escolar
+              </div>
+              <div [style.grid-template-rows]="filasColumnasGrados(s.grados.length)"
+                style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: 4px 10px;">
+                <div *ngFor="let g of s.grados; trackBy: trackByGrado"
+                  style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 1px solid #dbe6d7; border-radius: 6px; padding: 3px 8px; font-size: 11px;">
+                  <span style="color: #334155; font-weight: 600;">{{ g.nombre_grado }}</span>
+                  <span *ngIf="s.jornada_manana && s.jornada_tarde" style="font-weight: 700; color: #2B5424;">
+                    M: {{ $any(g).cupos_manana || 0 }} · T: {{ $any(g).cupos_tarde || 0 }}
+                  </span>
+                  <span *ngIf="s.jornada_manana && !s.jornada_tarde" style="font-weight: 700; color: #2B5424;">
+                    M: {{ $any(g).cupos_manana || g.cupos || 0 }}
+                  </span>
+                  <span *ngIf="!s.jornada_manana && s.jornada_tarde" style="font-weight: 700; color: #2B5424;">
+                    T: {{ $any(g).cupos_tarde || g.cupos || 0 }}
+                  </span>
+                  <span *ngIf="!s.jornada_manana && !s.jornada_tarde" style="font-weight: 700; color: #2B5424;">
+                    {{ g.cupos || 0 }}
+                  </span>
+                </div>
+              </div>
             </div>
 
           </div>
+        </div>
+
+        <div *ngIf="sedesInstitucion.length === 0"
+          style="padding: 20px; text-align: center; color: #64748b; font-size: 12.5px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 10px;">
+          No hay sedes vinculadas a este contrato.
+        </div>
+
+      </div>
 
     </ng-container>
 
@@ -515,48 +335,56 @@
                 </div>
               </div>
 
-              <!-- Zona y Supervisor -->
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div>
+              <!-- Zona y Supervisor (Dropdowns con estilo SIRAE) -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;" (click)="$event.stopPropagation()">
+                <div style="position: relative;">
                   <label style="display: block; font-size: 11.5px; font-weight: 600; color: #2B5424; margin-bottom: 4px;">
                     Zona <span style="color: #ef4444;">*</span>
                   </label>
-                  <div style="position: relative;">
-                    <select [(ngModel)]="contrato.zona"
-                      style="width: 100%; height: 36px; padding: 0 26px 0 10px; border: 1px solid #cfdccb; border-radius: 8px; font-size: 12px; background: #ffffff; color: #0f172a; outline: none; box-sizing: border-box; appearance: none; -webkit-appearance: none;"
-                      onfocus="this.style.borderColor='#2B5424'; this.style.boxShadow='0 0 0 3px rgba(43,84,36,0.15)'"
-                      onblur="this.style.borderColor='#cfdccb'; this.style.boxShadow='none'">
-                      <option value="Zona Norte">Zona Norte</option>
-                      <option value="Zona Sur">Zona Sur</option>
-                      <option value="Zona Centro">Zona Centro</option>
-                      <option value="Zona Oriente">Zona Oriente</option>
-                      <option value="Zona Occidente">Zona Occidente</option>
-                      <option value="Zona Rural">Zona Rural</option>
-                      <option value="Zona Urbana">Zona Urbana</option>
-                      <option value="Norte">Norte</option>
-                      <option value="Sur">Sur</option>
-                      <option value="Centro">Centro</option>
-                      <option value="Rural">Rural</option>
-                    </select>
-                    <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #2B5424; font-size: 10px;">▼</span>
+                  <button type="button" (click)="toggleDropdownZona($event)"
+                    style="width: 100%; height: 36px; padding: 0 10px; border: 1px solid #cfdccb; border-radius: 8px; font-size: 12px; background: #ffffff; color: #0f172a; display: flex; align-items: center; justify-content: space-between; cursor: pointer; box-sizing: border-box;"
+                    [style.border-color]="dropdownZonaAbierto ? '#2B5424' : '#cfdccb'">
+                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ contrato.zona || 'Seleccionar zona' }}</span>
+                    <span style="color: #2B5424; font-size: 10px;">{{ dropdownZonaAbierto ? '▲' : '▼' }}</span>
+                  </button>
+                  <div *ngIf="dropdownZonaAbierto"
+                    style="position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: #ffffff; border: 1px solid #cfdccb; border-radius: 10px; box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.16); max-height: 210px; overflow-y: auto; z-index: 60; padding: 4px;">
+                    <button *ngFor="let z of zonasDisponibles" type="button" (click)="seleccionarZona(z)"
+                      style="width: 100%; text-align: left; padding: 7px 10px; border: none; border-radius: 7px; font-size: 12px; cursor: pointer; display: block;"
+                      [style.background]="contrato.zona === z ? '#eaf3e6' : 'transparent'"
+                      [style.color]="contrato.zona === z ? '#2B5424' : '#0f172a'"
+                      [style.font-weight]="contrato.zona === z ? '700' : '500'">
+                      {{ z }}
+                    </button>
                   </div>
                 </div>
 
-                <div>
+                <div style="position: relative;">
                   <label style="display: block; font-size: 11.5px; font-weight: 600; color: #2B5424; margin-bottom: 4px;">
                     Supervisor encargado
                   </label>
-                  <div style="position: relative;">
-                    <select [(ngModel)]="contrato.id_usuario_supervisor"
-                      style="width: 100%; height: 36px; padding: 0 26px 0 10px; border: 1px solid #cfdccb; border-radius: 8px; font-size: 12px; background: #ffffff; color: #0f172a; outline: none; box-sizing: border-box; appearance: none; -webkit-appearance: none;"
-                      onfocus="this.style.borderColor='#2B5424'; this.style.boxShadow='0 0 0 3px rgba(43,84,36,0.15)'"
-                      onblur="this.style.borderColor='#cfdccb'; this.style.boxShadow='none'">
-                      <option [ngValue]="null">Sin asignar</option>
-                      <option *ngFor="let s of supervisores" [ngValue]="s.id_usuario">
-                        {{ s.nombre_completo }}
-                      </option>
-                    </select>
-                    <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #2B5424; font-size: 10px;">▼</span>
+                  <button type="button" (click)="toggleDropdownSupervisor($event)"
+                    style="width: 100%; height: 36px; padding: 0 10px; border: 1px solid #cfdccb; border-radius: 8px; font-size: 12px; background: #ffffff; color: #0f172a; display: flex; align-items: center; justify-content: space-between; cursor: pointer; box-sizing: border-box;"
+                    [style.border-color]="dropdownSupervisorAbierto ? '#2B5424' : '#cfdccb'">
+                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ nombreSupervisorSeleccionado }}</span>
+                    <span style="color: #2B5424; font-size: 10px;">{{ dropdownSupervisorAbierto ? '▲' : '▼' }}</span>
+                  </button>
+                  <div *ngIf="dropdownSupervisorAbierto"
+                    style="position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: #ffffff; border: 1px solid #cfdccb; border-radius: 10px; box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.16); max-height: 210px; overflow-y: auto; z-index: 60; padding: 4px;">
+                    <button type="button" (click)="seleccionarSupervisor(null)"
+                      style="width: 100%; text-align: left; padding: 7px 10px; border: none; border-radius: 7px; font-size: 12px; cursor: pointer; display: block;"
+                      [style.background]="!contrato.id_usuario_supervisor ? '#eaf3e6' : 'transparent'"
+                      [style.color]="!contrato.id_usuario_supervisor ? '#2B5424' : '#64748b'"
+                      [style.font-weight]="!contrato.id_usuario_supervisor ? '700' : '500'">
+                      Sin asignar
+                    </button>
+                    <button *ngFor="let s of supervisores" type="button" (click)="seleccionarSupervisor(s.id_usuario)"
+                      style="width: 100%; text-align: left; padding: 7px 10px; border: none; border-radius: 7px; font-size: 12px; cursor: pointer; display: block;"
+                      [style.background]="contrato.id_usuario_supervisor === s.id_usuario ? '#eaf3e6' : 'transparent'"
+                      [style.color]="contrato.id_usuario_supervisor === s.id_usuario ? '#2B5424' : '#0f172a'"
+                      [style.font-weight]="contrato.id_usuario_supervisor === s.id_usuario ? '700' : '500'">
+                      {{ s.nombre_completo }}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -586,39 +414,27 @@
                 </div>
               </div>
 
-              <!-- Cupos autorizados y Estado -->
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div>
-                  <label style="display: block; font-size: 11.5px; font-weight: 600; color: #2B5424; margin-bottom: 4px;">
-                    Cupos autorizados <span style="color: #ef4444;">*</span>
-                  </label>
-                  <input type="number" [(ngModel)]="contrato.cupos" min="1" placeholder="Ej: 300"
-                    style="width: 100%; height: 36px; padding: 0 10px; border: 1px solid #cfdccb; border-radius: 8px; font-size: 13px; font-weight: 700; color: #0f172a; outline: none; box-sizing: border-box; background: #ffffff;"
-                    onfocus="this.style.borderColor='#2B5424'; this.style.boxShadow='0 0 0 3px rgba(43,84,36,0.15)'"
-                    onblur="this.style.borderColor='#cfdccb'; this.style.boxShadow='none'">
-                </div>
+              <!-- Estado -->
+              <div>
+                <label style="display: block; font-size: 11.5px; font-weight: 600; color: #2B5424; margin-bottom: 4px;">
+                  Estado
+                </label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                  <button type="button" (click)="cambiarEstadoContrato('Activo')"
+                    style="height: 36px; padding: 0 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s; text-align: center;"
+                    [style.background]="contrato.estado === 'Activo' ? '#eaf3e6' : '#ffffff'"
+                    [style.border]="contrato.estado === 'Activo' ? '1.5px solid #2B5424' : '1px solid #cfdccb'"
+                    [style.color]="contrato.estado === 'Activo' ? '#2B5424' : '#64748b'">
+                    Activo
+                  </button>
 
-                <div>
-                  <label style="display: block; font-size: 11.5px; font-weight: 600; color: #2B5424; margin-bottom: 4px;">
-                    Estado
-                  </label>
-                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
-                    <button type="button" (click)="cambiarEstadoContrato('Activo')"
-                      style="height: 36px; padding: 0 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s; text-align: center;"
-                      [style.background]="contrato.estado === 'Activo' ? '#eaf3e6' : '#ffffff'"
-                      [style.border]="contrato.estado === 'Activo' ? '1.5px solid #2B5424' : '1px solid #cfdccb'"
-                      [style.color]="contrato.estado === 'Activo' ? '#2B5424' : '#64748b'">
-                      Activo
-                    </button>
-
-                    <button type="button" (click)="cambiarEstadoContrato('Inactivo')"
-                      style="height: 36px; padding: 0 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s; text-align: center;"
-                      [style.background]="contrato.estado === 'Inactivo' ? '#fef2f2' : '#ffffff'"
-                      [style.border]="contrato.estado === 'Inactivo' ? '1.5px solid #ef4444' : '1px solid #cfdccb'"
-                      [style.color]="contrato.estado === 'Inactivo' ? '#dc2626' : '#64748b'">
-                      Inactivo
-                    </button>
-                  </div>
+                  <button type="button" (click)="cambiarEstadoContrato('Inactivo')"
+                    style="height: 36px; padding: 0 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s; text-align: center;"
+                    [style.background]="contrato.estado === 'Inactivo' ? '#fef2f2' : '#ffffff'"
+                    [style.border]="contrato.estado === 'Inactivo' ? '1.5px solid #ef4444' : '1px solid #cfdccb'"
+                    [style.color]="contrato.estado === 'Inactivo' ? '#dc2626' : '#64748b'">
+                    Inactivo
+                  </button>
                 </div>
               </div>
 
@@ -631,38 +447,6 @@
             <div style="padding-bottom: 10px; border-bottom: 1px solid #e6eee3;">
               <strong style="font-size: 14px; font-weight: 800; color: #2B5424; display: block;">Balance del contrato</strong>
               <span style="font-size: 11px; color: #64748b;">Cupos distribuidos entre las sedes</span>
-            </div>
-
-            <!-- Métrica principal de cupos -->
-            <div style="border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;"
-              [style.background]="totalCuposAsignadosFormulario === (contrato.cupos || 0) && (contrato.cupos || 0) > 0 ? '#eaf3e6' : (totalCuposAsignadosFormulario > (contrato.cupos || 0) ? '#fef2f2' : '#fff8e6')"
-              [style.border]="totalCuposAsignadosFormulario === (contrato.cupos || 0) && (contrato.cupos || 0) > 0 ? '1px solid #b9d3b0' : (totalCuposAsignadosFormulario > (contrato.cupos || 0) ? '1px solid #fecaca' : '1px solid #f7d77a')">
-
-              <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                <span style="font-size: 11.5px; font-weight: 700;"
-                  [style.color]="totalCuposAsignadosFormulario === (contrato.cupos || 0) && (contrato.cupos || 0) > 0 ? '#2B5424' : (totalCuposAsignadosFormulario > (contrato.cupos || 0) ? '#991b1b' : '#6b5410')">
-                  Sedes: {{ sedesInstitucion.length }}
-                </span>
-                <span style="font-size: 14px; font-weight: 800;"
-                  [style.color]="totalCuposAsignadosFormulario === (contrato.cupos || 0) && (contrato.cupos || 0) > 0 ? '#2B5424' : (totalCuposAsignadosFormulario > (contrato.cupos || 0) ? '#dc2626' : '#6b5410')">
-                  {{ totalCuposAsignadosFormulario }} / {{ contrato.cupos || 0 }} cupos
-                </span>
-              </div>
-
-              <div *ngIf="totalCuposAsignadosFormulario === (contrato.cupos || 0) && (contrato.cupos || 0) > 0"
-                style="font-size: 11px; font-weight: 700; color: #2B5424;">
-                100% de cupos distribuidos
-              </div>
-
-              <div *ngIf="totalCuposAsignadosFormulario < (contrato.cupos || 0)"
-                style="font-size: 11px; font-weight: 600; color: #6b5410;">
-                Faltan {{ (contrato.cupos || 0) - totalCuposAsignadosFormulario }} cupos por asignar
-              </div>
-
-              <div *ngIf="totalCuposAsignadosFormulario > (contrato.cupos || 0)"
-                style="font-size: 11px; font-weight: 700; color: #dc2626;">
-                Se excede en {{ totalCuposAsignadosFormulario - (contrato.cupos || 0) }} cupos sobre el contrato
-              </div>
             </div>
 
             <!-- Jornadas consolidadas -->
@@ -705,20 +489,6 @@
 
         <!-- ===================== COLUMNA DERECHA ===================== -->
         <div style="display: flex; flex-direction: column; gap: 14px;">
-
-          <!-- Cabecera de asignación operativa por sedes -->
-          <div
-            style="background: #ffffff; border: 1px solid #dbe6d7; border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;">
-            <div style="min-width: 0;">
-              <strong style="font-size: 14px; font-weight: 800; color: #2B5424; display: block;">Asignación de sedes: cupos, jornadas y menús</strong>
-              <span style="font-size: 11px; color: #64748b; display: block; margin-top: 2px;">Configura para cada sede sus cupos, sus jornadas escolares y los menús correspondientes.</span>
-            </div>
-
-            <div *ngIf="contrato.institucion"
-              style="flex-shrink: 0; white-space: nowrap; font-size: 11px; font-weight: 700; color: #2B5424; background: #eaf3e6; border: 1px solid #b9d3b0; padding: 4px 12px; border-radius: 9999px;">
-              {{ sedesInstitucion.length }} sedes disponibles
-            </div>
-          </div>
 
           <!-- Aviso cuando no se ha seleccionado institución -->
           <div *ngIf="!contrato.institucion"
@@ -830,23 +600,39 @@
 
               <!-- Desglose por grados -->
               <div *ngIf="s.expandidoGrados"
-                style="background: #f3f7f1; border: 1px dashed #b9d3b0; border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;">
+                style="background: #f3f7f1; border: 1px dashed #b9d3b0; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box; overflow: hidden;">
                 <div style="font-size: 11.5px; font-weight: 700; color: #2B5424; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
                   <span>Distribución de cupos por grado escolar</span>
                   <span style="font-size: 10.5px; color: #64748b; font-weight: 500;">La suma de grados debe ser menor o igual a {{ s.cupos_asignados || 0 }}</span>
                 </div>
 
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                <div [style.grid-template-rows]="filasColumnasGrados(s.grados?.length || 0)"
+                  style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: 6px 8px; width: 100%; box-sizing: border-box;">
                   <div *ngFor="let g of s.grados; trackBy: trackByGrado"
-                    style="display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #ffffff; padding: 4px 8px; border-radius: 8px; border: 1px solid #dbe6d7;">
-                    <span style="font-size: 11px; color: #334155; font-weight: 600;">{{ g.nombre_grado }}</span>
-                    <input type="number" min="0" [(ngModel)]="g.cupos" (ngModelChange)="onCambioCupoGradoFormulario(s)"
-                      (focus)="$any($event.target).select()"
-                      (click)="$event.stopPropagation()"
-                      placeholder="0"
-                      style="width: 58px; height: 28px; padding: 0 6px; border: 1px solid #cfdccb; border-radius: 6px; font-size: 12px; font-weight: 700; text-align: right; color: #0f172a; outline: none; background: #ffffff; box-sizing: border-box;"
-                      onfocus="this.style.borderColor='#2B5424'; this.style.boxShadow='0 0 0 2px rgba(43,84,36,0.15)'"
-                      onblur="this.style.borderColor='#cfdccb'; this.style.boxShadow='none'" />
+                    style="display: flex; justify-content: space-between; align-items: center; gap: 4px; background: #ffffff; padding: 4px 6px; border-radius: 8px; border: 1px solid #dbe6d7; min-width: 0; box-sizing: border-box;">
+                    <span style="font-size: 11px; color: #334155; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">{{ g.nombre_grado }}</span>
+                    <div *ngIf="s.jornada_manana && s.jornada_tarde" style="display: flex; align-items: center; gap: 3px; flex-shrink: 0;">
+                      <label style="font-size: 10px; color: #64748b; font-weight: 600;">M:</label>
+                      <input type="number" min="0" [(ngModel)]="g.cupos_manana" (ngModelChange)="onCambioCupoGradoJornada(s, g)"
+                        (focus)="$any($event.target).select()" (click)="$event.stopPropagation()" placeholder="0"
+                        title="Cupos Mañana"
+                        style="width: 40px; height: 26px; padding: 0 4px; border: 1px solid #cfdccb; border-radius: 6px; font-size: 11px; font-weight: 700; text-align: right; color: #0f172a; outline: none; background: #ffffff; box-sizing: border-box;" />
+                      <label style="font-size: 10px; color: #64748b; font-weight: 600;">T:</label>
+                      <input type="number" min="0" [(ngModel)]="g.cupos_tarde" (ngModelChange)="onCambioCupoGradoJornada(s, g)"
+                        (focus)="$any($event.target).select()" (click)="$event.stopPropagation()" placeholder="0"
+                        title="Cupos Tarde"
+                        style="width: 40px; height: 26px; padding: 0 4px; border: 1px solid #cfdccb; border-radius: 6px; font-size: 11px; font-weight: 700; text-align: right; color: #0f172a; outline: none; background: #ffffff; box-sizing: border-box;" />
+                    </div>
+                    <div *ngIf="!(s.jornada_manana && s.jornada_tarde)" style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                      <label *ngIf="s.jornada_manana || s.jornada_tarde" style="font-size: 10px; color: #64748b; font-weight: 600;">{{ s.jornada_tarde && !s.jornada_manana ? 'T:' : 'M:' }}</label>
+                      <input type="number" min="0" [(ngModel)]="g.cupos" (ngModelChange)="onCambioCupoGradoFormulario(s)"
+                        (focus)="$any($event.target).select()"
+                        (click)="$event.stopPropagation()"
+                        placeholder="0"
+                        style="width: 54px; height: 26px; padding: 0 6px; border: 1px solid #cfdccb; border-radius: 6px; font-size: 11.5px; font-weight: 700; text-align: right; color: #0f172a; outline: none; background: #ffffff; box-sizing: border-box; flex-shrink: 0;"
+                        onfocus="this.style.borderColor='#2B5424'; this.style.boxShadow='0 0 0 2px rgba(43,84,36,0.15)'"
+                        onblur="this.style.borderColor='#cfdccb'; this.style.boxShadow='none'" />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -870,6 +656,22 @@
 
       </div>
 
+  <!-- Totalidad de cupos (al final, después de distribuir sedes y grados) -->
+  <div style="margin-top: 16px; background: #f3f7f1; border: 1px solid #b9d3b0; border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;">
+    <div>
+      <div style="font-size: 12.5px; font-weight: 800; color: #2B5424;">
+        Totalidad de cupos <span style="color: #ef4444;">*</span>
+      </div>
+      <div style="font-size: 11px; color: #64748b; margin-top: 2px;">
+        Suma asignada en sedes y grados: <strong style="color: #0f172a;">{{ totalCuposAsignadosFormulario }} cupos</strong>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <input type="number" [(ngModel)]="contrato.cupos" min="1" placeholder="Ej: 300"
+        style="width: 130px; height: 38px; padding: 0 12px; border: 1.5px solid #2B5424; border-radius: 8px; font-size: 14px; font-weight: 800; text-align: right; color: #0f172a; outline: none; background: #ffffff; box-sizing: border-box;" />
+      <span style="font-size: 12px; font-weight: 700; color: #2B5424;">cupos</span>
+    </div>
+  </div>
 
   <!-- Pie del Formulario -->
   <div
@@ -903,7 +705,7 @@
       style="position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 18px; color: #64748b; cursor: pointer; line-height: 1;">✕</button>
 
     <div style="margin-bottom: 12px;">
-      <div style="font-size: 10px; font-weight: 800; color: #7a5a0b; letter-spacing: 0.5px; margin-bottom: 3px;">CONTROL
+      <div style="font-size: 10px; font-weight: 800; color: #2B5424; letter-spacing: 0.5px; margin-bottom: 3px;">CONTROL
         DE VIGENCIA</div>
       <h2 style="margin: 0 0 1px 0; font-size: 17px; font-weight: 800; color: #0f172a;">Prorrogar o renovar contrato
       </h2>
@@ -913,16 +715,16 @@
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
       <div (click)="cambiarTipoOperacion('PRORROGA')"
         style="border-radius: 8px; padding: 10px 12px; cursor: pointer; transition: all 0.15s;"
-        [style.border]="tipoOperacionVigencia === 'PRORROGA' ? '1.5px solid #facc15' : '1px solid #e2e8f0'"
-        [style.background]="tipoOperacionVigencia === 'PRORROGA' ? '#fefce8' : '#ffffff'">
+        [style.border]="tipoOperacionVigencia === 'PRORROGA' ? '1.5px solid #2B5424' : '1px solid #e2e8f0'"
+        [style.background]="tipoOperacionVigencia === 'PRORROGA' ? '#eaf3e6' : '#ffffff'">
         <div style="font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 1px;">Prórroga</div>
         <div style="font-size: 11px; color: #64748b;">Extiende el acuerdo vigente</div>
       </div>
 
       <div (click)="cambiarTipoOperacion('RENOVACION')"
         style="border-radius: 8px; padding: 10px 12px; cursor: pointer; transition: all 0.15s;"
-        [style.border]="tipoOperacionVigencia === 'RENOVACION' ? '1.5px solid #facc15' : '1px solid #e2e8f0'"
-        [style.background]="tipoOperacionVigencia === 'RENOVACION' ? '#fefce8' : '#ffffff'">
+        [style.border]="tipoOperacionVigencia === 'RENOVACION' ? '1.5px solid #2B5424' : '1px solid #e2e8f0'"
+        [style.background]="tipoOperacionVigencia === 'RENOVACION' ? '#eaf3e6' : '#ffffff'">
         <div style="font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 1px;">Renovación</div>
         <div style="font-size: 11px; color: #64748b;">Inicia un nuevo periodo autorizado</div>
       </div>
@@ -990,11 +792,11 @@
       </button>
 
       <button type="button" (click)="guardarProrrogaORenovacion()" [disabled]="guardandoProrroga"
-        style="background: #F5B81F; color: #000000; border: none; padding: 7px 20px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;"
-        onmouseover="this.style.background='#d4a01b'" onmouseout="this.style.background='#F5B81F'">
+        style="background: #2B5424; color: #ffffff; border: none; padding: 7px 20px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;"
+        onmouseover="this.style.background='#1f3f1a'" onmouseout="this.style.background='#2B5424'">
         <span *ngIf="guardandoProrroga"
           style="width: 12px; height: 12px; border: 2px solid #ffffff; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
-        Continuar
+        {{ tipoOperacionVigencia === 'PRORROGA' ? 'Confirmar prórroga' : 'Confirmar renovación' }}
       </button>
     </div>
 
@@ -1036,8 +838,8 @@
       <div *ngFor="let inst of institucionesFiltradasModal" (click)="marcarInstitucion(inst)"
         (dblclick)="seleccionarInstitucionDesdeModal(inst)"
         style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.15s; background: #ffffff;"
-        [style.border-color]="esInstitucionSeleccionadaEnModal(inst) ? '#F5B81F' : '#e2e8f0'"
-        [style.background]="esInstitucionSeleccionadaEnModal(inst) ? '#fffdf0' : '#ffffff'">
+        [style.border-color]="esInstitucionSeleccionadaEnModal(inst) ? '#2B5424' : '#e2e8f0'"
+        [style.background]="esInstitucionSeleccionadaEnModal(inst) ? '#f3f7f1' : '#ffffff'">
         <div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span style="font-weight: 700; font-size: 12px; color: #0f172a;">{{ inst.nombre_institucion }}</span>
@@ -1045,34 +847,31 @@
               style="font-size: 10px; font-weight: 600; color: #475569; background: #f1f5f9; padding: 1px 6px; border-radius: 4px;">NIT:
               {{ inst.nit }}</span>
             <span *ngIf="modo === 'nuevo' && institucionTieneContrato(inst).tieneContrato"
-              style="font-size: 10px; font-weight: 700; color: #7a5a0b; background: #fdf3d7; border: 1px solid rgba(245, 184, 31, 0.35); padding: 1px 7px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
-              Ya tiene contrato: {{ institucionTieneContrato(inst).contratoExistente?.numero_cor || institucionTieneContrato(inst).contratoExistente?.codigo || 'Registrado' }}
+              style="font-size: 10px; font-weight: 600; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 1px 7px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
+              Contrato: {{ institucionTieneContrato(inst).contratoExistente?.numero_cor || institucionTieneContrato(inst).contratoExistente?.codigo || 'Registrado' }}
             </span>
           </div>
           <div style="font-size: 10px; color: #64748b; margin-top: 2px; display: flex; gap: 10px; flex-wrap: wrap;">
             <span *ngIf="inst.representante_legal">Rep: {{ inst.representante_legal }}</span>
             <span *ngIf="inst.telefono">Tel: {{ inst.telefono }}</span>
-            <span style="color: #ca8a04; font-weight: 600;">{{ obtenerSedesDeInst(inst).length }} sedes</span>
-            <span *ngIf="modo === 'nuevo' && institucionTieneContrato(inst).tieneContrato" style="color: #7a5a0b; font-weight: 600;">
-              (Para modificar sus cupos, edita el contrato registrado)
-            </span>
+            <span style="color: #64748b; font-weight: 500;">{{ obtenerSedesDeInst(inst).length }} sedes</span>
           </div>
         </div>
 
         <button *ngIf="!(modo === 'nuevo' && institucionTieneContrato(inst).tieneContrato)" type="button" (click)="seleccionarInstitucionDesdeModal(inst); $event.stopPropagation()"
           style="border-radius: 8px; font-size: 11px; padding: 5px 12px; cursor: pointer; transition: all 0.15s; white-space: nowrap;"
-          [style.background]="esInstitucionSeleccionadaEnModal(inst) ? '#F5B81F' : '#ffffff'"
-          [style.color]="esInstitucionSeleccionadaEnModal(inst) ? '#000000' : '#334155'"
+          [style.background]="esInstitucionSeleccionadaEnModal(inst) ? '#2B5424' : '#ffffff'"
+          [style.color]="esInstitucionSeleccionadaEnModal(inst) ? '#ffffff' : '#334155'"
           [style.font-weight]="esInstitucionSeleccionadaEnModal(inst) ? '700' : '600'"
-          [style.border]="esInstitucionSeleccionadaEnModal(inst) ? '1px solid #d4a01b' : '1px solid #cbd5e1'">
+          [style.border]="esInstitucionSeleccionadaEnModal(inst) ? '1px solid #2B5424' : '1px solid #cbd5e1'">
           {{ esInstitucionSeleccionadaEnModal(inst) ? 'Seleccionada' : 'Seleccionar' }}
         </button>
 
         <button *ngIf="modo === 'nuevo' && institucionTieneContrato(inst).tieneContrato" type="button"
           (click)="irAEditarContratoExistente(institucionTieneContrato(inst)); $event.stopPropagation()"
-          title="Esta institución ya cuenta con un contrato registrado. Haz clic para ver y editar su detalle."
-          style="border-radius: 9999px; font-size: 11.5px; padding: 6px 16px; cursor: pointer; transition: all 0.15s; white-space: nowrap; background: #fffcf0; color: #7a5a0b; font-weight: 700; border: 1.5px solid #fcd34d;"
-          onmouseover="this.style.background='#fdf3d7'" onmouseout="this.style.background='#fffcf0'">
+          title="Ver o editar el contrato registrado"
+          style="border-radius: 9999px; font-size: 11.5px; padding: 6px 14px; cursor: pointer; transition: all 0.15s; white-space: nowrap; background: #f8fafc; color: #2B5424; font-weight: 600; border: 1px solid #cfdccb;"
+          onmouseover="this.style.background='#eaf3e6'" onmouseout="this.style.background='#f8fafc'">
           Editar contrato
         </button>
       </div>
@@ -1095,184 +894,13 @@
         </button>
         <button type="button" (click)="confirmarSeleccionInstitucion()"
           [disabled]="!institucionTemporalSeleccionada && !contrato.institucion"
-          style="background: #F5B81F; border: none; color: #000000; font-weight: 700; padding: 6px 16px; border-radius: 8px; font-size: 12px; cursor: pointer;"
+          style="background: #2B5424; border: none; color: #ffffff; font-weight: 700; padding: 6px 16px; border-radius: 8px; font-size: 12px; cursor: pointer;"
           [style.opacity]="(institucionTemporalSeleccionada || contrato.institucion) ? '1' : '0.5'"
           [style.cursor]="(institucionTemporalSeleccionada || contrato.institucion) ? 'pointer' : 'not-allowed'">
           Guardar
         </button>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- ======================================================== -->
-<!-- MODAL DE PRÓRROGA O RENOVACIÓN CONTRACTUAL (completo)    -->
-<!-- ======================================================== -->
-<div *ngIf="modalProrrogaAbierto"
-  style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 12px;">
-  <div
-    style="background: #ffffff; border-radius: 14px; width: 100%; max-width: 600px; max-height: 94vh; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; overflow: hidden; animation: fadeIn 0.2s ease-out;">
-
-    <div
-      style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid #f1f5f9; background: #fafafa;">
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <div>
-          <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0f172a;">
-            Registrar Prórroga o Renovación de Contrato
-          </h3>
-          <p style="margin: 1px 0 0 0; font-size: 11px; color: #64748b;">
-            Contrato: <strong>{{ contrato.codigo }}</strong> — {{ contrato.institucion }}
-          </p>
-        </div>
-      </div>
-      <button type="button" (click)="cerrarModalProrroga()" title="Cerrar modal"
-        style="background: transparent; border: none; font-size: 18px; color: #94a3b8; cursor: pointer; padding: 4px 8px; border-radius: 6px; line-height: 1;"
-        onmouseover="this.style.color='#0f172a'; this.style.backgroundColor='#f1f5f9';"
-        onmouseout="this.style.color='#94a3b8'; this.style.backgroundColor='transparent';">
-        ✕
-      </button>
-    </div>
-
-    <div style="padding: 10px 20px 4px 20px; background: #ffffff;">
-      <div
-        style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f1f5f9; padding: 3px; border-radius: 8px;">
-        <button type="button" (click)="cambiarTipoOperacion('PRORROGA')"
-          [style.background]="tipoOperacionVigencia === 'PRORROGA' ? '#ffffff' : 'transparent'"
-          [style.color]="tipoOperacionVigencia === 'PRORROGA' ? '#0f172a' : '#64748b'"
-          [style.font-weight]="tipoOperacionVigencia === 'PRORROGA' ? '700' : '500'"
-          [style.box-shadow]="tipoOperacionVigencia === 'PRORROGA' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'"
-          style="border: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s;">
-          Prórroga (Extensión de término)
-        </button>
-
-        <button type="button" (click)="cambiarTipoOperacion('RENOVACION')"
-          [style.background]="tipoOperacionVigencia === 'RENOVACION' ? '#ffffff' : 'transparent'"
-          [style.color]="tipoOperacionVigencia === 'RENOVACION' ? '#0f172a' : '#64748b'"
-          [style.font-weight]="tipoOperacionVigencia === 'RENOVACION' ? '700' : '500'"
-          [style.box-shadow]="tipoOperacionVigencia === 'RENOVACION' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'"
-          style="border: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s;">
-          Renovación (Nuevo periodo)
-        </button>
-      </div>
-    </div>
-
-    <div
-      style="flex: 1; overflow-y: auto; padding: 8px 20px 14px 20px; display: flex; flex-direction: column; gap: 10px;">
-
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px;">
-        <div
-          style="font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
-          Datos del contrato anterior (a conservar en auditoría)
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11px;">
-          <div>
-            <span style="color: #64748b; display: block; font-size: 10px;">Vigencia actual:</span>
-            <span style="font-weight: 600; color: #0f172a;">{{ contrato.fecha_inicio }} → {{ contrato.fecha_fin
-              }}</span>
-          </div>
-          <div>
-            <span style="color: #64748b; display: block; font-size: 10px;">Cupos autorizados:</span>
-            <span style="font-weight: 600; color: #0f172a;">{{ contrato.cupos || 0 }} cupos</span>
-          </div>
-          <div>
-            <span style="color: #64748b; display: block; font-size: 10px;">Estado actual:</span>
-            <span [style.color]="obtenerEstiloEstado(contrato.estado).color" style="font-weight: 700;">
-              ● {{ contrato.estado }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 10px;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-
-          <div>
-            <label style="display: block; font-size: 11px; font-weight: 600; color: #334155; margin-bottom: 3px;">
-              Fecha de inicio {{ tipoOperacionVigencia === 'PRORROGA' ? '(mantiene inicio original)' : 'del nuevo
-              periodo *' }}
-            </label>
-            <input type="date" [(ngModel)]="datosProrroga.nuevaFechaInicio"
-              [disabled]="tipoOperacionVigencia === 'PRORROGA'"
-              [style.background]="tipoOperacionVigencia === 'PRORROGA' ? '#f1f5f9' : '#ffffff'"
-              [style.cursor]="tipoOperacionVigencia === 'PRORROGA' ? 'not-allowed' : 'text'"
-              style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; color: #0f172a; outline: none; box-sizing: border-box;" />
-            <span *ngIf="tipoOperacionVigencia === 'PRORROGA'"
-              style="font-size: 10px; color: #64748b; margin-top: 2px; display: block;">
-              La prórroga conserva la fecha de inicio del contrato original.
-            </span>
-          </div>
-
-          <div>
-            <label style="display: block; font-size: 11px; font-weight: 600; color: #334155; margin-bottom: 3px;">
-              Nueva fecha de finalización autorizada *
-            </label>
-            <input type="date" [(ngModel)]="datosProrroga.nuevaFechaFin" [min]="contrato.fecha_fin"
-              style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; color: #0f172a; outline: none; box-sizing: border-box;" />
-            <span style="font-size: 10px; color: #0369a1; margin-top: 2px; display: block;">
-              Debe ser posterior a la fecha fin actual ({{ contrato.fecha_fin }}).
-            </span>
-          </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <div>
-            <label style="display: block; font-size: 11px; font-weight: 600; color: #334155; margin-bottom: 3px;">
-              Cupos autorizados
-            </label>
-            <input type="number" min="1" [(ngModel)]="datosProrroga.nuevosCupos" placeholder="Ej: 590"
-              style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; color: #0f172a; outline: none; box-sizing: border-box;" />
-          </div>
-
-          <div>
-            <label style="display: block; font-size: 11px; font-weight: 600; color: #334155; margin-bottom: 3px;">
-              Acto administrativo / Resolución de autorización *
-            </label>
-            <input type="text" [(ngModel)]="datosProrroga.numeroAutorizacion"
-              placeholder="Ej: Resolución 1420-2026 / Otrosí N° 1"
-              style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; color: #0f172a; outline: none; box-sizing: border-box;" />
-          </div>
-        </div>
-
-        <div>
-          <label style="display: block; font-size: 11px; font-weight: 600; color: #334155; margin-bottom: 3px;">
-            Motivo o justificación técnica / jurídica *
-          </label>
-          <textarea rows="2" [(ngModel)]="datosProrroga.motivo"
-            placeholder="Indique la justificación para extender o renovar el contrato PAE asegurando la continuidad del servicio..."
-            style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; color: #0f172a; outline: none; box-sizing: border-box; resize: vertical;"></textarea>
-        </div>
-      </div>
-
-      <div
-        style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 12px; font-size: 11px; color: #166534; display: flex; align-items: center; gap: 8px;">
-        <div>
-          <strong>Registro de auditoría obligatorio:</strong> La operación quedará firmada a nombre de <strong>{{
-            nombreUsuarioResponsableActual }}</strong> con fecha y hora actual, y actualizará la vigencia a
-          <strong>Activo</strong>.
-        </div>
-      </div>
-
-      <div *ngIf="datosProrroga.errorValidacion"
-        style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #991b1b; display: flex; align-items: flex-start; gap: 8px;">
-        <div>{{ datosProrroga.errorValidacion }}</div>
-      </div>
-    </div>
-
-    <div
-      style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; border-top: 1px solid #f1f5f9; padding: 10px 20px; background: #fafafa;">
-      <button type="button" (click)="cerrarModalProrroga()" [disabled]="guardandoProrroga"
-        style="background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">
-        Cancelar
-      </button>
-      <button type="button" (click)="guardarProrrogaORenovacion()" [disabled]="guardandoProrroga"
-        style="background: #F5B81F; border: none; color: #000000; font-weight: 700; padding: 6px 18px; border-radius: 8px; font-size: 12px; cursor: pointer; box-shadow: 0 1px 3px rgba(250, 201, 75, 0.4); display: flex; align-items: center; gap: 6px;"
-        [style.opacity]="guardandoProrroga ? '0.7' : '1'">
-        <span *ngIf="guardandoProrroga"
-          style="display: inline-block; width: 13px; height: 13px; border: 2px solid #000; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
-        {{ tipoOperacionVigencia === 'PRORROGA' ? 'Confirmar Prórroga' : 'Confirmar Renovación' }}
-      </button>
-    </div>
-
   </div>
 </div>
 
@@ -1614,13 +1242,25 @@
               Distribución por grados
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; margin-bottom: 10px;">
+            <div [style.grid-template-rows]="filasColumnasGrados(sede.grados?.length || 0)"
+              style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: 6px 12px; margin-bottom: 10px;">
               <div *ngFor="let grado of sede.grados"
-                style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="color: #334155; font-size: 12px;">{{ grado.nombre_grado }}</span>
-                <input type="number" min="0" [(ngModel)]="grado.cupos" (ngModelChange)="onCambioCuposGrado(sede)"
-                  style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; color: #0f172a; padding: 4px 10px; width: 70px; text-align: right; font-size: 12px; font-weight: 600; outline: none; transition: border-color 0.15s;"
-                  onfocus="this.style.borderColor='#2B5424'" onblur="this.style.borderColor='#cbd5e1'" />
+                style="display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0;">
+                <span style="color: #334155; font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ grado.nombre_grado }}</span>
+                <div *ngIf="$any(sede).jornada_manana && $any(sede).jornada_tarde" style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                  <label style="font-size: 10px; color: #64748b; font-weight: 600;">M:</label>
+                  <input type="number" min="0" [(ngModel)]="$any(grado).cupos_manana" (ngModelChange)="onCambioCuposGradoJornadaEdicion(sede, grado)"
+                    style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; color: #0f172a; padding: 3px 5px; width: 44px; text-align: right; font-size: 11.5px; font-weight: 700; outline: none;" />
+                  <label style="font-size: 10px; color: #64748b; font-weight: 600;">T:</label>
+                  <input type="number" min="0" [(ngModel)]="$any(grado).cupos_tarde" (ngModelChange)="onCambioCuposGradoJornadaEdicion(sede, grado)"
+                    style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; color: #0f172a; padding: 3px 5px; width: 44px; text-align: right; font-size: 11.5px; font-weight: 700; outline: none;" />
+                </div>
+                <div *ngIf="!($any(sede).jornada_manana && $any(sede).jornada_tarde)" style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                  <label *ngIf="$any(sede).jornada_manana || $any(sede).jornada_tarde" style="font-size: 10px; color: #64748b; font-weight: 600;">{{ $any(sede).jornada_tarde && !$any(sede).jornada_manana ? 'T:' : 'M:' }}</label>
+                  <input type="number" min="0" [(ngModel)]="grado.cupos" (ngModelChange)="onCambioCuposGrado(sede)"
+                    style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; color: #0f172a; padding: 4px 10px; width: 70px; text-align: right; font-size: 12px; font-weight: 600; outline: none; transition: border-color 0.15s; flex-shrink: 0;"
+                    onfocus="this.style.borderColor='#2B5424'" onblur="this.style.borderColor='#cbd5e1'" />
+                </div>
               </div>
             </div>
 

@@ -399,6 +399,16 @@ details[open] > .tri-sum .chev::before,
             M{{ (s - 1) * 5 + 1 }}–{{ s * 5 }}
           </span>
         </button>
+        <button *ngIf="esSupervisor || tieneMenusSiguienteSemana" type="button" (click)="semanaSeleccionada = 5" [ngClass]="semanaSeleccionada === 5
+            ? 'bg-[#F5B81F] text-slate-950 font-bold border-[#F5B81F] shadow-2xs'
+            : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 font-semibold'"
+          class="px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer inline-flex items-center gap-1.5">
+          <span>Próx. semana</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded-md font-bold"
+            [ngClass]="semanaSeleccionada === 5 ? 'bg-slate-950/10 text-slate-950' : 'bg-emerald-50 text-[#2B5424]'">
+            {{ rangoSiguienteSemanaTexto }}
+          </span>
+        </button>
       </div>
 
       <!-- Filtro por Momento del Día -->
@@ -479,7 +489,7 @@ details[open] > .tri-sum .chev::before,
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-base font-extrabold text-slate-900 m-0">
-              Semana {{ semana.numeroSemana }} ({{ rangoSemanaSeleccionadaTexto }})
+              {{ semana.numeroSemana === 5 ? 'Próx. semana' : ('Semana ' + semana.numeroSemana) }} ({{ rangoSemanaSeleccionadaTexto }})
             </h2>
             <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#fdf3d7] text-[#7a5a0b] border border-[#F5B81F]/30">
               Menús {{ (semana.numeroSemana - 1) * 5 + 1 }} al {{ semana.numeroSemana * 5 }}

@@ -691,9 +691,9 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
               stockEstado: previa?.stockEstado || 'OPTIMO'
             };
           });
-          if (sedesApi.length > 0) {
-            this.sedesAdmin = sedesApi;
-          }
+          this.sedesAdmin = sedesApi;
+        } else if (sedes !== null) {
+          this.sedesAdmin = [];
         }
 
         const listaInv = this.extraerLista(inventario);
@@ -726,11 +726,34 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
               lote: `INV-${inv.id_inventario || idx + 1}`
             };
           });
+        } else if (inventario !== null) {
+          this.insumosAdmin = [];
         }
 
         const listaEnt = this.extraerLista(entregas);
-        if (Array.isArray(listaEnt) && listaEnt.length > 0) {
-          const recibidas = listaEnt.filter((e: any) =>
+        if (Array.isArray(listaEnt)) {
+          const userInstId = Number(this.authService.obtenerUsuario()?.id_institucion || 0) || null;
+          const filtradasInst = userInstId
+            ? listaEnt.filter((e: any) => !e.id_institucion || Number(e.id_institucion) === userInstId)
+            : listaEnt;
+
+          this.entregasBase = filtradasInst.map((e: any, idx: number) => ({
+            id: Number(e.id_entrega || e.id || idx + 1),
+            numeroFactura: e.numero_factura || e.numeroFactura || e.codigo_remision || `ENT-${e.id_entrega || e.id || idx + 1}`,
+            loteRegistro: e.lote || e.loteRegistro || '',
+            ingrediente: e.ingrediente_nombre || e.nombre_ingrediente || e.ingrediente || 'Insumo PAE',
+            tipoMercado: e.tipo_mercado || e.tipoMercado || 'No Perecedero',
+            frecuencia: e.frecuencia || 'Semanal',
+            cantidad: Number(e.cantidad ?? 0),
+            unidad: e.unidad_medida_nombre || e.unidad || 'kg',
+            fechaRecepcion: e.fecha_recepcion || e.fecha_entrega || e.fechaRecepcion || '',
+            fechaVencimiento: e.fecha_vencimiento || e.fechaVencimiento || '',
+            estado: (e.estado || 'PENDIENTE') as any,
+            institucionNombre: e.institucion_nombre || e.institucionNombre || '',
+            sedeNombre: e.sede_nombre || e.nombre_sede || e.sedeNombre || ''
+          }));
+
+          const recibidas = this.entregasBase.filter((e: any) =>
             String(e.estado || '').toUpperCase() === 'RECIBIDA' || String(e.estado || '').toUpperCase() === 'CON_NOVEDAD'
           );
           this.metricasAdmin.entregasRecibidasMes = recibidas.length;
@@ -1193,9 +1216,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Remesas y entregas calculadas de forma 100% dinámica para el Administrador
   get remesasPendientesAdmin(): Entrega[] {
-    const lista = Array.isArray(this.entregasBase) && this.entregasBase.length > 0
-      ? this.entregasBase
-      : this.obtenerEntregasFallback();
+    const lista = Array.isArray(this.entregasBase) ? this.entregasBase : [];
     return lista.filter(e => {
       const st = String(e.estado || 'EN_TRANSITO').toUpperCase();
       return st === 'EN_TRANSITO' || st === 'PENDIENTE' || st === 'EN_PROCESO' || st === 'POR_RECIBIR';
@@ -1203,9 +1224,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get remesasRecibidasAdmin(): Entrega[] {
-    const lista = Array.isArray(this.entregasBase) && this.entregasBase.length > 0
-      ? this.entregasBase
-      : this.obtenerEntregasFallback();
+    const lista = Array.isArray(this.entregasBase) ? this.entregasBase : [];
     return lista.filter(e => {
       const st = String(e.estado || '').toUpperCase();
       return st === 'RECIBIDA' || st === 'ACEPTADA';

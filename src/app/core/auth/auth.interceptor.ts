@@ -10,10 +10,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const token = authService.obtenerToken();
 
-  const backendHost = 'https://backend-sirae-pyim.onrender.com';
-  let normalizedUrl = req.url
-    .replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/i, backendHost)
-    .replace(/^https:\/\/backend-sirae-t9zi\.onrender\.com/i, backendHost);
+  const envOrigin = environment.apiUrl.replace(/\/api\/?$/, '');
+  const backendHost = environment.production ? 'https://backend-sirae-pyim.onrender.com' : envOrigin;
+  let normalizedUrl = environment.production
+    ? req.url
+        .replace(/^http:\/\/(localhost|127\.0\.0\.1):8000/i, backendHost)
+        .replace(/^https:\/\/backend-sirae-t9zi\.onrender\.com/i, backendHost)
+    : req.url.replace(/^https:\/\/backend-sirae-(t9zi|pyim)\.onrender\.com/i, backendHost);
 
   if (
     normalizedUrl.startsWith(backendHost) &&

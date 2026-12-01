@@ -409,6 +409,7 @@ export class MenusComponent implements OnInit {
       this.platos = Array.isArray(platos) ? platos : (platos?.results || []);
       this.menusDiarios = Array.isArray(menus) ? menus : (menus?.results || []);
       this.detallesPlatoTodos = Array.isArray(detalles) ? detalles : (detalles?.results || []);
+      this.autoSeleccionarSemanaConMenus();
 
       // Cargar datos secundarios en segundo plano (sin bloquear el render inicial ni el skeleton global)
       const bgHeaders = { headers: { 'X-Skip-Loader': 'true' } };
@@ -2773,8 +2774,11 @@ export class MenusComponent implements OnInit {
   }
 
   get rangoSemanaSeleccionadaTexto(): string {
-    const lunesCiclo = this.obtenerLunesInicioCicloActual();
     const numSem = Number(this.semanaSeleccionada || 2);
+    if (numSem === 5) {
+      return this.rangoSiguienteSemanaTexto;
+    }
+    const lunesCiclo = this.obtenerLunesInicioCicloActual();
     const lunes = new Date(lunesCiclo.getFullYear(), lunesCiclo.getMonth(), lunesCiclo.getDate() + (numSem - 1) * 7);
     return this.formatearRangoFechas(lunes);
   }
@@ -2899,8 +2903,16 @@ export class MenusComponent implements OnInit {
 
   get semanaActualMinuta(): SemanaMinutaSede | undefined {
     if (this.esSupervisor) {
+      const sel = Number(this.semanaSeleccionada || 2);
+      if (sel === 5) {
+        const lunesSig = this.obtenerLunesDeFecha(new Date());
+        lunesSig.setDate(lunesSig.getDate() + 7);
+        const semSig = this.construirSemanaPorLunes(lunesSig, 1);
+        semSig.numeroSemana = 5;
+        return semSig;
+      }
       const lunesCiclo = this.obtenerLunesInicioCicloActual();
-      const numSem = Math.min(4, Math.max(1, Number(this.semanaSeleccionada || 2)));
+      const numSem = Math.min(4, Math.max(1, sel));
       const lunes = new Date(
         lunesCiclo.getFullYear(),
         lunesCiclo.getMonth(),
@@ -3422,10 +3434,29 @@ export class MenusComponent implements OnInit {
     return u ? u.nombre : `Usuario #${id}`;
   }
 
+  private autoSeleccionarSemanaConMenus(): void {
+    if (!this.esSupervisor) return;
+    const actualTiene = this.semanaActualMinuta?.dias.some(d => d.tiene_menu_registrado);
+    if (actualTiene) return;
+    if (this.tieneMenusSiguienteSemana) {
+      this.semanaSeleccionada = 5;
+      return;
+    }
+    const lunesCiclo = this.obtenerLunesInicioCicloActual();
+    for (const s of [4, 3, 2, 1]) {
+      const l = new Date(lunesCiclo.getFullYear(), lunesCiclo.getMonth(), lunesCiclo.getDate() + (s - 1) * 7);
+      if (this.construirSemanaPorLunes(l, s).dias.some(d => d.tiene_menu_registrado)) {
+        this.semanaSeleccionada = s;
+        return;
+      }
+    }
+  }
+
   cargarMenus(): void {
     this.http.get<any[]>(`${this.apiUrl}/menus/?page_size=500`).subscribe({
       next: (data) => {
         this.menusDiarios = Array.isArray(data) ? data : (data as any).results || [];
+        this.autoSeleccionarSemanaConMenus();
         this.cdr.detectChanges();
       },
       error: (err) => console.error('Error al cargar menús:', err)

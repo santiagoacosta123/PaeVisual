@@ -1348,14 +1348,14 @@ export class BancoDatosComponent implements OnInit, OnDestroy {
       {
         nombreBuscado: 'desayuno',
         nombre_seccion: 'Desayuno',
-        jornada_display: 'Mañana (aplica también para Jornada Única)',
+        jornada_display: 'Mañana',
         id_fallback: 1,
         _orden: 1
       },
       {
         nombreBuscado: 'almuerzo',
         nombre_seccion: 'Almuerzo',
-        jornada_display: 'Jornada Única',
+        jornada_display: 'Mañana',
         id_fallback: 2,
         _orden: 2
       },
@@ -1438,8 +1438,8 @@ export class BancoDatosComponent implements OnInit, OnDestroy {
 
     if (this.tabActual === 'secciones_menu' && campo.name === 'id_jornada') {
       const nom = (item?.nombre_seccion || '').trim().toLowerCase();
-      if (nom === 'desayuno') return 'Mañana (aplica también para Jornada Única)';
-      if (nom === 'almuerzo') return 'Jornada Única';
+      if (nom === 'desayuno') return 'Mañana';
+      if (nom === 'almuerzo') return 'Mañana';
       if (nom === 'merienda') return 'Tarde';
       if (item?.jornada_display) return item.jornada_display;
     }
