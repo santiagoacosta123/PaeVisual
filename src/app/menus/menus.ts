@@ -362,7 +362,7 @@ export class MenusComponent implements OnInit {
             : s.id_institucion;
           return Number(sInst) === Number(idInstSupervisor);
         });
-        this.sedesInstitucion = filtradas.length > 0 ? filtradas : listaSedes;
+        this.sedesInstitucion = filtradas;
       } else if (this.esAdministrador && idInstUsuario) {
         this.sedesInstitucion = listaSedes.filter((s: any) => {
           const sInst = typeof s.id_institucion === 'object'
@@ -2428,17 +2428,45 @@ export class MenusComponent implements OnInit {
    * Filtra los menús diarios registrados en el backend que pertenecen a la Sede seleccionada.
    * Cada sede tiene su propia Jefa de Manipuladoras y por tanto su propia programación de 20 días.
    */
+  private resolverContratosDeSede(idSede: number): any[] {
+    if (!idSede || !this.contratos.length) return [];
+    const directos = this.contratos.filter(c => {
+      const cSede = typeof c.id_sede === 'object' ? (c.id_sede?.id_sede || c.id_sede?.id) : c.id_sede;
+      if (Number(cSede) === idSede) return true;
+      const listaSedesC = Array.isArray(c.sedes) ? c.sedes : (Array.isArray(c.sedes_contrato) ? c.sedes_contrato : []);
+      return listaSedesC.some((sc: any) => Number(sc?.id_sede || sc?.id || sc) === idSede);
+    });
+    if (directos.length > 0) return directos;
+
+    const sedeObj = this.sedesInstitucion.find(s => Number(s.id_sede || s.id) === idSede);
+    const idInstSede = Number(
+      (typeof sedeObj?.id_institucion === 'object'
+        ? (sedeObj?.id_institucion?.id_institucion || sedeObj?.id_institucion?.id)
+        : sedeObj?.id_institucion)
+      || (typeof this.currentUser?.id_institucion === 'object'
+        ? (this.currentUser?.id_institucion?.id_institucion || this.currentUser?.id_institucion?.id)
+        : this.currentUser?.id_institucion)
+      || this.authService.obtenerInstitucionActiva()?.id_institucion
+      || 0
+    );
+    if (idInstSede > 0) {
+      const porInst = this.contratos.filter(c => {
+        const cInst = typeof c.id_institucion === 'object'
+          ? (c.id_institucion?.id_institucion || c.id_institucion?.id)
+          : c.id_institucion;
+        return Number(cInst) === idInstSede;
+      });
+      if (porInst.length > 0) return porInst;
+    }
+    return [];
+  }
+
   get menusDeSedeSeleccionada(): any[] {
     if (!this.sedeSeleccionadaId) return this.menusDiarios;
     const idSede = Number(this.sedeSeleccionadaId);
 
-    // Contratos asociados a esta sede
-    const contratosDeSede = this.contratos
-      .filter(c => {
-        const cSede = typeof c.id_sede === 'object' ? (c.id_sede?.id_sede || c.id_sede?.id) : c.id_sede;
-        return Number(cSede) === idSede;
-      })
-      .map(c => Number(c.id_contrato));
+    // Contratos asociados a esta sede (directos o por institución de la sede)
+    const contratosDeSede = this.resolverContratosDeSede(idSede).map(c => Number(c.id_contrato));
 
     return this.menusDiarios.filter(m => {
       if (m.id_sede && Number(m.id_sede) === idSede) {
@@ -2703,42 +2731,14 @@ export class MenusComponent implements OnInit {
   }
 
   private obtenerLunesInicioCicloActual(): Date {
-    const idSede = Number(this.sedeSeleccionadaId || 0);
-    const idInst = Number(
-      typeof this.sedeActualObj?.id_institucion === 'object'
-        ? (this.sedeActualObj?.id_institucion?.id_institucion || this.sedeActualObj?.id_institucion?.id)
-        : (this.sedeActualObj?.id_institucion || 0)
+    // Mantener el mismo ciclo de 20 días (4 semanas) que etiquetaCicloActual y obtenerFechaRealDiaCiclo,
+    // de modo que la semana actual siempre coincida entre la minuta de 20 días y la tabla semanal de aprobación.
+    const lunesActual = this.obtenerLunesDeFecha(new Date());
+    return new Date(
+      lunesActual.getFullYear(),
+      lunesActual.getMonth(),
+      lunesActual.getDate() - 21 + this.cicloOffset * 28
     );
-    const contrato =
-      this.contratos.find((c: any) => {
-        const cSede = typeof c.id_sede === 'object' ? (c.id_sede?.id_sede || c.id_sede?.id) : c.id_sede;
-        return idSede > 0 && Number(cSede) === idSede && String(c.estado || '').toLowerCase() === 'activo';
-      }) ||
-      this.contratos.find((c: any) => {
-        const cInst = typeof c.id_institucion === 'object' ? (c.id_institucion?.id_institucion || c.id_institucion?.id) : c.id_institucion;
-        return idInst > 0 && Number(cInst) === idInst && String(c.estado || '').toLowerCase() === 'activo';
-      }) ||
-      this.contratos.find((c: any) => {
-        const cInst = typeof c.id_institucion === 'object' ? (c.id_institucion?.id_institucion || c.id_institucion?.id) : c.id_institucion;
-        return idInst > 0 && Number(cInst) === idInst;
-      }) ||
-      this.contratos.find((c: any) => String(c.estado || '').toLowerCase() === 'activo') ||
-      this.contratos[0];
-
-    const fechaFinStr = String(contrato?.fecha_fin || '2026-12-11').slice(0, 10);
-    const partesFin = fechaFinStr.split('-').map(Number);
-    const baseFin = partesFin.length === 3 && partesFin[0] > 2000
-      ? new Date(partesFin[0], partesFin[1] - 1, partesFin[2])
-      : new Date(2026, 11, 11); // 11 de diciembre de 2026
-
-    // La semana de fecha_fin (7 al 11 de dic) es la Semana 4 del ciclo; restamos 21 días para obtener Semana 1 (16 nov)
-    const lunesSemana4Fin = this.obtenerLunesDeFecha(baseFin);
-    const lunesCicloBase = new Date(
-      lunesSemana4Fin.getFullYear(),
-      lunesSemana4Fin.getMonth(),
-      lunesSemana4Fin.getDate() - 21 + this.cicloOffset * 28
-    );
-    return lunesCicloBase;
   }
 
   private calcularSemanaActualDelCiclo(): number {
@@ -3292,11 +3292,9 @@ export class MenusComponent implements OnInit {
       pasos: this.programarDiaForm.pasos
     });
 
-    // 2. Persistir también en el backend (`/api/menus/`) asociado a la sede
-    const contratoSede = this.contratos.find(c => {
-      const cSede = typeof c.id_sede === 'object' ? (c.id_sede?.id_sede || c.id_sede?.id) : c.id_sede;
-      return Number(cSede) === idSede;
-    }) || this.contratos[0];
+    // 2. Persistir también en el backend (`/api/menus/`) asociado a la sede (incluye contratos multi-sede de la institución)
+    const contratosSede = this.resolverContratosDeSede(idSede);
+    const contratoSede = contratosSede.find(c => String(c.estado || '').toLowerCase() === 'activo') || contratosSede[0];
 
     if (contratoSede && this.jornadas.length > 0) {
       this.guardandoMenuDia = true;
@@ -3314,20 +3312,27 @@ export class MenusComponent implements OnInit {
         id_plato: this.programarDiaForm.id_plato || null,
         estado: 'Programado',
         informacion_nutricional: infoNutricional
-      }).pipe(catchError(() => of(null))).subscribe(() => {
+      }).pipe(catchError(() => of(null))).subscribe((resp) => {
         this.guardandoMenuDia = false;
         this.mostrarModalProgramarDia = false;
         this.cargarMenus();
-        this.sweetAlert.success(
-          'Menú del Día Programado',
-          `El Menú #${numMenu} (${seccionNombre}) quedó registrado para la sede y ya es visible en la Minuta de 20 Días del Administrador.`
-        );
+        if (resp) {
+          this.sweetAlert.success(
+            'Menú del Día Programado',
+            `El Menú #${numMenu} (${seccionNombre}) quedó enviado al servidor y ya es visible para aprobación del Supervisor.`
+          );
+        } else {
+          this.sweetAlert.warning(
+            'Guardado solo localmente',
+            'El servidor rechazó el registro del menú. Verifica el contrato de la sede e intenta nuevamente.'
+          );
+        }
       });
     } else {
       this.mostrarModalProgramarDia = false;
-      this.sweetAlert.success(
-        'Menú del Día Programado',
-        `El Menú #${numMenu} (${seccionNombre}) quedó actualizado en la Minuta de 20 Días de la sede seleccionada.`
+      this.sweetAlert.warning(
+        'Sin contrato activo para enviar al Supervisor',
+        'El menú se guardó localmente, pero no se encontró un contrato o jornada para enviarlo al Supervisor PAE.'
       );
       this.cdr.detectChanges();
     }
