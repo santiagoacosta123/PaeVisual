@@ -17,6 +17,9 @@ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
   const isBackgroundNotifPoll =
     req.method === 'GET' && req.url.includes('/notificaciones');
   const skipHeader = req.headers.has('X-Skip-Loader');
+  const cleanReq = skipHeader
+    ? req.clone({ headers: req.headers.delete('X-Skip-Loader') })
+    : req;
 
   // Solo mostrar skeleton en cargas de datos reales fuera del login y sin interferir con polling en segundo plano
   const shouldTrack =
@@ -27,9 +30,9 @@ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
     req.method === 'GET';
 
   if (!shouldTrack) {
-    return next(req);
+    return next(cleanReq);
   }
 
   loadingService.start();
-  return next(req).pipe(finalize(() => loadingService.stop()));
+  return next(cleanReq).pipe(finalize(() => loadingService.stop()));
 };
