@@ -256,7 +256,7 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
   }
 
   private cargarSeccionesDisponibles(): void {
-    this.http.get<unknown>(`${environment.apiUrl}/secciones-menu/`).subscribe({
+    this.http.get<unknown>(`${environment.apiUrl}/secciones_menu/`).subscribe({
       next: (response) => {
         this.seccionesDisponibles = listaDe<any>(response);
         this.sincronizarJornadasConfiguradas();

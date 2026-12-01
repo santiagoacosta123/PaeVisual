@@ -347,7 +347,7 @@ export class MenusComponent implements OnInit {
       jornadas: this.http.get<any>(`${this.apiUrl}/jornadas/`).pipe(catchError(() => of([]))),
       contratos: this.http.get<any>(`${this.apiUrl}/contratos/`).pipe(catchError(() => of([]))),
       contratosSecciones: this.http.get<any>(`${this.apiUrl}/contratos-secciones-menu/`).pipe(catchError(() => of([]))),
-      secciones: this.http.get<any>(`${this.apiUrl}/secciones-menu/`).pipe(catchError(() => of([]))),
+      secciones: this.http.get<any>(`${this.apiUrl}/secciones_menu/`).pipe(catchError(() => of([]))),
       platos: this.http.get<any>(`${this.apiUrl}/platos/`).pipe(catchError(() => of([]))),
       menus: this.http.get<any>(`${this.apiUrl}/menus/?page_size=500`).pipe(catchError(() => of([]))),
       detalles: this.http.get<any>(`${this.apiUrl}/detalle-platos/`).pipe(catchError(() => of([])))
