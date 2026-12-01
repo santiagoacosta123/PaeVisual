@@ -414,7 +414,7 @@ export class MenusComponent implements OnInit {
       const bgHeaders = { headers: { 'X-Skip-Loader': 'true' } };
       forkJoin({
         usuarios: this.http.get<any>(`${this.apiUrl}/usuarios/?page_size=500&funcionalidad=supervision_pae`, bgHeaders).pipe(catchError(() => of([]))),
-        preparaciones: this.http.get<any>(`${this.apiUrl}/preparaciones-asignadas/`, bgHeaders).pipe(catchError(() => of([]))),
+        preparaciones: this.http.get<any>(`${this.apiUrl}/preparacion-asignada/`, bgHeaders).pipe(catchError(() => of([]))),
         ingredientes: this.http.get<any>(`${this.apiUrl}/ingredientes/`, bgHeaders).pipe(catchError(() => of([])))
       }).subscribe(({ usuarios, preparaciones, ingredientes }) => {
         const listaUsuarios = Array.isArray(usuarios) ? usuarios : (usuarios?.results || []);
@@ -915,10 +915,12 @@ export class MenusComponent implements OnInit {
       const idC = Number(c.id_contrato || c.id);
       return this.http.get<any>(`${this.apiUrl}/contratos/${idC}/distribucion/`, bgHeaders).pipe(catchError(() => of(null)));
     });
-    const sedesConfigRequests = this.sedesInstitucion.map(s => {
-      const idS = Number(s.id_sede || s.id);
-      return this.http.get<any>(`${this.apiUrl}/sedes/${idS}/configuracion/`, bgHeaders).pipe(catchError(() => of(null)));
-    });
+    const sedesConfigRequests = (this.esSuperAdmin || this.esAdministrador)
+      ? this.sedesInstitucion.map(s => {
+        const idS = Number(s.id_sede || s.id);
+        return this.http.get<any>(`${this.apiUrl}/sedes/${idS}/configuracion/`, bgHeaders).pipe(catchError(() => of(null)));
+      })
+      : [];
 
     forkJoin({
       dists: distRequests.length > 0 ? forkJoin(distRequests) : of([]),
@@ -3441,7 +3443,7 @@ export class MenusComponent implements OnInit {
   }
 
   cargarPreparaciones(): void {
-    this.http.get<any[]>(`${this.apiUrl}/preparaciones-asignadas/`).subscribe({
+    this.http.get<any[]>(`${this.apiUrl}/preparacion-asignada/`).subscribe({
       next: (data) => {
         const raw = Array.isArray(data) ? data : (data as any).results || [];
         this.preparacionesAsignadas = raw.map((p: any) => ({
@@ -3571,8 +3573,8 @@ export class MenusComponent implements OnInit {
       };
 
       const req = (this.esEdicion && this.idEditando)
-        ? this.http.put(`${this.apiUrl}/preparaciones-asignadas/${this.idEditando}/`, body)
-        : this.http.post(`${this.apiUrl}/preparaciones-asignadas/`, body);
+        ? this.http.put(`${this.apiUrl}/preparacion-asignada/${this.idEditando}/`, body)
+        : this.http.post(`${this.apiUrl}/preparacion-asignada/`, body);
 
       req.subscribe({
         next: () => { this.cargarPreparaciones(); this.cerrarFormulario(); },
@@ -3587,7 +3589,7 @@ export class MenusComponent implements OnInit {
 
     if (this.pestanaActiva === 'menus') { endpoint = 'menus'; id = item.id_menu; }
     else if (this.pestanaActiva === 'platos') { endpoint = 'platos'; id = item.id_plato; }
-    else if (this.pestanaActiva === 'preparaciones') { endpoint = 'preparaciones-asignadas'; id = item.id_preparacion_asignada; }
+    else if (this.pestanaActiva === 'preparaciones') { endpoint = 'preparacion-asignada'; id = item.id_preparacion_asignada; }
 
     if (!id) return;
 
