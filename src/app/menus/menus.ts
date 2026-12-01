@@ -319,6 +319,17 @@ export class MenusComponent implements OnInit {
 
     this.cargarCatalogoBasePlatos();
     this.cargarContextoSedesYDatos();
+
+    this.authService.sedeActiva$?.subscribe((sede) => {
+      const idSede = Number(sede?.id_sede || 0);
+      if (idSede > 0 && idSede !== Number(this.sedeSeleccionadaId || 0)) {
+        const existe = this.sedesInstitucion.some(s => Number(s.id_sede || s.id) === idSede);
+        if (existe || this.sedesInstitucion.length === 0) {
+          this.sedeSeleccionadaId = idSede;
+          this.cdr.detectChanges();
+        }
+      }
+    });
   }
 
   obtenerFechaManana(): string {
@@ -374,10 +385,16 @@ export class MenusComponent implements OnInit {
         this.sedesInstitucion = listaSedes;
       }
 
-      if (this.sedesInstitucion.length > 0 && !this.sedeSeleccionadaId) {
-        this.sedeSeleccionadaId = Number(
-          idSedeUsuario || this.sedesInstitucion[0].id_sede || this.sedesInstitucion[0].id
-        );
+      if (this.sedesInstitucion.length > 0) {
+        const sedeActivaId = Number(this.authService.obtenerSedeActiva()?.id_sede || 0);
+        const existeActiva = sedeActivaId > 0 && this.sedesInstitucion.some(s => Number(s.id_sede || s.id) === sedeActivaId);
+        if (existeActiva) {
+          this.sedeSeleccionadaId = sedeActivaId;
+        } else if (!this.sedeSeleccionadaId) {
+          this.sedeSeleccionadaId = Number(
+            idSedeUsuario || this.sedesInstitucion[0].id_sede || this.sedesInstitucion[0].id
+          );
+        }
       }
 
       this.jornadas = Array.isArray(jornadas) ? jornadas : (jornadas?.results || []);
@@ -496,11 +513,16 @@ export class MenusComponent implements OnInit {
 
   obtenerJefaDeSede(idSede: number | null): any | null {
     if (!idSede) return null;
+    const sedeObj = this.sedesInstitucion.find(s => Number(s.id_sede || s.id) === Number(idSede));
+    const nombreSedeObj = String(sedeObj?.nombre_sede || sedeObj?.nombre || '').trim().toLowerCase();
     return this.usuariosInstitucion.find(u => {
       if (u.is_active === false || String(u.estado || '').toLowerCase() === 'inactivo') return false;
-      if (this.extraerIdSedeUsuario(u) !== Number(idSede)) return false;
       const rolNom = this.extraerNombreRolUsuario(u);
-      return rolNom.includes('jefa') || rolNom.includes('jefe');
+      if (!(rolNom.includes('jefa') || rolNom.includes('jefe'))) return false;
+      const uSedeId = this.extraerIdSedeUsuario(u);
+      if (uSedeId === Number(idSede)) return true;
+      const uSedeNombre = String(u?.sede_nombre || u?.sede?.nombre_sede || '').trim().toLowerCase();
+      return Boolean(nombreSedeObj && uSedeNombre && uSedeNombre === nombreSedeObj);
     }) || null;
   }
 

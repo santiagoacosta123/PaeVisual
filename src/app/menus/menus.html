@@ -325,31 +325,27 @@ details[open] > .tri-sum .chev::before,
     <summary class="tri-sum">
       <span class="chev" aria-hidden="true"></span>
       <span class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">
-        Sedes de la Institución ({{ sedesInstitucion.length }} {{ sedesInstitucion.length === 1 ? 'Sede' : 'Sedes — Cada sede maneja su propia minuta y momentos' }})
+        Información de la Sede Activa · {{ sedeActualObj?.nombre_sede || 'Sede' }}
       </span>
     </summary>
 
     <div class="flex flex-col gap-3 mt-3">
-      <!-- Tarjetas de Sedes con el nombre de su Jefa abajo -->
-      <div *ngIf="sedesInstitucion.length > 0" class="flex items-stretch gap-2.5 overflow-x-auto pb-1">
-        <button *ngFor="let s of sedesInstitucion; let idx = index" type="button"
-          (click)="seleccionarSede(s.id_sede || s.id)" [ngClass]="(s.id_sede || s.id) === sedeSeleccionadaId
-            ? 'bg-[#F5B81F] text-slate-950 border-[#F5B81F] shadow-xs font-bold'
-            : 'bg-white hover:bg-[#fdf3d7]/40 text-slate-700 border-slate-200 hover:border-[#F5B81F]'"
-          class="px-3.5 py-2 rounded-xl border text-left transition cursor-pointer shrink-0 flex items-center gap-2.5 min-w-[200px]">
-          <span
-            [ngClass]="(s.id_sede || s.id) === sedeSeleccionadaId ? 'bg-slate-950/10 text-slate-950 font-black' : 'bg-slate-100 text-slate-600 font-bold'"
-            class="w-6 h-6 rounded-lg text-[11px] inline-flex items-center justify-center shrink-0">
-            {{ idx + 1 }}
+      <!-- Jefa de Manipuladoras a cargo de la sede activa -->
+      <div class="flex items-center justify-between flex-wrap gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-slate-700">
+            Manipuladora Jefa a cargo de la sede:
           </span>
-          <div class="overflow-hidden flex flex-col">
-            <span class="text-xs font-extrabold truncate leading-tight">{{ s.nombre_sede || s.nombre }}</span>
-            <span class="text-[11px] font-medium truncate leading-tight mt-0.5"
-              [ngClass]="(s.id_sede || s.id) === sedeSeleccionadaId ? 'text-[#7a5a0b]' : 'text-slate-500'">
-              {{ obtenerNombreJefaDeSede(s.id_sede || s.id) }}
-            </span>
-          </div>
-        </button>
+          <span class="px-3 py-1 rounded-lg text-xs font-extrabold border inline-flex items-center"
+            [ngClass]="obtenerJefaDeSede(sedeSeleccionadaId)
+              ? 'bg-[#eaf2e8] text-[#2B5424] border-[#2B5424]/30'
+              : 'bg-[#fdf3d7] text-[#7a5a0b] border-[#F5B81F]/40'">
+            {{ nombreJefaSedeActual }}
+          </span>
+        </div>
+        <span class="text-[11px] text-slate-500">
+          Sede: <strong class="text-slate-700">{{ sedeActualObj?.nombre_sede || 'Sede Principal' }}</strong>
+        </span>
       </div>
 
       <!-- Configuración de Momentos PAE que atiende la sede activa -->
