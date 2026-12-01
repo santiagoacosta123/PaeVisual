@@ -60,6 +60,18 @@ export interface CuposNivel {
   racionesTotales: number;
 }
 
+export type TipoFirmantePlanilla = 'supervisor';
+
+export interface FirmaDigitalRegistro {
+  imagenDataUrl: string;
+  firmanteNombre: string;
+  firmanteCedula: string;
+  firmanteTelefono?: string;
+  cargo: string;
+  fechaHora: string;
+  codigoVerificacion: string;
+}
+
 export interface FirmasPlanilla {
   manipuladoraNombre: string;
   manipuladoraCedula: string;
@@ -71,6 +83,32 @@ export interface FirmasPlanilla {
   operadorCedula: string;
   operadorTelefono: string;
   operadorCargo: string;
+  supervisorFirma?: FirmaDigitalRegistro | null;
+}
+
+export interface FirmasRemisionGuardadas {
+  supervisorFirma?: FirmaDigitalRegistro | null;
+}
+
+export interface FacturaResumenRemision {
+  numeroFactura: string;
+  fecha: string;
+  estado: 'EN_TRANSITO' | 'RECIBIDA' | 'CON_NOVEDAD' | 'RECHAZADA';
+  totalProductos: number;
+  recibidos: number;
+  enTransito: number;
+  conNovedad: number;
+  receptor: string;
+}
+
+export interface ControlEntregasRemision {
+  totalFacturas: number;
+  facturasRecibidas: number;
+  facturasEnTransito: number;
+  facturasConNovedad: number;
+  facturasRechazadas: number;
+  listoParaFirmaSupervisor: boolean;
+  facturas: FacturaResumenRemision[];
 }
 
 export interface PlanillaRemisionData {
@@ -92,6 +130,7 @@ export interface PlanillaRemisionData {
   perecederos: FilaPerecedero[];
   aseo: FilaAseo[];
   firmas: FirmasPlanilla;
+  controlEntregas?: ControlEntregasRemision;
   guardadoManual?: boolean;
 }
 
@@ -140,6 +179,8 @@ export interface KardexDiaInfo {
   menuEtiqueta: string;  // "M10/M11" | "M1" | ""
   menuSeleccionado: string; // "" o "M1".."M20"
   origen: 'SALIDA_REAL' | 'MINUTA' | 'MANUAL' | 'VACIO';
+  preparacionEstado?: string;
+  porcionesPreparadas?: number;
 }
 
 export interface PlanillaKardexData {
@@ -322,19 +363,50 @@ export class PlanillasOperativasService {
       gramajesRaw: this.http
         .get<any>(`${environment.apiUrl}/gramage/?page_size=500`)
         .pipe(timeout(12000), catchError(() => of([]))),
+      gradosRaw: this.http
+        .get<any>(`${environment.apiUrl}/grados/`)
+        .pipe(timeout(8000), catchError(() => of([]))),
+      asistenciasRaw: this.http
+        .get<any>(`${environment.apiUrl}/asistencia-diaria/`)
+        .pipe(timeout(8000), catchError(() => of([]))),
+      preparacionesRaw: this.http
+        .get<any>(`${environment.apiUrl}/preparacion-asignada/`)
+        .pipe(timeout(8000), catchError(() => of([]))),
+      detallesPlatoRaw: this.http
+        .get<any>(`${environment.apiUrl}/detalle-platos/`)
+        .pipe(timeout(8000), catchError(() => of([]))),
+      entregasRaw: this.entregasService
+        .cargar()
+        .pipe(timeout(10000), catchError(() => of([] as Entrega[]))),
     }).pipe(
-        map(({ resp, menusRaw, platosRaw, gramajesRaw }) => {
+        map(({ resp, menusRaw, platosRaw, gramajesRaw, gradosRaw, asistenciasRaw, preparacionesRaw, detallesPlatoRaw, entregasRaw }) => {
           const remGuardada = !params.forzarRecarga ? this.leerCacheManual<PlanillaRemisionData>(cacheRemKey) : null;
           const karCacheRaw = !params.forzarRecarga ? this.leerCacheManual<PlanillaKardexData>(cacheKarKey) : null;
           const karGuardado = karCacheRaw && Array.isArray(karCacheRaw.diasCalendario) && karCacheRaw.diasCalendario.length === 20
             ? karCacheRaw
             : null;
 
-          const remision = remGuardada || this.mapearRemisionDesdeBackend(resp, params);
+          const entregas = this.safeArray<Entrega>(entregasRaw);
+          const controlEntregas = this.construirControlEntregasRemision(entregas, params);
+
+          const remBase = remGuardada || this.mapearRemisionDesdeBackend(resp, params);
+          remBase.controlEntregas = controlEntregas;
+
+          const claveFirmas = this.claveFirmasRemision(
+            params.institucionId,
+            sedeKey,
+            params.periodo,
+            params.fechaInicio
+          );
+          const remision = this.aplicarFirmasGuardadasARemision(remBase, claveFirmas);
           const kardex = karGuardado || this.mapearKardexDesdeBackend(resp, params, {
             menus: this.safeArray(menusRaw),
             platos: this.safeArray(platosRaw),
             gramajes: this.safeArray(gramajesRaw),
+            grados: this.safeArray(gradosRaw),
+            asistencias: this.safeArray(asistenciasRaw),
+            preparaciones: this.safeArray(preparacionesRaw),
+            detallesPlato: this.safeArray(detallesPlatoRaw),
           });
           const minutaPatron = this.mapearMinutaDesdeBackend(resp);
 
@@ -395,6 +467,7 @@ export class PlanillasOperativasService {
       operadorCedula: sup?.numero_documento || '_________________',
       operadorTelefono: sup?.correo || '_________________',
       operadorCargo: 'SUPERVISOR / OPERADOR PAE',
+      supervisorFirma: null,
     };
   }
 
@@ -547,13 +620,123 @@ export class PlanillasOperativasService {
     { numeroMenu: 20, nombre: 'Frijoles con arroz y fideos', claves: ['frijol', 'arroz', 'pasta', 'cabello', 'tomate', 'cebolla', 'aceite', 'sal'] },
   ];
 
+  private construirControlEntregasRemision(
+    entregas: Entrega[],
+    params: {
+      institucionId: number;
+      sedeId?: number | null;
+      fechaInicio: string;
+      fechaFin: string;
+    }
+  ): ControlEntregasRemision {
+    const delPeriodo = (entregas || []).filter((e) => {
+      const coincideInst = !params.institucionId || !e.idInstitucion || Number(e.idInstitucion) === Number(params.institucionId);
+      const coincideSede = !params.sedeId || !e.idSede || Number(e.idSede) === Number(params.sedeId);
+      const fecha = String(e.fechaRecepcion || '').slice(0, 10);
+      const enRango =
+        (!params.fechaInicio || !fecha || fecha >= params.fechaInicio) &&
+        (!params.fechaFin || !fecha || fecha <= params.fechaFin);
+      return coincideInst && coincideSede && enRango;
+    });
+
+    const grupos = new Map<string, Entrega[]>();
+    for (const e of delPeriodo) {
+      const claveDoc = (e.documentoEntrega || e.numeroFactura || e.loteRegistro || '').trim();
+      const clave = claveDoc || `${String(e.fechaRecepcion || '').slice(0, 10)}_${e.idSede || 0}`;
+      const lista = grupos.get(clave) ?? [];
+      lista.push(e);
+      grupos.set(clave, lista);
+    }
+
+    const facturas: FacturaResumenRemision[] = [];
+    for (const [clave, items] of grupos.entries()) {
+      const primero = items[0];
+      const fecha = String(primero.fechaRecepcion || '').slice(0, 10);
+      const numeroFactura = (primero.documentoEntrega || primero.numeroFactura || '').trim() || `REM-${fecha.replace(/-/g, '')}`;
+      let recibidos = 0;
+      let enTransito = 0;
+      let conNovedad = 0;
+      let rechazados = 0;
+      let receptor = '';
+
+      for (const item of items) {
+        const est = String(item.estado || 'EN_TRANSITO').toUpperCase();
+        if (est === 'RECIBIDA') recibidos++;
+        else if (est === 'CON_NOVEDAD') conNovedad++;
+        else if (est === 'RECHAZADA') rechazados++;
+        else enTransito++;
+
+        if (!receptor && item.usuarioReceptorNombre) {
+          receptor = item.usuarioReceptorNombre;
+        }
+      }
+
+      let estado: FacturaResumenRemision['estado'] = 'EN_TRANSITO';
+      if (enTransito === 0) {
+        if (recibidos === items.length) estado = 'RECIBIDA';
+        else if (rechazados === items.length) estado = 'RECHAZADA';
+        else estado = 'CON_NOVEDAD';
+      }
+
+      facturas.push({
+        numeroFactura,
+        fecha,
+        estado,
+        totalProductos: items.length,
+        recibidos,
+        enTransito,
+        conNovedad,
+        receptor,
+      });
+    }
+
+    facturas.sort((a, b) => b.fecha.localeCompare(a.fecha) || b.numeroFactura.localeCompare(a.numeroFactura));
+
+    const facturasRecibidas = facturas.filter(f => f.estado === 'RECIBIDA').length;
+    const facturasEnTransito = facturas.filter(f => f.estado === 'EN_TRANSITO').length;
+    const facturasConNovedad = facturas.filter(f => f.estado === 'CON_NOVEDAD').length;
+    const facturasRechazadas = facturas.filter(f => f.estado === 'RECHAZADA').length;
+
+    return {
+      totalFacturas: facturas.length,
+      facturasRecibidas,
+      facturasEnTransito,
+      facturasConNovedad,
+      facturasRechazadas,
+      listoParaFirmaSupervisor: facturas.length > 0 && facturasEnTransito === 0,
+      facturas,
+    };
+  }
+
+  private resolverNivelPorNombreGrado(nombreGrado: string): keyof GramajeNivel | null {
+    const n = this.normalizarTexto(nombreGrado);
+    if (!n) return null;
+    if (n.includes('preescolar') || n.includes('transicion') || n.includes('jardin') || n === '0') return 'preescolar';
+    if (n.includes('primero') || n.includes('segundo') || n.includes('tercero') || /\b(1|2|3|1o|2o|3o)\b/.test(n)) return 'primaria13';
+    if (n.includes('cuarto') || n.includes('quinto') || /\b(4|5|4o|5o)\b/.test(n)) return 'primaria45';
+    if (n.includes('sexto') || n.includes('septimo') || n.includes('octavo') || n.includes('noveno') || n.includes('secundaria') || /\b(6|7|8|9|6o|7o|8o|9o)\b/.test(n)) return 'secundaria';
+    if (n.includes('decimo') || n.includes('undecimo') || n.includes('once') || n.includes('media') || n.includes('ciclo') || /\b(10|11|10o|11o)\b/.test(n)) return 'media';
+    return null;
+  }
+
   private construirIndiceGramajes(
     gramajesApi: any[],
-    minutaPatronRaw: any[]
+    minutaPatronRaw: any[],
+    gradosApi: any[] = []
   ): Record<string, { gramajes: GramajeNivel; unidad: string }> {
     const idx: Record<string, { gramajes: GramajeNivel; unidad: string }> = {};
 
+    const mapaGradosDinamico = new Map<number, keyof GramajeNivel>();
+    for (const gr of gradosApi || []) {
+      const id = Number(gr.id_grado ?? gr.id ?? 0);
+      const niv = this.resolverNivelPorNombreGrado(String(gr.nombre_grado ?? gr.nombre ?? ''));
+      if (id > 0 && niv) {
+        mapaGradosDinamico.set(id, niv);
+      }
+    }
+
     const nivelDeGrado = (idGrado: number): keyof GramajeNivel | null => {
+      if (mapaGradosDinamico.has(idGrado)) return mapaGradosDinamico.get(idGrado)!;
       if (idGrado === 20) return 'preescolar';
       if ([15, 9, 19].includes(idGrado)) return 'primaria13';
       if ([16, 13].includes(idGrado)) return 'primaria45';
@@ -629,6 +812,7 @@ export class PlanillasOperativasService {
 
   private construirCatalogoMenusKardex(platosApi: any[]): KardexPlatoOpcion[] {
     const opciones: KardexPlatoOpcion[] = [];
+    const idsPlatosIncluidos = new Set<number>();
 
     for (const base of this.RECETAS_RESPALDO_PAE) {
       const normBase = this.normalizarTexto(base.nombre);
@@ -639,10 +823,13 @@ export class PlanillasOperativasService {
 
       const ids: number[] = [];
       const claves = new Set<string>(base.claves.map(c => this.normalizarTexto(c)));
-      if (platoMatch && Array.isArray(platoMatch.receta_componentes)) {
-        for (const rc of platoMatch.receta_componentes) {
-          if (rc.id_ingrediente) ids.push(Number(rc.id_ingrediente));
-          if (rc.nombre_ingrediente) claves.add(this.normalizarTexto(rc.nombre_ingrediente));
+      if (platoMatch) {
+        idsPlatosIncluidos.add(Number(platoMatch.id_plato));
+        if (Array.isArray(platoMatch.receta_componentes)) {
+          for (const rc of platoMatch.receta_componentes) {
+            if (rc.id_ingrediente) ids.push(Number(rc.id_ingrediente));
+            if (rc.nombre_ingrediente) claves.add(this.normalizarTexto(rc.nombre_ingrediente));
+          }
         }
       }
 
@@ -657,6 +844,35 @@ export class PlanillasOperativasService {
         ingredientesClaves: Array.from(claves),
       });
     }
+
+    // Incluir también platos personalizados de /api/platos/ que no coinciden con las 20 recetas fijas
+    let extraNum = 21;
+    for (const p of platosApi || []) {
+      const idPlato = Number(p.id_plato || 0);
+      if (!idPlato || idsPlatosIncluidos.has(idPlato)) continue;
+      const nombreLimpio = String(p.nombre_plato || '').replace(/^Men[uú]\s*\d+\s*[:\-–]\s*/i, '').trim();
+      if (!nombreLimpio) continue;
+
+      const ids: number[] = [];
+      const claves = new Set<string>(this.normalizarTexto(nombreLimpio).split(' ').filter(w => w.length >= 4));
+      if (Array.isArray(p.receta_componentes)) {
+        for (const rc of p.receta_componentes) {
+          if (rc.id_ingrediente) ids.push(Number(rc.id_ingrediente));
+          if (rc.nombre_ingrediente) claves.add(this.normalizarTexto(rc.nombre_ingrediente));
+        }
+      }
+
+      opciones.push({
+        id: idPlato,
+        numeroMenu: extraNum,
+        etiqueta: `P${idPlato}`,
+        nombre: nombreLimpio,
+        ingredientesIds: Array.from(new Set(ids)),
+        ingredientesClaves: Array.from(claves),
+      });
+      extraNum++;
+    }
+
     return opciones;
   }
 
@@ -823,7 +1039,15 @@ export class PlanillasOperativasService {
       fechaInicio: string;
       fechaFin: string;
     },
-    extra?: { menus: any[]; platos: any[]; gramajes: any[] }
+    extra?: {
+      menus: any[];
+      platos: any[];
+      gramajes: any[];
+      grados?: any[];
+      asistencias?: any[];
+      preparaciones?: any[];
+      detallesPlato?: any[];
+    }
   ): PlanillaKardexData {
     const enc = resp?.encabezado || {};
     const kardexRaw = resp?.kardex || {};
@@ -847,12 +1071,37 @@ export class PlanillasOperativasService {
     const diasSemanaNombres: Array<'L' | 'M' | 'M' | 'J' | 'V'> = ['L', 'M', 'M', 'J', 'V'];
 
     const catalogoMenus = this.construirCatalogoMenusKardex(extra?.platos || []);
-    const gramajesPorIngrediente = this.construirIndiceGramajes(extra?.gramajes || [], resp?.minuta_patron || []);
+    const gramajesPorIngrediente = this.construirIndiceGramajes(
+      extra?.gramajes || [],
+      resp?.minuta_patron || [],
+      extra?.grados || []
+    );
 
-    // Filtrar menús reales de esta sede (excluyendo borradores)
+    // Índice de asistencias diarias por fecha como respaldo si raciones_dia del backend viene en 0
+    const asistenciasPorFecha = new Map<string, number>();
+    for (const a of extra?.asistencias || []) {
+      const f = String(a.fecha || '').slice(0, 10);
+      if (!f) continue;
+      const prev = asistenciasPorFecha.get(f) || 0;
+      asistenciasPorFecha.set(f, prev + (Number(a.ninos_presentes) || 0));
+    }
+
+    // Índice de detalles de plato (porciones preparadas por id_menu) y preparaciones asignadas por fecha/menú
+    const detallesPorMenu = new Map<number, number>();
+    for (const det of extra?.detallesPlato || []) {
+      const idMenu = Number(det.id_menu || 0);
+      const totPrep = Number(det.total_a_preparar || 0);
+      if (idMenu > 0 && totPrep > 0) {
+        detallesPorMenu.set(idMenu, (detallesPorMenu.get(idMenu) || 0) + totPrep);
+      }
+    }
+    const preparacionesLista = extra?.preparaciones || [];
+
+    // Filtrar menús válidos de esta sede (excluyendo borradores, rechazados y cancelados)
     const sedeIdNum = Number(params.sedeId || 0);
     const menusSede = (extra?.menus || []).filter((m: any) => {
-      if (String(m.estado || '').toLowerCase().includes('borrador')) return false;
+      const est = String(m.estado || '').toLowerCase();
+      if (est.includes('borrador') || est.includes('rechazad') || est.includes('cancelad')) return false;
       if (sedeIdNum <= 0) return true;
       if (m.id_sede && Number(m.id_sede) === sedeIdNum) return true;
       const info = String(m.informacion_nutricional || '');
@@ -868,10 +1117,36 @@ export class PlanillasOperativasService {
       const fechaDia = diasIso[diaIdx] || '';
       const [, mm, dd] = fechaDia ? fechaDia.split('-') : ['', '', ''];
       const fechaCorta = dd && mm ? `${dd}/${mm}` : '';
-      const raciones = Number(racionesDiaArr[diaIdx] || 0);
       const menusFecha = fechaDia
         ? menusSede.filter((m: any) => String(m.fecha || '').slice(0, 10) === fechaDia)
         : [];
+
+      const porcionesDetalleDia = menusFecha.reduce(
+        (sum: number, m: any) => sum + (detallesPorMenu.get(Number(m.id_menu || 0)) || 0),
+        0
+      );
+      const ninosMenuDia = menusFecha.reduce(
+        (max: number, m: any) => Math.max(max, Number(m.ninos_presentes || 0)),
+        0
+      );
+      const racionesBackend = Number(racionesDiaArr[diaIdx] || 0);
+      const racionesAsistencia = fechaDia ? (asistenciasPorFecha.get(fechaDia) || 0) : 0;
+      const raciones = racionesBackend > 0
+        ? racionesBackend
+        : racionesAsistencia > 0
+          ? racionesAsistencia
+          : porcionesDetalleDia > 0
+            ? porcionesDetalleDia
+            : ninosMenuDia;
+
+      const idsMenusDia = new Set(menusFecha.map((m: any) => Number(m.id_menu || 0)).filter(Boolean));
+      const prepsDia = preparacionesLista.filter((p: any) =>
+        (fechaDia && String(p.fecha || '').slice(0, 10) === fechaDia) ||
+        (p.id_menu && idsMenusDia.has(Number(p.id_menu)))
+      );
+      const preparacionEstado = prepsDia.length > 0
+        ? String(prepsDia[0].estado_preparacion || 'Asignado')
+        : undefined;
 
       const platosEncontrados: KardexPlatoOpcion[] = [];
       const nombresDia: string[] = [];
@@ -884,19 +1159,37 @@ export class PlanillasOperativasService {
         if (!nombreCrudo) continue;
         nombresDia.push(nombreCrudo);
 
-        const matchNum = nombreCrudo.match(/Men[uú]\s*(\d+)/i);
+        const matchNum = nombreCrudo.match(/Men[uú]\s*(\d+)/i) || info.match(/\[MENU_CICLO:(\d+)\]/i);
         const numMenuExplicito = matchNum ? Number(matchNum[1]) : 0;
         const nombreLimpio = this.normalizarTexto(nombreCrudo.replace(/^Men[uú]\s*\d+\s*[:\-–]\s*/i, ''));
 
-        const platoMatch =
+        let platoMatch =
+          (mb.id_plato ? catalogoMenus.find(c => c.id === Number(mb.id_plato)) : undefined) ||
           (numMenuExplicito > 0 ? catalogoMenus.find(c => c.numeroMenu === numMenuExplicito) : undefined) ||
           catalogoMenus.find(c => {
             const cn = this.normalizarTexto(c.nombre);
             return cn === nombreLimpio || (cn.length > 4 && (cn.includes(nombreLimpio) || nombreLimpio.includes(cn)));
           });
 
+        // Si el menú trae componentes en informacion_nutricional pero no coincidió con catálogo fijo, construir opción dinámica
+        if (!platoMatch) {
+          const palabrasInfo = this.normalizarTexto(
+            `${nombreLimpio} ${info.replace(/\[[^\]]+\]/g, ' ')}`
+          ).split(' ').filter(w => w.length >= 4 && !['bebida', 'proteico', 'cereal', 'fruta', 'agua', 'leche'].includes(w));
+          if (palabrasInfo.length > 0) {
+            platoMatch = {
+              id: Number(mb.id_plato || mb.id_menu || diaIdx + 100),
+              numeroMenu: numMenuExplicito || diaIdx + 1,
+              etiqueta: numMenuExplicito ? `M${numMenuExplicito}` : `D${diaIdx + 1}`,
+              nombre: nombreCrudo,
+              ingredientesIds: [],
+              ingredientesClaves: Array.from(new Set(palabrasInfo)),
+            };
+          }
+        }
+
         if (platoMatch) {
-          if (!platosEncontrados.some(p => p.numeroMenu === platoMatch.numeroMenu)) {
+          if (!platosEncontrados.some(p => p.etiqueta === platoMatch!.etiqueta && p.id === platoMatch!.id)) {
             platosEncontrados.push(platoMatch);
           }
           if (!etiquetasDia.includes(platoMatch.etiqueta)) {
@@ -918,6 +1211,8 @@ export class PlanillasOperativasService {
         menuEtiqueta: etiquetasDia.join('/'),
         menuSeleccionado: platosEncontrados[0]?.etiqueta || '',
         origen: tieneMenuReal ? 'MINUTA' : 'VACIO',
+        ...(preparacionEstado ? { preparacionEstado } : {}),
+        ...(porcionesDetalleDia > 0 ? { porcionesPreparadas: porcionesDetalleDia } : {}),
       });
     }
 
@@ -1001,6 +1296,9 @@ export class PlanillasOperativasService {
       return filaBase;
     });
 
+    const totalAtendidoCalculado = diasCalendario.reduce((s, d) => s + (Number(d.raciones) || 0), 0);
+    const totalAtendidoBackend = Number(kardexRaw.total_atendido || 0);
+
     return {
       municipio: enc.municipio || '_________________',
       institucionEducativa: enc.nombre_institucion || params.institucionNombre,
@@ -1013,7 +1311,7 @@ export class PlanillasOperativasService {
       diasCalendario,
       catalogoMenus,
       cuposNiveles,
-      totalAtendido: Number(kardexRaw.total_atendido || 0),
+      totalAtendido: totalAtendidoBackend > 0 ? totalAtendidoBackend : totalAtendidoCalculado,
       gramajesPorIngrediente,
     };
   }
@@ -1773,5 +2071,76 @@ export class PlanillasOperativasService {
   guardarPlanillaKardex(clave: string, data: PlanillaKardexData): void {
     const conMarca = { ...data, guardadoManual: true };
     localStorage.setItem(clave, JSON.stringify(conMarca));
+  }
+
+  claveFirmasRemision(institucionId: number, sedeId: number, periodo: string, fechaInicio: string): string {
+    return `pae_firmas_remision_${institucionId}_${sedeId || 0}_${periodo}_${fechaInicio}`;
+  }
+
+  obtenerFirmasRemisionGuardadas(claveFirmas: string): FirmasRemisionGuardadas {
+    try {
+      const raw = localStorage.getItem(claveFirmas);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? (parsed as FirmasRemisionGuardadas) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  aplicarFirmasGuardadasARemision(remision: PlanillaRemisionData, claveFirmas: string): PlanillaRemisionData {
+    const guardadas = this.obtenerFirmasRemisionGuardadas(claveFirmas);
+    const firmasActuales = remision.firmas;
+    const supFirma = guardadas.supervisorFirma ?? firmasActuales.supervisorFirma ?? null;
+
+    return {
+      ...remision,
+      firmas: {
+        ...firmasActuales,
+        operadorNombre: supFirma?.firmanteNombre || firmasActuales.operadorNombre,
+        operadorCedula: supFirma?.firmanteCedula || firmasActuales.operadorCedula,
+        operadorTelefono: supFirma?.firmanteTelefono || firmasActuales.operadorTelefono,
+        supervisorFirma: supFirma,
+      },
+    };
+  }
+
+  guardarFirmaRemision(claveFirmas: string, firma: FirmaDigitalRegistro): void {
+    const actual = this.obtenerFirmasRemisionGuardadas(claveFirmas);
+    const actualizado: FirmasRemisionGuardadas = {
+      ...actual,
+      supervisorFirma: firma,
+    };
+    localStorage.setItem(claveFirmas, JSON.stringify(actualizado));
+  }
+
+  eliminarFirmaRemision(claveFirmas: string): void {
+    const actual = this.obtenerFirmasRemisionGuardadas(claveFirmas);
+    const actualizado: FirmasRemisionGuardadas = {
+      ...actual,
+      supervisorFirma: null,
+    };
+    localStorage.setItem(claveFirmas, JSON.stringify(actualizado));
+  }
+
+  generarCodigoVerificacionFirma(params: {
+    tipo: TipoFirmantePlanilla;
+    nombre: string;
+    cedula: string;
+    contexto: string;
+    fechaHora: string;
+  }): string {
+    const semilla = `${params.tipo}|${params.nombre}|${params.cedula}|${params.contexto}|${params.fechaHora}`;
+    let hash1 = 2166136261;
+    let hash2 = 5381;
+    for (let i = 0; i < semilla.length; i++) {
+      const code = semilla.charCodeAt(i);
+      hash1 ^= code;
+      hash1 = Math.imul(hash1, 16777619);
+      hash2 = (Math.imul(hash2, 33) ^ code) >>> 0;
+    }
+    const parte1 = (hash1 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+    const parte2 = (hash2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+    return `PAE-SUP-${parte1}${parte2}`;
   }
 }

@@ -544,6 +544,23 @@
     font-size: 5.4pt !important;
     padding: 0.5pt 1pt !important;
   }
+
+  /* ── 15. Firmas digitales en impresión ── */
+  .rem-caja-firma {
+    min-height: 54pt !important;
+    padding: 3pt 4pt !important;
+    font-size: 6pt !important;
+  }
+  .rem-firma-espacio {
+    min-height: 28pt !important;
+  }
+  .rem-firma-img {
+    height: 26pt !important;
+  }
+  .rem-firma-sello {
+    font-size: 5pt !important;
+    color: #000 !important;
+  }
 }
 
 /* ======================================================================= */
@@ -809,6 +826,7 @@
   width: 100%;
 }
 .rem-caja-firma {
+  position: relative;
   border: 1px solid #000000;
   padding: 6px 8px;
   box-sizing: border-box;
@@ -816,16 +834,109 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 75px;
+  min-height: 92px;
   background: #ffffff;
   border-radius: 2px;
 }
+.rem-caja-firma-firmada {
+  background: #fafffe;
+}
 .rem-firma-espacio {
-  height: 28px;
+  position: relative;
+  min-height: 44px;
   font-size: 9px;
   font-style: italic;
   display: flex;
   align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rem-firma-espacio-digital {
+  align-items: flex-start;
+  font-style: normal;
+}
+.rem-firma-digital-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  gap: 2px;
+}
+.rem-firma-img {
+  max-width: 100%;
+  height: 46px;
+  object-fit: contain;
+  display: block;
+}
+.rem-firma-sello {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #166534;
+  line-height: 1.15;
+}
+.rem-firma-trigger {
+  width: 100%;
+  min-height: 38px;
+  border: 1.5px dashed #F5B81F;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #7a5a0b;
+  font-size: 10px;
+  font-weight: 800;
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.rem-firma-trigger:hover {
+  background: #fef3c7;
+  border-color: #d4a01b;
+}
+.rem-firma-trigger-sup {
+  border-color: #2B5424;
+  background: #f0fdf4;
+  color: #2B5424;
+}
+.rem-firma-trigger-sup:hover {
+  background: #dcfce7;
+}
+.rem-firma-acciones {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  gap: 3px;
+}
+.rem-firma-accion-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.rem-firma-accion-btn .material-symbols-outlined {
+  font-size: 13px;
+}
+.rem-firma-accion-btn:hover {
+  background: #f1f5f9;
+}
+.rem-firma-accion-del:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fca5a5;
 }
 .rem-firma-manuscrita {
   font-family: 'Brush Script MT', 'Dancing Script', 'Caveat', cursive, sans-serif;

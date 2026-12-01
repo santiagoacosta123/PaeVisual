@@ -49,10 +49,28 @@
 
     <!-- BARRA DE ACCIONES (fuera de la tarjeta) -->
     <div class="flex flex-wrap items-center justify-between gap-3 no-print">
-      <span *ngIf="modoEdicion" class="inline-flex items-center rounded-full bg-[#eaf2e8] px-3 py-1 text-xs font-black text-[#2B5424] animate-pulse">
-        Modo Edición Activo
-      </span>
-      <span *ngIf="!modoEdicion"></span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span *ngIf="modoEdicion" class="inline-flex items-center rounded-full bg-[#eaf2e8] px-3 py-1 text-xs font-black text-[#2B5424] animate-pulse">
+          Modo Edición Activo
+        </span>
+
+        <!-- Estado y acceso rápido de Firma Digital del Supervisor en Plantilla 1 (Remisión) -->
+        <ng-container *ngIf="pestanaActiva === 'remision' && planillaRemision as remBarra">
+          <button type="button" (click)="abrirModalFirmaSupervisor()"
+            [class]="remBarra.firmas?.supervisorFirma
+              ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#2B5424]/30 bg-[#eaf2e8] px-3 py-2 text-xs font-extrabold text-[#2B5424] transition hover:bg-[#dce9d8]'
+              : 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#F5B81F]/60 bg-[#fdf3d7] px-3 py-2 text-xs font-extrabold text-[#7a5a0b] transition hover:bg-[#fae8b4]'">
+            <span class="material-symbols-outlined text-[16px]">{{ remBarra.firmas?.supervisorFirma ? 'verified' : 'draw' }}</span>
+            {{ remBarra.firmas?.supervisorFirma ? 'Firma Supervisor Registrada' : 'Firmar Supervisor' }}
+          </button>
+
+          <button type="button" (click)="sincronizarConManipuladoras()"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-xs transition hover:bg-slate-50">
+            <span class="material-symbols-outlined text-[16px]">sync</span>
+            Sincronizar datos
+          </button>
+        </ng-container>
+      </div>
 
       <!-- Botón Exportar PDF -->
       <button type="button" (click)="exportarPdf(pestanaActiva === 'minuta' ? 'minuta' : (pestanaActiva === 'remision' ? 'remision' : 'kardex'))"
@@ -168,6 +186,50 @@
     <!-- PESTAÑA 1: REMISIÓN DE VÍVERES E INSUMOS POR COMEDOR ESCOLAR            -->
     <!-- ======================================================================= -->
     <section *ngIf="pestanaActiva === 'remision' && planillaRemision as rem" class="zona-impresion-oficial">
+
+      <!-- Trazabilidad de Facturas y Entregas de la Sede (solo pantalla) -->
+      <div *ngIf="rem.controlEntregas as ctrl"
+        class="no-print mb-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1 font-black text-slate-800">
+              <span class="material-symbols-outlined text-[17px] text-[#7a5a0b]">receipt_long</span>
+              Facturas / Entregas del periodo en sede:
+            </span>
+            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold text-slate-700">
+              Total: {{ ctrl.totalFacturas }}
+            </span>
+            <span *ngIf="ctrl.facturasRecibidas > 0" class="rounded-full bg-emerald-50 px-2.5 py-0.5 font-bold text-emerald-700">
+              Recibidas: {{ ctrl.facturasRecibidas }}
+            </span>
+            <span *ngIf="ctrl.facturasEnTransito > 0" class="rounded-full bg-sky-50 px-2.5 py-0.5 font-bold text-sky-700">
+              En tránsito: {{ ctrl.facturasEnTransito }}
+            </span>
+            <span *ngIf="ctrl.facturasConNovedad > 0" class="rounded-full bg-amber-50 px-2.5 py-0.5 font-bold text-amber-800">
+              Con novedad: {{ ctrl.facturasConNovedad }}
+            </span>
+            <span *ngIf="ctrl.facturasRechazadas > 0" class="rounded-full bg-red-50 px-2.5 py-0.5 font-bold text-red-700">
+              Rechazadas: {{ ctrl.facturasRechazadas }}
+            </span>
+          </div>
+
+          <span *ngIf="ctrl.totalFacturas === 0" class="text-[11px] font-medium text-slate-500">
+            Sin despachos registrados en este rango para la sede seleccionada.
+          </span>
+        </div>
+
+        <div *ngIf="ctrl.facturas.length > 0" class="mt-2 flex flex-wrap gap-1.5">
+          <span *ngFor="let fac of ctrl.facturas"
+            class="inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold"
+            [ngClass]="claseEstadoFactura(fac.estado)">
+            <strong>{{ fac.numeroFactura }}</strong>
+            <span>· {{ fechaCorta(fac.fecha) }}</span>
+            <span>· {{ etiquetaEstadoFactura(fac.estado) }}</span>
+            <span>({{ fac.totalProductos }} prod.)</span>
+            <span *ngIf="fac.receptor">· Recibió: {{ fac.receptor }}</span>
+          </span>
+        </div>
+      </div>
 
       <div class="hoja-remision-scroll-wrapper">
       <article class="hoja-oficial-preview hoja-remision-fisica" id="hoja-remision-impresion">
@@ -453,6 +515,7 @@
 
         <!-- 6. FIRMAS -->
         <div class="rem-bloque-firmas">
+          <!-- Firma 1: Manipuladora de Alimentos (sin cambios) -->
           <div class="rem-caja-firma">
             <div class="rem-firma-espacio">Firma:</div>
             <div class="rem-firma-campo"><strong>Nombre:</strong> {{ rem.firmas?.manipuladoraNombre }}</div>
@@ -460,6 +523,8 @@
             <div class="rem-firma-campo"><strong>Teléfono:</strong> _________________</div>
             <div class="rem-firma-cargo">MANIPULADOR DE ALIMENTOS</div>
           </div>
+
+          <!-- Firma 2: Rector / Docente Encargado PAE -->
           <div class="rem-caja-firma">
             <div class="rem-firma-espacio">Firma:</div>
             <div class="rem-firma-campo"><strong>Nombre:</strong> {{ rem.firmas?.rectorNombre }}</div>
@@ -467,8 +532,35 @@
             <div class="rem-firma-campo"><strong>Teléfono:</strong> {{ rem.firmas?.rectorTelefono || '_________________' }}</div>
             <div class="rem-firma-cargo">RECTOR / DOCENTE ENCARGADO PAE</div>
           </div>
-          <div class="rem-caja-firma">
-            <div class="rem-firma-espacio">Firma:</div>
+
+          <!-- Firma 3: Supervisor de Entrega de Mercancías / Operador PAE -->
+          <div class="rem-caja-firma" [class.rem-caja-firma-firmada]="!!rem.firmas?.supervisorFirma">
+            <div class="rem-firma-espacio" [class.rem-firma-espacio-digital]="!!rem.firmas?.supervisorFirma">
+              <ng-container *ngIf="rem.firmas?.supervisorFirma as firmaSup; else sinFirmaSupTpl">
+                <div class="rem-firma-digital-box">
+                  <img [src]="firmaSup.imagenDataUrl" alt="Firma digital supervisor de entrega" class="rem-firma-img" />
+                  <div class="rem-firma-sello">
+                    <span>Firmado digitalmente · {{ formatearFechaHoraFirma(firmaSup.fechaHora) }}</span>
+                    <span>Cód: {{ firmaSup.codigoVerificacion }}</span>
+                  </div>
+                </div>
+                <div class="rem-firma-acciones no-print">
+                  <button type="button" class="rem-firma-accion-btn" title="Actualizar firma" (click)="abrirModalFirmaSupervisor()">
+                    <span class="material-symbols-outlined">edit</span>
+                  </button>
+                  <button type="button" class="rem-firma-accion-btn rem-firma-accion-del" title="Quitar firma" (click)="eliminarFirmaSupervisor()">
+                    <span class="material-symbols-outlined">delete</span>
+                  </button>
+                </div>
+              </ng-container>
+              <ng-template #sinFirmaSupTpl>
+                <span class="only-print">Firma:</span>
+                <button type="button" class="rem-firma-trigger rem-firma-trigger-sup no-print" (click)="abrirModalFirmaSupervisor()">
+                  <span class="material-symbols-outlined text-[15px]">draw</span>
+                  Firmar Supervisor
+                </button>
+              </ng-template>
+            </div>
             <div class="rem-firma-campo"><strong>Nombre:</strong> {{ rem.firmas?.operadorNombre }}</div>
             <div class="rem-firma-campo"><strong>Cédula:</strong> {{ rem.firmas?.operadorCedula || '_________________' }}</div>
             <div class="rem-firma-campo"><strong>Teléfono:</strong> {{ rem.firmas?.operadorTelefono || '_________________' }}</div>
@@ -972,5 +1064,19 @@
     </div>
 
   </ng-container>
+
+  <!-- MODAL DE FIRMA DIGITAL -->
+  <app-firma-digital-modal
+    [abierto]="modalFirmaAbierto"
+    [tipoFirmante]="tipoFirmanteActivo"
+    [tituloRol]="firmaModalTituloRol"
+    [nombreInicial]="firmaModalNombre"
+    [cedulaInicial]="firmaModalCedula"
+    [telefonoInicial]="firmaModalTelefono"
+    [contextoDocumento]="obtenerContextoDocumentoRemision()"
+    [firmaExistente]="firmaModalExistente"
+    (cerrar)="cerrarModalFirma()"
+    (firmar)="guardarFirmaDigital($event)"
+  ></app-firma-digital-modal>
 
 </section>

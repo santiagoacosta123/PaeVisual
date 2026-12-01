@@ -16,8 +16,11 @@ import {
   FilaNoPerecedero,
   FilaPerecedero,
   FilaAseo,
-  FilaKardex
+  FilaKardex,
+  FirmaDigitalRegistro,
+  TipoFirmantePlanilla,
 } from '../services/planillas-operativas.service';
+import { FirmaDigitalModalComponent } from '@shared';
 
 /** Una sede de la institución con los cupos de sus contratos vigentes */
 interface SedeBase {
@@ -93,7 +96,7 @@ const ETIQUETAS_ESTADO: Record<string, string> = {
 @Component({
   selector: 'app-plantillas-operativas',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, FirmaDigitalModalComponent],
   templateUrl: './plantillas-operativas.html',
   styleUrls: ['./plantillas-operativas.css']
 })
@@ -163,6 +166,15 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
 
   // ===================== EXPORTACIÓN EXCEL =====================
   exportandoExcel = false;
+
+  // ===================== FIRMA DIGITAL SUPERVISOR REMISIÓN =====================
+  modalFirmaAbierto = false;
+  tipoFirmanteActivo: TipoFirmantePlanilla = 'supervisor';
+  firmaModalTituloRol = '';
+  firmaModalNombre = '';
+  firmaModalCedula = '';
+  firmaModalTelefono = '';
+  firmaModalExistente: FirmaDigitalRegistro | null = null;
 
   private versionDatos = 0;
   private suscripcion?: Subscription;
@@ -304,7 +316,7 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Error al cargar planillas PAE desde backend:', err);
         if (!this.planillaRemision) {
-          this.planillaRemision = this.planillasPaeService.crearPlanillaRemisionVacia({
+          const vacia = this.planillasPaeService.crearPlanillaRemisionVacia({
             institucionNombre: nombreInstitucion,
             sedeNombre: nombreSede,
             periodo: this.periodoSeleccionado,
@@ -313,6 +325,15 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
             cuposBase: cuposSede,
             nombreUsuario
           });
+          this.planillaRemision = this.planillasPaeService.aplicarFirmasGuardadasARemision(
+            vacia,
+            this.planillasPaeService.claveFirmasRemision(
+              idInstitucion,
+              this.obtenerSedeKeyActual(),
+              this.periodoSeleccionado,
+              this.fechaInicioPlanilla
+            )
+          );
         }
         if (!this.planillaKardex) {
           this.planillaKardex = this.planillasPaeService.crearPlanillaKardexVacia({
@@ -518,6 +539,151 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
     this.modoEdicion = false;
 
     void this.alertas.success('Planillas Guardadas', 'Los cambios en las planillas se han guardado satisfactoriamente.');
+  }
+
+  private claveFirmasRemisionActual(): string {
+    const idInst = this.institucionActiva?.id_institucion ?? 0;
+    const idSede = this.obtenerSedeKeyActual();
+    return this.planillasPaeService.claveFirmasRemision(
+      idInst,
+      idSede,
+      this.periodoSeleccionado,
+      this.fechaInicioPlanilla
+    );
+  }
+
+  private valorSinPlaceholder(valor: string | undefined | null): string {
+    const limpio = String(valor || '').trim();
+    return !limpio || /^_+$/.test(limpio) ? '' : limpio;
+  }
+
+  async abrirModalFirmaSupervisor(): Promise<void> {
+    if (!this.planillaRemision) return;
+    const ctrl = this.planillaRemision.controlEntregas;
+    if (ctrl && ctrl.facturasEnTransito > 0 && !this.planillaRemision.firmas?.supervisorFirma) {
+      const confirmacion = await this.alertas.confirm(
+        `Hay ${ctrl.facturasEnTransito} factura(s) en tránsito sin confirmar recepción en sede`,
+        'Las cantidades enviadas solo se consolidan como recibidas cuando la sede confirma la recepción. ¿Deseas registrar la firma del Supervisor de todas formas?',
+        'Sí, firmar planilla'
+      );
+      if (!confirmacion?.isConfirmed) return;
+    }
+
+    const firmas = this.planillaRemision.firmas;
+    const usuario = this.auth.obtenerUsuario();
+    const nombreUsuario = usuario?.nombre
+      ? `${usuario.nombre} ${usuario.apellido || ''}`.trim()
+      : '';
+    const esRolSupervisor =
+      this.auth.esSupervisor(usuario?.rol) ||
+      this.auth.esSuperAdministrador(usuario?.rol);
+
+    this.tipoFirmanteActivo = 'supervisor';
+    this.firmaModalTituloRol =
+      this.valorSinPlaceholder(firmas?.operadorCargo) || 'SUPERVISOR / ENTREGA DE MERCANCÍAS';
+    this.firmaModalNombre =
+      this.valorSinPlaceholder(firmas?.supervisorFirma?.firmanteNombre) ||
+      this.valorSinPlaceholder(firmas?.operadorNombre) ||
+      (esRolSupervisor ? nombreUsuario : '');
+    this.firmaModalCedula =
+      this.valorSinPlaceholder(firmas?.supervisorFirma?.firmanteCedula) ||
+      this.valorSinPlaceholder(firmas?.operadorCedula) ||
+      (esRolSupervisor ? String(usuario?.numero_documento || '') : '');
+    this.firmaModalTelefono =
+      this.valorSinPlaceholder(firmas?.supervisorFirma?.firmanteTelefono) ||
+      this.valorSinPlaceholder(firmas?.operadorTelefono) ||
+      (esRolSupervisor ? String(usuario?.correo || '') : '');
+    this.firmaModalExistente = firmas?.supervisorFirma ?? null;
+
+    this.modalFirmaAbierto = true;
+    this.cdr.markForCheck();
+  }
+
+  etiquetaEstadoFactura(estado: string): string {
+    return ETIQUETAS_ESTADO[estado] ?? estado;
+  }
+
+  claseEstadoFactura(estado: string): string {
+    switch (estado) {
+      case 'RECIBIDA': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      case 'CON_NOVEDAD': return 'bg-amber-50 text-amber-800 border-amber-200';
+      case 'RECHAZADA': return 'bg-red-50 text-red-700 border-red-200';
+      default: return 'bg-sky-50 text-sky-700 border-sky-200';
+    }
+  }
+
+  cerrarModalFirma(): void {
+    this.modalFirmaAbierto = false;
+    this.cdr.markForCheck();
+  }
+
+  guardarFirmaDigital(registro: FirmaDigitalRegistro): void {
+    if (!this.planillaRemision) return;
+    const firmas = this.planillaRemision.firmas;
+
+    firmas.operadorNombre = registro.firmanteNombre;
+    firmas.operadorCedula = registro.firmanteCedula;
+    firmas.operadorTelefono = registro.firmanteTelefono || firmas.operadorTelefono || '_________________';
+    firmas.supervisorFirma = registro;
+
+    if (this.institucionActiva) {
+      const idInst = this.institucionActiva.id_institucion;
+      const idSede = this.obtenerSedeKeyActual();
+      const claveFirmas = this.claveFirmasRemisionActual();
+      const claveRemision = `pae_remision_${idInst}_${idSede}_${this.periodoSeleccionado}_${this.fechaInicioPlanilla}`;
+      this.planillasPaeService.guardarFirmaRemision(claveFirmas, registro);
+      this.planillasPaeService.guardarPlanillaRemision(claveRemision, this.planillaRemision);
+    }
+
+    this.modalFirmaAbierto = false;
+    this.cdr.detectChanges();
+
+    void this.alertas.success(
+      'Firma digital registrada',
+      `La firma del Supervisor quedó registrada con código ${registro.codigoVerificacion}.`
+    );
+  }
+
+  async eliminarFirmaSupervisor(): Promise<void> {
+    if (!this.planillaRemision) return;
+    const confirmacion = await this.alertas.confirm(
+      '¿Eliminar la firma del Supervisor?',
+      'Podrás volver a registrar una nueva firma digital en cualquier momento.',
+      'Sí, eliminar'
+    );
+    if (!confirmacion?.isConfirmed) return;
+
+    this.planillaRemision.firmas.supervisorFirma = null;
+
+    if (this.institucionActiva) {
+      const idInst = this.institucionActiva.id_institucion;
+      const idSede = this.obtenerSedeKeyActual();
+      const claveFirmas = this.claveFirmasRemisionActual();
+      const claveRemision = `pae_remision_${idInst}_${idSede}_${this.periodoSeleccionado}_${this.fechaInicioPlanilla}`;
+      this.planillasPaeService.eliminarFirmaRemision(claveFirmas);
+      this.planillasPaeService.guardarPlanillaRemision(claveRemision, this.planillaRemision);
+    }
+
+    this.cdr.detectChanges();
+    void this.alertas.success('Firma eliminada', 'Se retiró la firma digital del Supervisor.');
+  }
+
+  obtenerContextoDocumentoRemision(): string {
+    if (!this.planillaRemision) return '';
+    return `${this.planillaRemision.institucionEducativa} · ${this.planillaRemision.sede} · ${this.planillaRemision.periodo}`;
+  }
+
+  formatearFechaHoraFirma(iso: string | undefined): string {
+    if (!iso) return '';
+    const fecha = new Date(iso);
+    if (isNaN(fecha.getTime())) return iso;
+    return fecha.toLocaleString('es-CO', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   }
 
   recalcularPerecedero(p: FilaPerecedero): void {

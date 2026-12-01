@@ -1,0 +1,136 @@
+<div
+  *ngIf="abierto"
+  class="fd-backdrop no-print"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="'Firma digital: ' + etiquetaRol"
+  (click)="cerrarModal()"
+>
+  <div class="fd-dialog" (click)="$event.stopPropagation()">
+    <!-- Cabecera -->
+    <header class="fd-header">
+      <div class="fd-header-left">
+        <span class="fd-badge-rol" [class.fd-badge-sup]="tipoFirmante === 'supervisor'">
+          <span class="material-symbols-outlined fd-badge-ico" aria-hidden="true">draw</span>
+          {{ etiquetaRol }}
+        </span>
+        <h3 class="fd-titulo">Registrar Firma Digital</h3>
+        <p class="fd-subtitulo">{{ descripcionRol }}</p>
+      </div>
+      <button
+        type="button"
+        class="fd-close-btn"
+        aria-label="Cerrar ventana de firma"
+        (click)="cerrarModal()"
+      >
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </header>
+
+    <!-- Contexto del documento -->
+    <div *ngIf="contextoDocumento" class="fd-contexto">
+      <span class="material-symbols-outlined text-[16px] text-[#7a5a0b]" aria-hidden="true">description</span>
+      <span><strong>Documento:</strong> {{ contextoDocumento }}</span>
+    </div>
+
+    <!-- Datos del firmante -->
+    <div class="fd-grid-campos">
+      <label class="fd-field fd-field-full">
+        <span class="fd-label">Nombre completo *</span>
+        <input
+          type="text"
+          [(ngModel)]="nombre"
+          placeholder="Ej. María Fernanda López"
+          maxlength="120"
+          class="fd-input"
+        />
+      </label>
+
+      <label class="fd-field">
+        <span class="fd-label">Cédula / Documento *</span>
+        <input
+          type="text"
+          [(ngModel)]="cedula"
+          placeholder="Ej. 1061789432"
+          maxlength="30"
+          class="fd-input"
+        />
+      </label>
+
+      <label class="fd-field">
+        <span class="fd-label">Teléfono / Contacto</span>
+        <input
+          type="text"
+          [(ngModel)]="telefono"
+          placeholder="Opcional"
+          maxlength="30"
+          class="fd-input"
+        />
+      </label>
+    </div>
+
+    <!-- Área de dibujo -->
+    <div class="fd-pad-section">
+      <div class="fd-pad-toolbar">
+        <span class="fd-label">Trazo de firma manuscrita *</span>
+        <div class="fd-pad-actions">
+          <button
+            type="button"
+            class="fd-tool-btn"
+            [disabled]="trazos.length === 0"
+            (click)="deshacerUltimoTrazo()"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">undo</span>
+            Deshacer
+          </button>
+          <button
+            type="button"
+            class="fd-tool-btn fd-tool-btn-danger"
+            [disabled]="trazos.length === 0"
+            (click)="limpiarCanvas()"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">ink_eraser</span>
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="fd-canvas-wrap">
+        <canvas
+          #canvasFirma
+          class="fd-canvas"
+          (pointerdown)="alIniciarTrazo($event)"
+          (pointermove)="alMoverTrazo($event)"
+          (pointerup)="alFinalizarTrazo($event)"
+          (pointercancel)="alFinalizarTrazo($event)"
+        ></canvas>
+        <div *ngIf="!tieneTrazo" class="fd-canvas-hint">
+          Dibuja aquí tu firma con el mouse, lápiz táctil o dedo
+        </div>
+        <div class="fd-canvas-baseline"></div>
+      </div>
+    </div>
+
+    <!-- Confirmación -->
+    <label class="fd-checkbox-row">
+      <input type="checkbox" [(ngModel)]="aceptaConformidad" class="fd-checkbox" />
+      <span>
+        Certifico la autenticidad de esta firma digital y la conformidad de la entrega/recepción de inventario en la sede.
+      </span>
+    </label>
+
+    <!-- Error -->
+    <p *ngIf="errorFormulario" class="fd-error" role="alert">
+      {{ errorFormulario }}
+    </p>
+
+    <!-- Pie -->
+    <footer class="fd-footer">
+      <button type="button" class="fd-btn-cancel" (click)="cerrarModal()">Cancelar</button>
+      <button type="button" class="fd-btn-confirm" (click)="confirmarFirma()">
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">verified</span>
+        Guardar Firma Digital
+      </button>
+    </footer>
+  </div>
+</div>
