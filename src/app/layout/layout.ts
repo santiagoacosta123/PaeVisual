@@ -274,7 +274,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     if (this.authService.estaAutenticado?.() && this.notificacionService?.conectarWebSocket) {
       this.notificacionService.conectarWebSocket(this.authService.obtenerToken?.());
     }
-    this.notificacionesSubscription = interval(1_000).subscribe(() => {
+    this.notificacionesSubscription = interval(15_000).subscribe(() => {
       if (this.authService.estaAutenticado?.() && !this.notificacionService?.estaWebSocketConectado?.()) {
         this.cargarNotificacionesHeader(true);
       }
