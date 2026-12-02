@@ -506,28 +506,14 @@ details[open] > .tri-sum .chev::before,
             [ngClass]="obtenerAprobacionSemana(semana.numeroSemana).aprobado_jefa
               ? 'bg-[#eaf2e8] text-[#2B5424] border-[#2B5424]/30'
               : 'bg-[#fdf3d7] text-[#7a5a0b] border-[#F5B81F]/30'">
-            <span>Jefa: {{ obtenerAprobacionSemana(semana.numeroSemana).aprobado_jefa ? 'Aprobado' : 'Pendiente' }}</span>
+            <span>Jefa: {{ obtenerAprobacionSemana(semana.numeroSemana).aprobado_jefa ? 'Programado' : 'Pendiente' }}</span>
           </div>
-
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border"
-            [ngClass]="obtenerAprobacionSemana(semana.numeroSemana).aprobado_supervisor
-              ? 'bg-[#eaf2e8] text-[#2B5424] border-[#2B5424]/30'
-              : 'bg-slate-50 text-slate-700 border-slate-200'">
-            <span>Supervisor: {{ obtenerAprobacionSemana(semana.numeroSemana).aprobado_supervisor ? 'Aprobado' : 'Pendiente' }}</span>
-          </div>
-
-          <button *ngIf="esSupervisor && !obtenerAprobacionSemana(semana.numeroSemana).aprobado_supervisor"
-            type="button"
-            (click)="aprobarSemanaComoSupervisor(semana.numeroSemana)"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F5B81F] hover:bg-[#d4a01b] text-white border border-[#F5B81F] cursor-pointer shadow-2xs transition inline-flex items-center whitespace-nowrap">
-            <span>Notificar minuta</span>
-          </button>
 
           <button *ngIf="esJefaManipuladoras && !obtenerAprobacionSemana(semana.numeroSemana).aprobado_jefa"
             type="button"
             (click)="aprobarSemanaComoJefa(semana.numeroSemana)"
             class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F5B81F] hover:bg-[#d4a01b] text-white border border-[#F5B81F] cursor-pointer shadow-2xs transition inline-flex items-center whitespace-nowrap">
-            <span>Dar Visto Bueno (Jefa)</span>
+            <span>Confirmar programación (Jefa)</span>
           </button>
         </div>
       </div>
@@ -600,23 +586,17 @@ details[open] > .tri-sum .chev::before,
 
                         <!-- CASO 1: TIENE MENÚ REGISTRADO (ACTIVO) -->
                         <div *ngIf="dia.momentos[mom].tiene_menu_registrado && dia.momentos[mom].estado_aprobacion !== 'CANCELADO' && dia.momentos[mom].estado_aprobacion !== 'SIN_SERVICIO'"
-                          (dblclick)="esSupervisor && dia.momentos[mom].estado_aprobacion === 'APROBADO' && abrirModalRechazoSupervisor(dia, mom, true)"
-                          [title]="esSupervisor && dia.momentos[mom].estado_aprobacion === 'APROBADO' ? 'Doble clic para rechazar este menú' : ''"
                           class="bg-white border rounded-xl p-3 shadow-2xs flex flex-col gap-2 text-left transition"
-                          [ngClass]="dia.momentos[mom].estado_aprobacion === 'APROBADO'
-                            ? 'border-[#2B5424]/40'
-                            : (dia.momentos[mom].estado_aprobacion === 'RECHAZADO'
-                                ? 'border-rose-300 bg-rose-50/15'
-                                : 'border-slate-200')">
+                          [ngClass]="dia.momentos[mom].estado_aprobacion === 'RECHAZADO'
+                            ? 'border-rose-300 bg-rose-50/15'
+                            : 'border-[#2B5424]/40'">
 
                           <div class="flex items-center justify-between gap-1 flex-wrap">
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border"
-                              [ngClass]="dia.momentos[mom].estado_aprobacion === 'APROBADO'
-                                ? 'bg-[#eaf2e8] text-[#2B5424] border-[#2B5424]/30'
-                                : (dia.momentos[mom].estado_aprobacion === 'RECHAZADO'
-                                    ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                    : 'bg-[#fdf3d7] text-[#7a5a0b] border-[#F5B81F]/30')">
-                              {{ dia.momentos[mom].estado_aprobacion === 'APROBADO' ? 'Aprobado' : (dia.momentos[mom].estado_aprobacion === 'RECHAZADO' ? 'Rechazado' : 'Pendiente') }}
+                              [ngClass]="dia.momentos[mom].estado_aprobacion === 'RECHAZADO'
+                                ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                : 'bg-[#eaf2e8] text-[#2B5424] border-[#2B5424]/30'">
+                              {{ dia.momentos[mom].estado_aprobacion === 'RECHAZADO' ? 'Rechazado' : 'Elegido' }}
                             </span>
 
                             <button type="button" (click)="verFichaRecetaMomento(dia, mom)"
@@ -635,37 +615,16 @@ details[open] > .tri-sum .chev::before,
                             <div class="italic mt-0.5">{{ dia.momentos[mom].motivo_rechazo_o_cancelacion }}</div>
                           </div>
 
-                          <div *ngIf="esSupervisor && dia.momentos[mom].estado_aprobacion !== 'APROBADO'" class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
-                            <button *ngIf="dia.momentos[mom].estado_aprobacion !== 'APROBADO'"
-                              type="button" (click)="aprobarMomentoPlato(dia, mom)"
-                              class="flex-1 py-1 px-2 rounded-lg text-[10.5px] font-bold bg-[#2B5424] hover:bg-[#1d3f1b] text-white cursor-pointer transition text-center">
-                              Aprobar
-                            </button>
-                            <button *ngIf="puedeRechazarMomento(dia, mom)"
-                              type="button" (click)="abrirModalRechazoSupervisor(dia, mom)"
-                              class="flex-1 py-1 px-2 rounded-lg text-[10.5px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 cursor-pointer transition text-center">
-                              Rechazar
-                            </button>
-                          </div>
-
                           <div *ngIf="esJefaManipuladoras || esSuperAdmin"
                             class="flex items-center justify-between gap-1 pt-2 border-t border-slate-100 text-[10.5px]">
-                            <ng-container *ngIf="!esJefaManipuladoras || !obtenerAprobacionSemana(semana.numeroSemana).aprobado_supervisor; else semanaBloqueadaTpl">
-                              <button type="button" (click)="abrirModalProgramarMenuDiaMomento(dia, mom)"
-                                class="font-bold text-[#7a5a0b] hover:underline cursor-pointer">
-                                Cambiar menú
-                              </button>
-                              <button *ngIf="esJefaManipuladoras || esSuperAdmin" type="button" (click)="abrirModalNovedadMomento(dia, mom, 'CANCELADO')"
-                                class="text-slate-500 hover:text-rose-700 cursor-pointer">
-                                Cancelar
-                              </button>
-                            </ng-container>
-                            <ng-template #semanaBloqueadaTpl>
-                              <span class="text-[10px] text-[#2B5424] font-bold inline-flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[12px]">lock</span>
-                                <span>Fijado por Supervisor</span>
-                              </span>
-                            </ng-template>
+                            <button type="button" (click)="abrirModalProgramarMenuDiaMomento(dia, mom)"
+                              class="font-bold text-[#7a5a0b] hover:underline cursor-pointer">
+                              Cambiar menú
+                            </button>
+                            <button *ngIf="esJefaManipuladoras || esSuperAdmin" type="button" (click)="abrirModalNovedadMomento(dia, mom, 'CANCELADO')"
+                              class="text-slate-500 hover:text-rose-700 cursor-pointer">
+                              Cancelar
+                            </button>
                           </div>
                         </div>
 

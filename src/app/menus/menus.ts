@@ -2542,8 +2542,9 @@ export class MenusComponent implements OnInit, OnDestroy {
     const contratosDeSede = this.resolverContratosDeSede(idSede).map(c => Number(c.id_contrato));
 
     return this.menusDiarios.filter(m => {
-      if (m.id_sede && Number(m.id_sede) === idSede) {
-        return true;
+      const mSedeId = typeof m.id_sede === 'object' ? Number(m.id_sede?.id_sede || m.id_sede?.id || 0) : Number(m.id_sede || 0);
+      if (mSedeId > 0) {
+        return mSedeId === idSede;
       }
       const rawInfo = String(m.informacion_nutricional || '');
       const matchSede = rawInfo.match(/\[SEDE:(\d+)\]/);
