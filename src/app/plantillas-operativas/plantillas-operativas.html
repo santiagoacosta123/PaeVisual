@@ -187,50 +187,6 @@
     <!-- ======================================================================= -->
     <section *ngIf="pestanaActiva === 'remision' && planillaRemision as rem" class="zona-impresion-oficial">
 
-      <!-- Trazabilidad de Facturas y Entregas de la Sede (solo pantalla) -->
-      <div *ngIf="rem.controlEntregas as ctrl"
-        class="no-print mb-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="inline-flex items-center gap-1 font-black text-slate-800">
-              <span class="material-symbols-outlined text-[17px] text-[#7a5a0b]">receipt_long</span>
-              Facturas / Entregas del periodo en sede:
-            </span>
-            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold text-slate-700">
-              Total: {{ ctrl.totalFacturas }}
-            </span>
-            <span *ngIf="ctrl.facturasRecibidas > 0" class="rounded-full bg-emerald-50 px-2.5 py-0.5 font-bold text-emerald-700">
-              Recibidas: {{ ctrl.facturasRecibidas }}
-            </span>
-            <span *ngIf="ctrl.facturasEnTransito > 0" class="rounded-full bg-sky-50 px-2.5 py-0.5 font-bold text-sky-700">
-              En tránsito: {{ ctrl.facturasEnTransito }}
-            </span>
-            <span *ngIf="ctrl.facturasConNovedad > 0" class="rounded-full bg-amber-50 px-2.5 py-0.5 font-bold text-amber-800">
-              Con novedad: {{ ctrl.facturasConNovedad }}
-            </span>
-            <span *ngIf="ctrl.facturasRechazadas > 0" class="rounded-full bg-red-50 px-2.5 py-0.5 font-bold text-red-700">
-              Rechazadas: {{ ctrl.facturasRechazadas }}
-            </span>
-          </div>
-
-          <span *ngIf="ctrl.totalFacturas === 0" class="text-[11px] font-medium text-slate-500">
-            Sin despachos registrados en este rango para la sede seleccionada.
-          </span>
-        </div>
-
-        <div *ngIf="ctrl.facturas.length > 0" class="mt-2 flex flex-wrap gap-1.5">
-          <span *ngFor="let fac of ctrl.facturas"
-            class="inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold"
-            [ngClass]="claseEstadoFactura(fac.estado)">
-            <strong>{{ fac.numeroFactura }}</strong>
-            <span>· {{ fechaCorta(fac.fecha) }}</span>
-            <span>· {{ etiquetaEstadoFactura(fac.estado) }}</span>
-            <span>({{ fac.totalProductos }} prod.)</span>
-            <span *ngIf="fac.receptor">· Recibió: {{ fac.receptor }}</span>
-          </span>
-        </div>
-      </div>
-
       <div class="hoja-remision-scroll-wrapper">
       <article class="hoja-oficial-preview hoja-remision-fisica" id="hoja-remision-impresion">
 
