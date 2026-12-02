@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Observable, Subscription, combineLatest, forkJoin, of } from 'rxjs';
+import { Observable, Subscription, combineLatest, forkJoin, interval, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, take, timeout } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { AuthService, InstitucionAsignada, SedeActiva } from '@core/auth';
@@ -178,6 +178,7 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
 
   private versionDatos = 0;
   private suscripcion?: Subscription;
+  private pollingPlanillasSub?: Subscription;
   private solicitudReporte?: Subscription;
   private cache: { clave: string; resumen: ResumenSede[]; totales: TotalesReporte } | null = null;
 
@@ -218,10 +219,37 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
       this.cargar();
       this.cargarPlanillas();
     });
+
+    // Actualización automática en tiempo real de las planillas (sin botones manuales)
+    this.pollingPlanillasSub = interval(15000).subscribe(() => {
+      this.recargarPlanillasTiempoReal();
+    });
+  }
+
+  @HostListener('window:focus')
+  alEnfocarVentana(): void {
+    this.recargarPlanillasTiempoReal();
+  }
+
+  @HostListener('document:visibilitychange')
+  alCambiarVisibilidad(): void {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      this.recargarPlanillasTiempoReal();
+    }
+  }
+
+  private recargarPlanillasTiempoReal(): void {
+    if (!this.institucionActiva || this.cargandoPlanillas || this.modoEdicion) return;
+    const idInst = this.institucionActiva.id_institucion;
+    const idSede = this.obtenerSedeKeyActual();
+    localStorage.removeItem(`pae_remision_${idInst}_${idSede}_${this.periodoSeleccionado}_${this.fechaInicioPlanilla}`);
+    localStorage.removeItem(`pae_kardex_${idInst}_${idSede}_${this.periodoSeleccionado}_${this.fechaInicioPlanilla}`);
+    this.cargarPlanillas(false);
   }
 
   ngOnDestroy(): void {
     this.suscripcion?.unsubscribe();
+    this.pollingPlanillasSub?.unsubscribe();
     this.solicitudReporte?.unsubscribe();
   }
 

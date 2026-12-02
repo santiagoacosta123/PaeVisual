@@ -350,30 +350,34 @@ export class PlanillasOperativasService {
       httpParams = httpParams.set('id_sede', String(params.sedeId));
     }
 
+    const skipLoaderOpts = params.forzarRecarga
+      ? { headers: { 'X-Skip-Loader': 'true' } }
+      : {};
+
     return forkJoin({
       resp: this.http
-        .get<any>(`${environment.apiUrl}/reportes/plantillas-operativas/datos/`, { params: httpParams })
+        .get<any>(`${environment.apiUrl}/reportes/plantillas-operativas/datos/`, { params: httpParams, ...skipLoaderOpts })
         .pipe(timeout(15000)),
       menusRaw: this.http
-        .get<any>(`${environment.apiUrl}/menus/?page_size=500`)
+        .get<any>(`${environment.apiUrl}/menus/?page_size=500`, skipLoaderOpts)
         .pipe(timeout(12000), catchError(() => of([]))),
       platosRaw: this.http
-        .get<any>(`${environment.apiUrl}/platos/?page_size=500`)
+        .get<any>(`${environment.apiUrl}/platos/?page_size=500`, skipLoaderOpts)
         .pipe(timeout(12000), catchError(() => of([]))),
       gramajesRaw: this.http
-        .get<any>(`${environment.apiUrl}/gramage/?page_size=500`)
+        .get<any>(`${environment.apiUrl}/gramage/?page_size=500`, skipLoaderOpts)
         .pipe(timeout(12000), catchError(() => of([]))),
       gradosRaw: this.http
-        .get<any>(`${environment.apiUrl}/grados/`)
+        .get<any>(`${environment.apiUrl}/grados/`, skipLoaderOpts)
         .pipe(timeout(8000), catchError(() => of([]))),
       asistenciasRaw: this.http
-        .get<any>(`${environment.apiUrl}/asistencia-diaria/`)
+        .get<any>(`${environment.apiUrl}/asistencia-diaria/`, skipLoaderOpts)
         .pipe(timeout(8000), catchError(() => of([]))),
       preparacionesRaw: this.http
-        .get<any>(`${environment.apiUrl}/preparacion-asignada/`)
+        .get<any>(`${environment.apiUrl}/preparacion-asignada/`, skipLoaderOpts)
         .pipe(timeout(8000), catchError(() => of([]))),
       detallesPlatoRaw: this.http
-        .get<any>(`${environment.apiUrl}/detalle-platos/`)
+        .get<any>(`${environment.apiUrl}/detalle-platos/`, skipLoaderOpts)
         .pipe(timeout(8000), catchError(() => of([]))),
       entregasRaw: this.entregasService
         .cargar()
@@ -471,6 +475,15 @@ export class PlanillasOperativasService {
     };
   }
 
+  private filtrarIngredientesRealesSede<T>(
+    lista: T[],
+    tieneActividad: (item: T) => boolean
+  ): T[] {
+    const enBd = (lista || []).filter((item: any) => item?.id_ingrediente != null);
+    const activosSede = enBd.filter(tieneActividad);
+    return activosSede.length > 0 ? activosSede : enBd;
+  }
+
   private mapearRemisionDesdeBackend(
     resp: any,
     params: {
@@ -499,8 +512,12 @@ export class PlanillasOperativasService {
       racionesTotales: totalCupos * diasAtender,
     };
 
-    const noPerecederos: FilaNoPerecedero[] = (resp?.remision?.no_perecederos || []).map((item: any, idx: number) => {
-      const enBd = item.id_ingrediente != null && Boolean(item.tieneActividadSede || item.programado > 0 || item.despachado > 0 || item.recibido > 0);
+    const npFiltrados = this.filtrarIngredientesRealesSede<any>(
+      resp?.remision?.no_perecederos || [],
+      (item) => Boolean(item.tieneActividadSede || item.programado > 0 || item.despachado > 0 || item.recibido > 0)
+    );
+    const noPerecederos: FilaNoPerecedero[] = npFiltrados.map((item: any, idx: number) => {
+      const enBd = Boolean(item.tieneActividadSede || item.programado > 0 || item.despachado > 0 || item.recibido > 0);
       return {
         id: idx + 1,
         alimento: item.producto || '',
@@ -518,8 +535,12 @@ export class PlanillasOperativasService {
       };
     });
 
-    const perecederos: FilaPerecedero[] = (resp?.remision?.perecederos || []).map((item: any, idx: number) => {
-      const enBd = item.id_ingrediente != null && Boolean(item.tieneActividadSede || item.programadoTotal > 0 || item.despachado > 0 || item.recibido > 0);
+    const perFiltrados = this.filtrarIngredientesRealesSede<any>(
+      resp?.remision?.perecederos || [],
+      (item) => Boolean(item.tieneActividadSede || item.programadoTotal > 0 || item.despachado > 0 || item.recibido > 0)
+    );
+    const perecederos: FilaPerecedero[] = perFiltrados.map((item: any, idx: number) => {
+      const enBd = Boolean(item.tieneActividadSede || item.programadoTotal > 0 || item.despachado > 0 || item.recibido > 0);
       const rawSemanas = Array.isArray(item.entregas) ? item.entregas : [];
       const entregas: [EntregaPerecedero, EntregaPerecedero, EntregaPerecedero, EntregaPerecedero] = [0, 1, 2, 3].map((w) => ({
         aEntregar: enBd ? Number(rawSemanas[w]?.aEntregar || 0) : 0,
@@ -549,8 +570,12 @@ export class PlanillasOperativasService {
       };
     });
 
-    const aseo: FilaAseo[] = (resp?.remision?.aseo || []).map((item: any, idx: number) => {
-      const enBd = item.id_ingrediente != null && Boolean(item.tieneActividadSede || item.aEntregar > 0 || item.recibido > 0);
+    const aseoFiltrados = this.filtrarIngredientesRealesSede<any>(
+      resp?.remision?.aseo || [],
+      (item) => Boolean(item.tieneActividadSede || item.aEntregar > 0 || item.recibido > 0)
+    );
+    const aseo: FilaAseo[] = aseoFiltrados.map((item: any, idx: number) => {
+      const enBd = Boolean(item.tieneActividadSede || item.aEntregar > 0 || item.recibido > 0);
       return {
         id: idx + 1,
         item: item.producto || '',
@@ -1216,7 +1241,15 @@ export class PlanillasOperativasService {
       });
     }
 
-    const filas: FilaKardex[] = (kardexRaw.alimentos || []).map((al: any, idx: number) => {
+    const alimentosKardex = this.filtrarIngredientesRealesSede<any>(
+      kardexRaw.alimentos || [],
+      (al) =>
+        Number(al.entradaEntregas || 0) > 0 ||
+        Number(al.entradaInventarioManual || 0) > 0 ||
+        Number(al.stockActualInventario || 0) > 0 ||
+        (Array.isArray(al.gastos) && al.gastos.some((g: any) => Number(g || 0) > 0))
+    );
+    const filas: FilaKardex[] = alimentosKardex.map((al: any, idx: number) => {
       const entradaReal =
         al.id_ingrediente != null
           ? Math.round((Number(al.entradaEntregas || 0) + Number(al.entradaInventarioManual || 0)) * 100) / 100
@@ -1254,9 +1287,14 @@ export class PlanillasOperativasService {
           if (gastoReal > 0) {
             diasCalendario[diaIdx].origen = 'SALIDA_REAL';
           } else {
+            const estadoPrepDia = String(diasCalendario[diaIdx]?.preparacionEstado || '').toLowerCase();
+            const platoFinalizado =
+              estadoPrepDia.includes('finaliz') ||
+              estadoPrepDia.includes('complet') ||
+              estadoPrepDia.includes('entreg');
             const platosDia = platosPorDia[diaIdx] || [];
             const raciones = diasCalendario[diaIdx]?.raciones || 0;
-            if (platosDia.length > 0 && raciones > 0) {
+            if (platoFinalizado && platosDia.length > 0 && raciones > 0) {
               let gastoEstimado = 0;
               for (const plato of platosDia) {
                 if (this.alimentoPerteneceAPlato(filaBase, plato)) {
