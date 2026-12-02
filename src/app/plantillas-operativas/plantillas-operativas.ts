@@ -180,6 +180,7 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
   private suscripcion?: Subscription;
   private pollingPlanillasSub?: Subscription;
   private solicitudReporte?: Subscription;
+  private contratoActivoRef: any = null;
   private cache: { clave: string; resumen: ResumenSede[]; totales: TotalesReporte } | null = null;
 
   constructor(
@@ -235,6 +236,32 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
   alCambiarVisibilidad(): void {
     if (typeof document !== 'undefined' && !document.hidden) {
       this.recargarPlanillasTiempoReal();
+    }
+  }
+
+  private aplicarRespaldoContratoAPlanillas(): void {
+    const c = this.contratoActivoRef;
+    const rem = this.planillaRemision;
+    if (!rem || !c) return;
+
+    if ((!rem.contratoNumero || rem.contratoNumero === '_________________') && c.numero_cor) {
+      rem.contratoNumero = String(c.numero_cor);
+    }
+    if ((!rem.operador || rem.operador === '_________________') && c.institucion) {
+      rem.operador = String(c.institucion);
+    }
+    if ((!rem.municipio || rem.municipio === '_________________') && c.zona) {
+      rem.municipio = String(c.zona);
+    }
+    const idSede = typeof this.sedeFiltro === 'number' ? this.sedeFiltro : (this.sedeActiva?.id_sede ?? 0);
+    const sedeObj = idSede ? this.sedesBase.find(s => s.id === idSede) : undefined;
+    const cuposFallback = Number(sedeObj?.cupos || c.cupos || 0);
+    if (rem.cupos.totalCupos === 0 && cuposFallback > 0) {
+      rem.cupos.totalCupos = cuposFallback;
+      rem.cupos.racionesTotales = cuposFallback * (rem.diasAtender || 20);
+    }
+    if ((!rem.codigoDane || rem.codigoDane === '_________________') && sedeObj?.codigoDane) {
+      rem.codigoDane = sedeObj.codigoDane;
     }
   }
 
@@ -338,6 +365,7 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
         this.planillaRemision = remision;
         this.planillaKardex = kardex;
         this.minutaPatron = minutaPatron;
+        this.aplicarRespaldoContratoAPlanillas();
         this.cargandoPlanillas = false;
         this.cdr.detectChanges();
       },
@@ -807,6 +835,8 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
     const contratoActivo = listaDe(contratos).find(c =>
       this.contratoVigente(c) && (!idInstitucion || Number(c.id_institucion) === idInstitucion || mapaSedes.has(Number(c.id_sede)))
     ) || listaDe(contratos).find(c => this.contratoVigente(c));
+    this.contratoActivoRef = contratoActivo || null;
+    this.aplicarRespaldoContratoAPlanillas();
 
     if (contratoActivo?.fecha_inicio) {
       this.fechaInicioContratoRef = String(contratoActivo.fecha_inicio).slice(0, 10);
