@@ -382,11 +382,14 @@ export class PlanillasOperativasService {
       entregasRaw: this.entregasService
         .cargar()
         .pipe(timeout(10000), catchError(() => of([] as Entrega[]))),
+      salidasRaw: this.http
+        .get<any>(`${environment.apiUrl}/salidas-inventario/`, skipLoaderOpts)
+        .pipe(timeout(10000), catchError(() => of([]))),
     }).pipe(
-        map(({ resp, menusRaw, platosRaw, gramajesRaw, gradosRaw, asistenciasRaw, preparacionesRaw, detallesPlatoRaw, entregasRaw }) => {
+        map(({ resp, menusRaw, platosRaw, gramajesRaw, gradosRaw, asistenciasRaw, preparacionesRaw, detallesPlatoRaw, entregasRaw, salidasRaw }) => {
           const remGuardada = !params.forzarRecarga ? this.leerCacheManual<PlanillaRemisionData>(cacheRemKey) : null;
           const karCacheRaw = !params.forzarRecarga ? this.leerCacheManual<PlanillaKardexData>(cacheKarKey) : null;
-          const karGuardado = karCacheRaw && Array.isArray(karCacheRaw.diasCalendario) && karCacheRaw.diasCalendario.length === 20
+          const karGuardado = karCacheRaw && karCacheRaw.guardadoManual === true && Array.isArray(karCacheRaw.diasCalendario) && karCacheRaw.diasCalendario.length === 20
             ? karCacheRaw
             : null;
 
@@ -411,6 +414,7 @@ export class PlanillasOperativasService {
             asistencias: this.safeArray(asistenciasRaw),
             preparaciones: this.safeArray(preparacionesRaw),
             detallesPlato: this.safeArray(detallesPlatoRaw),
+            salidas: this.safeArray(salidasRaw),
           });
           const minutaPatron = this.mapearMinutaDesdeBackend(resp);
 
@@ -1072,6 +1076,7 @@ export class PlanillasOperativasService {
       asistencias?: any[];
       preparaciones?: any[];
       detallesPlato?: any[];
+      salidas?: any[];
     }
   ): PlanillaKardexData {
     const enc = resp?.encabezado || {};
@@ -1124,6 +1129,24 @@ export class PlanillasOperativasService {
 
     // Filtrar menús válidos de esta sede (excluyendo borradores, rechazados y cancelados)
     const sedeIdNum = Number(params.sedeId || 0);
+    const salidasPorFechaIng = new Map<string, number>();
+    for (const s of extra?.salidas || []) {
+      const obs = String(s.observaciones || '');
+      const mFechaObs = obs.match(/fecha\s*=\s*(\d{4}-\d{2}-\d{2})/i);
+      const f = (mFechaObs?.[1] || String(s.fecha || '').slice(0, 10));
+      const idIng = Number(s.id_ingrediente || 0);
+      const cantS = Number(s.cantidad || 0);
+      if (!f || idIng <= 0 || cantS <= 0) continue;
+      if (sedeIdNum > 0) {
+        const sSede = Number(s.id_sede || 0);
+        const mObs = obs.match(/(?:\[SEDE:|id_sede\s*=)\s*(\d+)/i);
+        if (sSede > 0 && sSede !== sedeIdNum) continue;
+        if (sSede <= 0 && mObs && Number(mObs[1]) !== sedeIdNum) continue;
+      }
+      const k = `${f}|${idIng}`;
+      salidasPorFechaIng.set(k, Math.round(((salidasPorFechaIng.get(k) || 0) + cantS) * 100) / 100);
+    }
+
     const menusSede = (extra?.menus || []).filter((m: any) => {
       const est = String(m.estado || '').toLowerCase();
       if (est.includes('borrador') || est.includes('rechazad') || est.includes('cancelad')) return false;
@@ -1169,9 +1192,19 @@ export class PlanillasOperativasService {
         (fechaDia && String(p.fecha || '').slice(0, 10) === fechaDia) ||
         (p.id_menu && idsMenusDia.has(Number(p.id_menu)))
       );
-      const preparacionEstado = prepsDia.length > 0
-        ? String(prepsDia[0].estado_preparacion || 'Asignado')
-        : undefined;
+      const algunaPrepFinalizada = prepsDia.some((p: any) => {
+        const ep = String(p.estado_preparacion || '').toLowerCase();
+        return ep.includes('finaliz') || ep.includes('complet') || ep.includes('entreg');
+      });
+      const algunMenuFinalizado = menusFecha.some((m: any) => {
+        const em = String(m.estado || '').toLowerCase();
+        return em.includes('finaliz') || em.includes('complet') || em.includes('entreg');
+      });
+      const preparacionEstado = (algunaPrepFinalizada || algunMenuFinalizado)
+        ? 'Finalizado'
+        : prepsDia.length > 0
+          ? String(prepsDia[0].estado_preparacion || 'Asignado')
+          : undefined;
 
       const platosEncontrados: KardexPlatoOpcion[] = [];
       const nombresDia: string[] = [];
@@ -1281,7 +1314,12 @@ export class PlanillasOperativasService {
         for (let d = 0; d < 5; d++) {
           const diaIdx = s * 5 + d;
           const fechaDia = diasIso[diaIdx] || '';
-          const gastoReal = al.id_ingrediente != null ? Number(gastosBackend[diaIdx] || 0) : 0;
+          const gastoBackendDia = al.id_ingrediente != null ? Number(gastosBackend[diaIdx] || 0) : 0;
+          const salidaDirectaDia =
+            al.id_ingrediente != null && fechaDia
+              ? (salidasPorFechaIng.get(`${fechaDia}|${Number(al.id_ingrediente)}`) || 0)
+              : 0;
+          const gastoReal = gastoBackendDia > 0 ? gastoBackendDia : salidaDirectaDia;
           let cant = gastoReal;
 
           if (gastoReal > 0) {
