@@ -1,8 +1,8 @@
-import { Component, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { forkJoin, of } from 'rxjs';
+import { forkJoin, of, Subscription } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '@env/environment';
 import { AuthService } from '@core/auth';
@@ -107,7 +107,10 @@ export interface SemanaMinutaSede {
   templateUrl: './menus.html',
   styleUrls: ['./menus.css']
 })
-export class MenusComponent implements OnInit {
+export class MenusComponent implements OnInit, OnDestroy {
+  private subs = new Subscription();
+  private refreshMenusTimer: ReturnType<typeof setInterval> | null = null;
+  private ultimoIdNotifMenuVisto = 0;
   private apiUrl = environment.apiUrl;
   private readonly STORAGE_MINUTA_SEDE_KEY = 'sirae_minutas_por_sede_v1';
   private readonly STORAGE_APROBACIONES_KEY = 'sirae_aprobaciones_minuta_v1';
@@ -320,16 +323,61 @@ export class MenusComponent implements OnInit {
     this.cargarCatalogoBasePlatos();
     this.cargarContextoSedesYDatos();
 
-    this.authService.sedeActiva$?.subscribe((sede) => {
-      const idSede = Number(sede?.id_sede || 0);
-      if (idSede > 0 && idSede !== Number(this.sedeSeleccionadaId || 0)) {
-        const existe = this.sedesInstitucion.some(s => Number(s.id_sede || s.id) === idSede);
-        if (existe || this.sedesInstitucion.length === 0) {
-          this.sedeSeleccionadaId = idSede;
-          this.cdr.detectChanges();
+    this.subs.add(
+      this.authService.sedeActiva$?.subscribe((sede) => {
+        const idSede = Number(sede?.id_sede || 0);
+        if (idSede > 0 && idSede !== Number(this.sedeSeleccionadaId || 0)) {
+          const existe = this.sedesInstitucion.some(s => Number(s.id_sede || s.id) === idSede);
+          if (existe || this.sedesInstitucion.length === 0) {
+            this.sedeSeleccionadaId = idSede;
+            this.cargarMenus(true);
+            this.cdr.detectChanges();
+          }
         }
+      })
+    );
+
+    // Tiempo real: al llegar notificación de programación/menú, recargar sin F5
+    this.subs.add(
+      this.notificacionService.notificaciones$.subscribe((lista) => {
+        if (!Array.isArray(lista) || lista.length === 0) return;
+        const maxId = lista.reduce((acc, n) => Math.max(acc, Number((n as any).id_notificacion || 0)), 0);
+        if (this.ultimoIdNotifMenuVisto === 0) {
+          this.ultimoIdNotifMenuVisto = maxId;
+          return;
+        }
+        if (maxId > this.ultimoIdNotifMenuVisto) {
+          const nuevas = lista.filter(n => Number((n as any).id_notificacion || 0) > this.ultimoIdNotifMenuVisto);
+          this.ultimoIdNotifMenuVisto = maxId;
+          const esDeMenu = nuevas.some(n => {
+            const txt = `${n.titulo || ''} ${n.mensaje || ''} ${n.categoria || ''}`.toLowerCase();
+            return txt.includes('programaci') || txt.includes('menú') || txt.includes('menu') || txt.includes('minuta') || txt.includes('aprob') || txt.includes('rechaz');
+          });
+          if (esDeMenu) {
+            this.cargarMenus(true);
+          }
+        }
+      })
+    );
+
+    this.refreshMenusTimer = setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        this.cargarMenus(true);
       }
-    });
+    }, 15000);
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+    if (this.refreshMenusTimer) {
+      clearInterval(this.refreshMenusTimer);
+      this.refreshMenusTimer = null;
+    }
+  }
+
+  seleccionarSemana(s: number): void {
+    this.semanaSeleccionada = s;
+    this.cargarMenus(true);
   }
 
   obtenerFechaManana(): string {
@@ -3452,8 +3500,9 @@ export class MenusComponent implements OnInit {
     }
   }
 
-  cargarMenus(): void {
-    this.http.get<any[]>(`${this.apiUrl}/menus/?page_size=500`).subscribe({
+  cargarMenus(silencioso: boolean = false): void {
+    const opts = silencioso ? { headers: { 'X-Skip-Loader': 'true' } } : {};
+    this.http.get<any[]>(`${this.apiUrl}/menus/?page_size=500`, opts).subscribe({
       next: (data) => {
         this.menusDiarios = Array.isArray(data) ? data : (data as any).results || [];
         this.autoSeleccionarSemanaConMenus();

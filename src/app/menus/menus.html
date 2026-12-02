@@ -389,7 +389,7 @@ details[open] > .tri-sum .chev::before,
           <span>Minutas</span>
           <span class="text-[10px]">{{ mostrarMinutasAnteriores ? '▲' : '▼' }}</span>
         </button>
-        <button *ngFor="let s of [1, 2, 3, 4]" type="button" (click)="semanaSeleccionada = s" [ngClass]="semanaSeleccionada === s
+        <button *ngFor="let s of [1, 2, 3, 4]" type="button" (click)="seleccionarSemana(s)" [ngClass]="semanaSeleccionada === s
             ? 'bg-[#F5B81F] text-slate-950 font-bold border-[#F5B81F] shadow-2xs'
             : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 font-semibold'"
           class="px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer inline-flex items-center gap-1.5">
@@ -399,7 +399,7 @@ details[open] > .tri-sum .chev::before,
             M{{ (s - 1) * 5 + 1 }}–{{ s * 5 }}
           </span>
         </button>
-        <button *ngIf="esSupervisor || tieneMenusSiguienteSemana" type="button" (click)="semanaSeleccionada = 5" [ngClass]="semanaSeleccionada === 5
+        <button *ngIf="esSupervisor || tieneMenusSiguienteSemana" type="button" (click)="seleccionarSemana(5)" [ngClass]="semanaSeleccionada === 5
             ? 'bg-[#F5B81F] text-slate-950 font-bold border-[#F5B81F] shadow-2xs'
             : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 font-semibold'"
           class="px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer inline-flex items-center gap-1.5">
