@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { finalize, Subscription, catchError, of, forkJoin, switchMap, map } from 'rxjs';
+import { finalize, Subscription, catchError, of, forkJoin, switchMap, map, Observable, shareReplay } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { environment } from '../../environments/environment';
 import { SiraeLoaderComponent } from '../shared';
@@ -91,6 +91,8 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
   private readonly apiUrl = `${environment.apiUrl}/sedes/`;
   private listaSubscription?: Subscription;
   private detalleSubscription?: Subscription;
+  private distribucionesContratos$: Observable<any[]> | null = null;
+  private readonly detalleCache = new Map<number, ConfiguracionSede>();
 
   sedes: SedeResumen[] = [];
   sedeSeleccionada: SedeResumen | null = null;
@@ -129,6 +131,7 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
     this.cargarJornadasDisponibles();
     this.cargarGradosDisponibles();
     this.cargarSeccionesDisponibles();
+    this.obtenerDistribucionesContratos().subscribe();
     this.cargarSedes();
   }
 
@@ -201,6 +204,7 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
       this.sedeSeleccionada = null;
       this.configuracion = null;
       this.errorDetalle = '';
+      this.cdr.markForCheck();
       return;
     }
     this.sedeSeleccionada = sede;
@@ -216,6 +220,8 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
   actualizar(): void {
     this.mensajeGuardado = '';
     this.errorValidacion = '';
+    this.detalleCache.clear();
+    this.distribucionesContratos$ = null;
     this.cargarSedes(this.sedeSeleccionada?.id_sede);
   }
 
@@ -342,17 +348,56 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
     });
   }
 
+  private obtenerDistribucionesContratos(): Observable<any[]> {
+    if (!this.distribucionesContratos$) {
+      this.distribucionesContratos$ = this.http.get<any>(`${environment.apiUrl}/contratos/`).pipe(
+        catchError(() => of([])),
+        switchMap((contratos) => {
+          const listaContratos = Array.isArray(contratos) ? contratos : (contratos?.results || contratos?.data || []);
+          const contratosOrdenados = [...listaContratos].sort((a: any, b: any) => {
+            const actA = String(a.estado || '').toLowerCase() === 'activo' ? 1 : 0;
+            const actB = String(b.estado || '').toLowerCase() === 'activo' ? 1 : 0;
+            if (actA !== actB) return actB - actA;
+            return Number(b.id_contrato || b.id || 0) - Number(a.id_contrato || a.id || 0);
+          });
+
+          if (contratosOrdenados.length === 0) {
+            return of([]);
+          }
+
+          const peticiones = contratosOrdenados.slice(0, 8).map((c: any) => {
+            const idC = Number(c.id_contrato || c.id);
+            return this.http.get<any>(`${environment.apiUrl}/contratos/${idC}/distribucion/`).pipe(
+              catchError(() => of(null))
+            );
+          });
+
+          return forkJoin(peticiones);
+        }),
+        shareReplay(1)
+      );
+    }
+    return this.distribucionesContratos$;
+  }
+
   private cargarDetalle(sede: SedeResumen, conservarMensaje = false): void {
     this.detalleSubscription?.unsubscribe();
-    this.cargandoDetalle = !conservarMensaje;
-    if (!conservarMensaje) {
-      this.configuracion = null;
+    const cacheada = !conservarMensaje ? this.detalleCache.get(sede.id_sede) : undefined;
+    if (cacheada) {
+      this.configuracion = JSON.parse(JSON.stringify(cacheada));
+      this.cargandoDetalle = false;
+    } else {
+      this.cargandoDetalle = !conservarMensaje;
+      if (!conservarMensaje) {
+        this.configuracion = null;
+      }
     }
     this.errorDetalle = '';
     if (!conservarMensaje) {
       this.errorValidacion = '';
       this.mensajeGuardado = '';
     }
+    this.cdr.markForCheck();
 
     this.detalleSubscription = forkJoin({
       config: this.http.get<ConfiguracionSede>(`${this.apiUrl}${sede.id_sede}/configuracion/`).pipe(
@@ -363,44 +408,19 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
           historial: [],
         } as ConfiguracionSede))
       ),
-      contratos: this.http.get<any>(`${environment.apiUrl}/contratos/`).pipe(
-        catchError(() => of([]))
-      )
+      distribuciones: this.obtenerDistribucionesContratos()
     }).pipe(
-      switchMap(({ config, contratos }) => {
-        const listaContratos = Array.isArray(contratos) ? contratos : (contratos?.results || contratos?.data || []);
-        const contratosOrdenados = [...listaContratos].sort((a: any, b: any) => {
-          const actA = String(a.estado || '').toLowerCase() === 'activo' ? 1 : 0;
-          const actB = String(b.estado || '').toLowerCase() === 'activo' ? 1 : 0;
-          if (actA !== actB) return actB - actA;
-          return Number(b.id_contrato || b.id || 0) - Number(a.id_contrato || a.id || 0);
-        });
-
-        if (contratosOrdenados.length === 0) {
-          return of({ config, distribucionContrato: null as any });
+      map(({ config, distribuciones }) => {
+        let encontrada: any = null;
+        for (const dist of distribuciones) {
+          if (!dist || !Array.isArray(dist.sedes)) continue;
+          const sedeEnDist = dist.sedes.find((sd: any) => Number(sd.id_sede || sd.id) === Number(sede.id_sede));
+          if (sedeEnDist) {
+            encontrada = sedeEnDist;
+            break;
+          }
         }
-
-        const peticiones = contratosOrdenados.slice(0, 8).map((c: any) => {
-          const idC = Number(c.id_contrato || c.id);
-          return this.http.get<any>(`${environment.apiUrl}/contratos/${idC}/distribucion/`).pipe(
-            catchError(() => of(null))
-          );
-        });
-
-        return forkJoin(peticiones).pipe(
-          map((distribuciones: any[]) => {
-            let encontrada: any = null;
-            for (const dist of distribuciones) {
-              if (!dist || !Array.isArray(dist.sedes)) continue;
-              const sedeEnDist = dist.sedes.find((sd: any) => Number(sd.id_sede || sd.id) === Number(sede.id_sede));
-              if (sedeEnDist) {
-                encontrada = sedeEnDist;
-                break;
-              }
-            }
-            return { config, distribucionContrato: encontrada };
-          })
-        );
+        return { config, distribucionContrato: encontrada };
       }),
       finalize(() => {
         this.cargandoDetalle = false;
@@ -432,14 +452,18 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
           }
         }
 
-        this.configuracion = {
+        const configuracionLista: ConfiguracionSede = {
           ...config,
           sede,
           cupos_totales: cuposTotales,
           jornadas: this.normalizarJornadas(jornadas),
           historial: config.historial ?? [],
         };
+        this.configuracion = configuracionLista;
         this.sincronizarJornadasConfiguradas();
+        if (this.configuracion) {
+          this.detalleCache.set(sede.id_sede, JSON.parse(JSON.stringify(this.configuracion)));
+        }
         this.cdr.markForCheck();
       },
       error: () => {
@@ -781,6 +805,7 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
       next: () => {
         this.errorValidacion = '';
         this.mensajeGuardado = 'Configuración guardada correctamente. Los cupos y jornadas quedaron actualizados.';
+        this.detalleCache.delete(sedeActual.id_sede);
         this.cargarDetalle(sedeActual, true);
         this.cdr.markForCheck();
       },
