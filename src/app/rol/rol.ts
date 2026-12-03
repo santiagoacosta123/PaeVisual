@@ -10,10 +10,11 @@ import {
 } from '../models/rol.model';
 import { SweetAlertService } from '../sweet-alert.service';
 import { AuthService } from '../services/auth.service';
+import { SiraeLoaderComponent } from '../shared';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiraeLoaderComponent],
   selector: 'app-rol',
   styleUrls: ['./rol.css'],
   templateUrl: './rol.html',

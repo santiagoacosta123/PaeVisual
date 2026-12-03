@@ -51,7 +51,12 @@
     <div *ngIf="errorMensaje" role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
       {{ errorMensaje }}
     </div>
-    <p *ngIf="cargando" role="status" class="py-10 text-center text-sm text-slate-500">Consultando existencias...</p>
+    <app-sirae-loader
+      *ngIf="cargando"
+      [sinTarjeta]="true"
+      titulo="Consultando existencias..."
+      subtitulo="Calculando saldos disponibles en almacén">
+    </app-sirae-loader>
 
     <div *ngIf="!cargando && !errorMensaje" class="overflow-x-auto rounded-xl border border-slate-100">
       <table class="w-full min-w-[720px] text-left text-sm">

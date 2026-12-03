@@ -5,6 +5,7 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ProductoService } from '../services/producto.service';
 import { CustomSelectComponent } from '../shared/custom-select/custom-select';
+import { SiraeLoaderComponent } from '../shared';
 
 interface Categoria {
   id_categoria_inventario: number;
@@ -52,7 +53,7 @@ interface Ingrediente {
 @Component({
   selector: 'app-inventario',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelectComponent],
+  imports: [CommonModule, FormsModule, CustomSelectComponent, SiraeLoaderComponent],
   templateUrl: './inventario.html',
   styleUrls: ['../banco-datos/banco-datos.css']
 })

@@ -4,6 +4,7 @@ import { SweetAlertService } from '../sweet-alert.service';
 import Chart from 'chart.js/auto';
 import { catchError, forkJoin, of } from 'rxjs';
 import { InventarioOperativoService } from '../services/inventario-operativo.service';
+import { SiraeLoaderComponent } from '../shared';
 
 export interface ProductoInventario {
   nombre: string;
@@ -15,7 +16,7 @@ export interface ProductoInventario {
 
 @Component({
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SiraeLoaderComponent],
   selector: 'app-reporte-inventario',
   styleUrls: ['./reporte-inventario.css'],
   templateUrl: './reporte-inventario.html',

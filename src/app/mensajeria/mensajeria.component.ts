@@ -13,11 +13,12 @@ import { MensajeriaService } from './mensajeria.service';
 import { ContactoChat, Mensaje } from './mensajeria.model';
 import { AuthService } from '../core/auth/auth.service';
 import { SweetAlertService } from '../core/services/sweet-alert.service';
+import { SiraeLoaderComponent } from '../shared';
 
 @Component({
   selector: 'app-mensajeria',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiraeLoaderComponent],
   templateUrl: './mensajeria.component.html',
   styleUrls: ['./mensajeria.component.css']
 })

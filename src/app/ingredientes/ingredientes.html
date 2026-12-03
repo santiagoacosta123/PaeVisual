@@ -1,15 +1,27 @@
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+  @keyframes inv-modal-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
   /* =========================================================
-     INVENTARIO ACTUAL — CSS autocontenido (mismo estilo que Historial de Entregas)
+     INVENTARIO ACTUAL — CSS autocontenido (SIRAE PAE)
      ========================================================= */
+
+  .inv-layout,
+  .inv-layout *:not(.material-symbols-outlined) {
+    font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+  }
 
   .inv-layout {
     display: flex;
     flex-direction: column;
     gap: 20px;
     width: 100%;
-    font-family: inherit;
-    color: #0f172a;
+    color: #1E293B;
+    -webkit-font-smoothing: antialiased;
   }
 
   /* ---------- Tarjeta superior (cabecera) ---------- */
@@ -20,13 +32,28 @@
     gap: 16px;
     flex-wrap: wrap;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 24px;
-    padding: 24px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-left: 5px solid #F5B81F;
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
   }
 
-  .inv-title-box { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .inv-title-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .inv-eyebrow {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #B45309;
+  }
 
   .inv-page-title {
     margin: 0;
@@ -39,20 +66,34 @@
 
   .inv-page-subtitle {
     margin: 0;
-    font-size: 14px;
+    font-size: 13.5px;
     color: #64748b;
+    line-height: 1.45;
+  }
+
+  .inv-header-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #FAF9F5;
+    border: 1px solid #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
   }
 
   /* ---------- Card principal ---------- */
   .inv-card {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 24px;
-    padding: 24px;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 16px;
+    padding: 22px 24px;
     display: flex;
     flex-direction: column;
     gap: 16px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
   }
 
   .inv-card-top {
@@ -61,6 +102,8 @@
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #f1f5f9;
   }
 
   .inv-card-title-row {
@@ -72,7 +115,7 @@
 
   .inv-card-title {
     margin: 0;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     color: #0f172a;
   }
@@ -80,10 +123,11 @@
   .inv-card-count {
     font-size: 11.5px;
     font-weight: 700;
-    color: #64748b;
+    color: #475569;
     background: #f1f5f9;
-    padding: 2px 10px;
+    padding: 3px 10px;
     border-radius: 999px;
+    font-variant-numeric: tabular-nums;
   }
 
   /* ---------- Buscador ---------- */
@@ -107,176 +151,200 @@
     width: 100%;
     box-sizing: border-box;
     height: 40px;
-    padding: 0 34px 0 38px;
-    border: 1px solid #e2e8f0;
+    padding: 0 36px 0 38px;
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
     background: #ffffff;
-    font-family: inherit;
     font-size: 13px;
-    color: #0f172a;
+    color: #1E293B;
     outline: none;
     transition: border-color .15s ease, box-shadow .15s ease;
   }
 
+  .inv-search-input::placeholder { color: #94a3b8; }
+
   .inv-search-input:focus {
     border-color: #F5B81F;
-    box-shadow: 0 0 0 3px rgba(245, 184, 31, .3);
+    box-shadow: 0 0 0 3px rgba(245, 184, 31, .25);
   }
 
   .inv-search-clear {
     position: absolute;
     right: 8px;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border: none;
     border-radius: 50%;
     background: #f1f5f9;
     color: #64748b;
     font-size: 11px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .inv-search-clear:hover { background: #e2e8f0; }
+  .inv-search-clear:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
 
   /* ---------- Tabla ---------- */
   .inv-table-wrapper {
     width: 100%;
     overflow-x: auto;
     border: 1px solid #e2e8f0;
-    border-radius: 16px;
+    border-radius: 14px;
+    background: #ffffff;
   }
 
   .inv-table {
     width: 100%;
-    min-width: 700px;
+    min-width: 760px;
     border-collapse: collapse;
-    font-size: 12.5px;
+    font-size: 13px;
   }
 
   .inv-table thead th {
-    padding: 10px 14px;
-    background: #f8fafc;
+    padding: 12px 16px;
+    background: #FAF9F5;
     border-bottom: 1px solid #e2e8f0;
     text-align: left;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: .04em;
+    letter-spacing: .06em;
     text-transform: uppercase;
     color: #64748b;
     white-space: nowrap;
   }
 
   .inv-table tbody td {
-    padding: 12px 14px;
+    padding: 14px 16px;
     border-bottom: 1px solid #f1f5f9;
     vertical-align: middle;
     color: #334155;
   }
 
+  .inv-table tbody td:first-child {
+    border-left: 3px solid transparent;
+    transition: border-color .15s ease;
+  }
+
   .inv-table tbody tr:last-child td { border-bottom: none; }
+
   .inv-row { transition: background .15s ease; }
-  .inv-row:hover > td { background: #fafafa; }
-
-  .inv-item-cell {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .inv-item-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: #fdf3d7;
-    border: 1px solid #F5B81F;
-    color: #7a5a0b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
+  .inv-row:hover > td { background: #FFFDF7; }
+  .inv-row:hover > td:first-child { border-left-color: #F5B81F; }
 
   .inv-item-name {
-    font-size: 13px;
-    font-weight: 800;
+    font-size: 14px;
+    font-weight: 700;
     color: #0f172a;
-    line-height: 1.25;
+    line-height: 1.3;
   }
 
-  .inv-item-sub {
-    margin-top: 1px;
-    font-size: 11px;
+  .inv-brand-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: #334155;
+  }
+
+  .inv-brand-text.empty {
     color: #94a3b8;
   }
 
-  /* ---------- Categoría ---------- */
+  /* ---------- Categoría y Unidad ---------- */
   .inv-tag-categoria {
     display: inline-block;
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
     white-space: nowrap;
-    background: #fdf3d7;
-    color: #7a5a0b;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
   }
 
-  /* ---------- Stock ---------- */
-  .inv-stock-cell { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+  .inv-unit-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+    white-space: nowrap;
+  }
+
+  /* ---------- Stock y Estado ---------- */
+  .inv-qty-value {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .inv-qty-value.low {
+    color: #b45309;
+  }
 
   .inv-stock-badge {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 10px;
+    gap: 6px;
+    padding: 4px 10px;
     border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 11.5px;
+    font-weight: 700;
     white-space: nowrap;
   }
 
   .inv-stock-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-  .inv-stock-badge.ok      { background: #eaf2e8; color: #2B5424; border: 1px solid #2B5424; }
-  .inv-stock-badge.low     { background: #fdf3d7; color: #7a5a0b; border: 1px solid #F5B81F; }
-  .inv-stock-badge.critico { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
-
-  .inv-stock-min {
-    font-size: 11px;
-    color: #94a3b8;
-  }
-
-  .inv-stock-min.low { color: #b91c1c; font-weight: 700; }
+  .inv-stock-badge.ok      { background: #eaf2e8; color: #2B5424; border: 1px solid rgba(43, 84, 36, .25); }
+  .inv-stock-badge.low     { background: #FFF8E6; color: #92400E; border: 1px solid #F3DFA2; }
+  .inv-stock-badge.critico { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
   /* ---------- Acciones ---------- */
   .inv-actions {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     justify-content: flex-end;
   }
 
   .inv-btn-icon {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
+    border-radius: 9px;
     background: #ffffff;
+    border: 1px solid #e2e8f0;
     cursor: pointer;
     padding: 0;
-    transition: background .15s ease, border-color .15s ease;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
   }
 
-  .inv-btn-icon .material-symbols-outlined { font-size: 17px; }
+  .inv-btn-icon .material-symbols-outlined { font-size: 18px; }
 
-  .inv-btn-edit { color: #7a5a0b; border: 1px solid #F5B81F; }
-  .inv-btn-edit:hover { background: #fffbeb; }
+  .inv-btn-edit {
+    color: #64748b;
+  }
+  .inv-btn-edit:hover {
+    background: #FFF8E6;
+    border-color: #F5B81F;
+    color: #92400E;
+  }
 
-  .inv-btn-delete { color: #b91c1c; border: 1px solid #fca5a5; }
-  .inv-btn-delete:hover { background: #fef2f2; }
+  .inv-btn-delete {
+    color: #dc2626;
+    border-color: #fee2e2;
+  }
+  .inv-btn-delete:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+  }
 
   /* ---------- Estado vacío ---------- */
   .inv-empty-state {
@@ -284,13 +352,34 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 36px 16px;
+    gap: 8px;
+    padding: 44px 16px;
     font-size: 13px;
     color: #64748b;
+    text-align: center;
   }
 
-  .inv-empty-icon { font-size: 34px; color: #cbd5e1; }
+  .inv-empty-icon { font-size: 38px; color: #cbd5e1; }
+
+  .inv-btn-clear-empty {
+    margin-top: 4px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+
+  .inv-btn-clear-empty:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
 
   /* ---------- Pie ---------- */
   .inv-footer {
@@ -298,13 +387,17 @@
     justify-content: space-between;
     align-items: center;
     font-size: 12px;
+    font-weight: 500;
     color: #64748b;
-    padding-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
   }
 
   @media (max-width: 720px) {
+    .inv-page-header,
+    .inv-card { padding: 18px; }
     .inv-search-box { flex-basis: 100%; max-width: 100%; }
   }
 
@@ -319,7 +412,8 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    background: rgba(15, 23, 42, .45);
+    background: rgba(15, 23, 42, .5);
+    backdrop-filter: blur(3px);
   }
 
   .bd-modal {
@@ -327,10 +421,11 @@
     max-width: 520px;
     overflow: visible; /* deja que la lista del select salga del modal sin recortarse */
     background: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, .25);
-    font-family: inherit;
-    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, .22);
+    color: #1E293B;
+    animation: inv-modal-in .16s ease-out;
   }
 
   .bd-modal-header {
@@ -338,32 +433,41 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    padding: 18px 20px;
+    padding: 18px 22px 16px;
     border-bottom: 1px solid #f1f5f9;
+    border-left: 4px solid #F5B81F;
+    border-radius: 18px 0 0 0;
   }
 
   .bd-modal-eyebrow {
     display: block;
     font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: .08em;
+    font-weight: 700;
+    letter-spacing: .12em;
     text-transform: uppercase;
-    color: #7a5a0b;
+    color: #B45309;
   }
 
   .bd-modal-header h2 {
     margin: 3px 0 0;
-    font-size: 17px;
-    font-weight: 800;
+    font-size: 18px;
+    font-weight: 900;
     color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+
+  .bd-modal-subtitle {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: #64748b;
   }
 
   .bd-modal-close {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     flex-shrink: 0;
     border: none;
-    border-radius: 50%;
+    border-radius: 9px;
     background: #f1f5f9;
     color: #475569;
     display: flex;
@@ -371,22 +475,21 @@
     justify-content: center;
     cursor: pointer;
     padding: 0;
+    transition: background .15s ease, color .15s ease;
   }
 
-  .bd-modal-close:hover { background: #e2e8f0; }
+  .bd-modal-close:hover { background: #e2e8f0; color: #0f172a; }
   .bd-modal-close .material-symbols-outlined { font-size: 18px; }
 
   .bd-modal-body {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 18px 20px;
+    padding: 18px 22px;
   }
 
-  .bd-modal-description {
-    margin: 0;
-    font-size: 13px;
-    color: #64748b;
+  .bd-form-surface {
+    background: #FAF9F5;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px;
   }
 
   .bd-form-grid {
@@ -398,26 +501,30 @@
   .bd-form-group {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
   }
 
+  .bd-form-group.full {
+    grid-column: 1 / -1;
+  }
+
   .bd-form-group label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
-    color: #475569;
+    color: #334155;
   }
 
   .bd-input {
     width: 100%;
     box-sizing: border-box;
-    height: 38px;
+    height: 42px;
     padding: 0 12px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
     background: #ffffff;
-    font-family: inherit;
-    font-size: 13px;
+    font-size: 13.5px;
+    font-weight: 500;
     color: #0f172a;
     outline: none;
     transition: border-color .15s ease, box-shadow .15s ease;
@@ -427,19 +534,22 @@
     height: auto;
     padding: 10px 12px;
     resize: vertical;
+    line-height: 1.45;
   }
 
   .bd-input:focus {
     border-color: #F5B81F;
-    box-shadow: 0 0 0 3px rgba(245, 184, 31, .3);
+    box-shadow: 0 0 0 3px rgba(245, 184, 31, .25);
   }
 
   .bd-modal-footer {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
-    padding: 14px 20px;
+    gap: 10px;
+    padding: 14px 22px;
+    background: #FAF9F5;
     border-top: 1px solid #f1f5f9;
+    border-radius: 0 0 18px 18px;
   }
 
   .bd-cancel,
@@ -447,10 +557,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 36px;
+    height: 38px;
     padding: 0 18px;
     border-radius: 10px;
-    font-family: inherit;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
@@ -460,18 +569,27 @@
   .bd-cancel {
     background: #ffffff;
     color: #334155;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1;
   }
 
-  .bd-cancel:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .bd-cancel:hover { background: #f8fafc; border-color: #94a3b8; color: #0f172a; }
 
   .bd-save {
     background: #F5B81F;
     color: #ffffff;
     border: 1px solid #d9a21b;
+    box-shadow: 0 1px 2px rgba(245, 184, 31, .25);
   }
 
   .bd-save:hover { background: #e0a91b; }
+
+  .bd-save.salida {
+    background: #DC2626;
+    color: #ffffff;
+    border-color: #B91C1C;
+    box-shadow: 0 1px 2px rgba(220, 38, 38, .25);
+  }
+  .bd-save.salida:hover { background: #B91C1C; }
 
   @media (max-width: 560px) {
     .bd-form-grid { grid-template-columns: 1fr; }
@@ -480,22 +598,20 @@
 
 <div class="inv-layout">
 
-  <!-- =========================================================
-       TARJETA SUPERIOR (CABECERA DE LA PÁGINA)
-       ========================================================= -->
+  <!-- TARJETA SUPERIOR (CABECERA DE LA PÁGINA) -->
   <header class="inv-page-header">
     <div class="inv-title-box">
+      <p class="inv-eyebrow">Control y seguimiento · SIRAE PAE</p>
       <h1 class="inv-page-title">Inventario Actual</h1>
       <p class="inv-page-subtitle">Insumos, marcas y stock disponible por sede educativa.</p>
     </div>
+
+    <span class="inv-header-pill">
+      {{ inventarioFiltrado.length }} {{ inventarioFiltrado.length === 1 ? 'insumo' : 'insumos' }}
+    </span>
   </header>
 
-
-
-
-  <!-- =========================================================
-       CARD PRINCIPAL: BUSCADOR + TABLA
-       ========================================================= -->
+  <!-- CARD PRINCIPAL: BUSCADOR + TABLA -->
   <main class="inv-card">
 
     <div class="inv-card-top">
@@ -534,6 +650,7 @@
             <th>Categoría</th>
             <th>Marca</th>
             <th>Cant. Actual</th>
+            <th>Estado</th>
             <th>Unidad</th>
             <th style="text-align: right;">Acciones</th>
           </tr>
@@ -554,27 +671,34 @@
             </td>
 
             <!-- Marca -->
-            <td style="color: #475569;">{{ item.marca_ingrediente || 'N/A' }}</td>
+            <td>
+              <span class="inv-brand-text" [class.empty]="!item.marca_ingrediente">
+                {{ item.marca_ingrediente || 'N/A' }}
+              </span>
+            </td>
 
             <!-- Cantidad actual -->
             <td>
-              <div class="inv-stock-cell">
-                <span
-                  class="inv-stock-badge"
-                  [ngClass]="obtenerEstadoStock(item).clase"
-                >
-                  <span class="inv-stock-dot"></span>
-                  <span>{{ item.cantidad_actual }}</span>
-                  <span style="font-size: 10.5px; opacity: 0.9;">({{ obtenerEstadoStock(item).texto }})</span>
-                </span>
-                <span class="inv-stock-min" [class.low]="item.cantidad_actual <= item.stock_minimo">
-                  {{ item.cantidad_actual <= item.stock_minimo ? 'Stock bajo · mín. ' : 'Mín. ' }}{{ item.stock_minimo }}
-                </span>
-              </div>
+              <span class="inv-qty-value" [class.low]="item.cantidad_actual <= item.stock_minimo">
+                {{ item.cantidad_actual }}
+              </span>
+            </td>
+
+            <!-- Estado -->
+            <td>
+              <span
+                class="inv-stock-badge"
+                [ngClass]="obtenerEstadoStock(item).clase"
+              >
+                <span class="inv-stock-dot"></span>
+                <span>{{ obtenerEstadoStock(item).texto }}</span>
+              </span>
             </td>
 
             <!-- Unidad -->
-            <td style="color: #475569;">{{ item.nombre_unidad }}</td>
+            <td>
+              <span class="inv-unit-text">{{ item.nombre_unidad }}</span>
+            </td>
 
             <!-- Acciones -->
             <td style="text-align: right; white-space: nowrap;">
@@ -602,11 +726,19 @@
 
           <!-- Sin resultados -->
           <tr *ngIf="inventarioFiltrado.length === 0">
-            <td colspan="6">
+            <td colspan="7">
               <div class="inv-empty-state">
                 <span class="material-symbols-outlined inv-empty-icon">inbox</span>
                 <span style="font-weight: 700; color: #0f172a;">No hay registros disponibles</span>
                 <span style="font-size: 12px;">No se encontraron insumos con la búsqueda actual.</span>
+                <button
+                  *ngIf="filtroBusqueda"
+                  type="button"
+                  class="inv-btn-clear-empty"
+                  (click)="filtroBusqueda = ''"
+                >
+                  Limpiar búsqueda
+                </button>
               </div>
             </td>
           </tr>
@@ -617,16 +749,13 @@
 
     <!-- Pie informativo -->
     <div class="inv-footer">
-      <span>Mostrando {{ inventarioFiltrado.length }} {{ inventarioFiltrado.length === 1 ? 'insumo' : 'insumos' }}</span>
+      <span>Mostrando <strong>{{ inventarioFiltrado.length }}</strong> {{ inventarioFiltrado.length === 1 ? 'insumo' : 'insumos' }}</span>
       <span>SIRAE PAE &bull; Control Institucional</span>
     </div>
 
   </main>
 
-
-  <!-- =========================================================
-       MODAL PRINCIPAL (NUEVO/EDITAR Y MOVIMIENTOS) — sin cambios de flujo
-       ========================================================= -->
+  <!-- MODAL PRINCIPAL (NUEVO / EDITAR Y MOVIMIENTOS) -->
   <div class="bd-modal-overlay" *ngIf="mostrarFormulario" (click)="cerrarFormulario()">
     <form class="bd-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
 
@@ -634,86 +763,94 @@
         <div>
           <span class="bd-modal-eyebrow">{{ modalTipo === 'ENTRADA' ? 'INGRESO' : (modalTipo === 'SALIDA' ? 'DESCUENTO' : 'INVENTARIO') }}</span>
           <h2>{{ modalTipo === 'ENTRADA' ? 'Registrar Entrada' : (modalTipo === 'SALIDA' ? 'Registrar Salida' : (modoEdicion ? 'Editar Registro' : 'Nuevo Insumo')) }}</h2>
+          <p class="bd-modal-subtitle" *ngIf="modalTipo === 'INSUMO'">Completa los datos del insumo en el inventario.</p>
+          <p class="bd-modal-subtitle" *ngIf="modalTipo !== 'INSUMO'">Completa los datos del movimiento de stock.</p>
         </div>
-        <button type="button" class="bd-modal-close" (click)="cerrarFormulario()">
+        <button type="button" class="bd-modal-close" (click)="cerrarFormulario()" title="Cerrar">
           <span class="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
       </div>
 
       <div class="bd-modal-body">
-        <p class="bd-modal-description" *ngIf="modalTipo === 'INSUMO'">Completa los datos del insumo en el inventario.</p>
-        <p class="bd-modal-description" *ngIf="modalTipo !== 'INSUMO'">Completa los datos del movimiento de stock.</p>
+        <div class="bd-form-surface">
+          <div class="bd-form-grid">
 
-        <div class="bd-form-grid">
-          <!-- Formulario Insumo -->
-          <ng-container *ngIf="modalTipo === 'INSUMO'">
-            <div class="bd-form-group" style="grid-column: 1 / -1">
-              <label>Ingrediente / Insumo <span style="color: #ef4444">*</span></label>
-              <app-custom-select
-                [options]="ingredientesDisponibles"
-                valueField="id_ingrediente"
-                labelField="nombre_ingrediente"
-                placeholder="Seleccione ingrediente..."
-                name="id_ingrediente"
-                [required]="true"
-                [(ngModel)]="itemForm.id_ingrediente"
-              ></app-custom-select>
-            </div>
+            <!-- Formulario Insumo -->
+            <ng-container *ngIf="modalTipo === 'INSUMO'">
+              <div class="bd-form-group full">
+                <label>Ingrediente / Insumo <span style="color: #ef4444">*</span></label>
+                <app-custom-select
+                  [options]="ingredientesDisponibles"
+                  valueField="id_ingrediente"
+                  labelField="nombre_ingrediente"
+                  placeholder="Seleccione ingrediente..."
+                  name="id_ingrediente"
+                  [required]="true"
+                  [(ngModel)]="itemForm.id_ingrediente"
+                ></app-custom-select>
+              </div>
 
-            <div class="bd-form-group">
-              <label>Cantidad Actual</label>
-              <input class="bd-input" type="number" [(ngModel)]="itemForm.cantidad_actual" name="cantidad_actual">
-            </div>
+              <div class="bd-form-group full">
+                <label>Unidad</label>
+                <app-custom-select
+                  [options]="unidadesMedidaOpciones"
+                  valueField="id_unidad_medida"
+                  labelField="label"
+                  placeholder="Seleccione unidad..."
+                  name="id_unidad_medida"
+                  [(ngModel)]="itemForm.id_unidad_medida"
+                ></app-custom-select>
+              </div>
 
-            <div class="bd-form-group">
-              <label>Unidad</label>
-              <app-custom-select
-                [options]="unidadesMedidaOpciones"
-                valueField="id_unidad_medida"
-                labelField="label"
-                placeholder="Seleccione unidad..."
-                name="id_unidad_medida"
-                [(ngModel)]="itemForm.id_unidad_medida"
-              ></app-custom-select>
-            </div>
+              <div class="bd-form-group">
+                <label>Cantidad Actual</label>
+                <input class="bd-input" type="number" [(ngModel)]="itemForm.cantidad_actual" name="cantidad_actual" placeholder="0.00">
+              </div>
 
-            <div class="bd-form-group">
-              <label>Stock Mínimo</label>
-              <input class="bd-input" type="number" [(ngModel)]="itemForm.stock_minimo" name="stock_minimo">
-            </div>
-          </ng-container>
+              <div class="bd-form-group">
+                <label>Stock Mínimo</label>
+                <input class="bd-input" type="number" [(ngModel)]="itemForm.stock_minimo" name="stock_minimo" placeholder="0.00">
+              </div>
+            </ng-container>
 
-          <!-- Formulario Movimiento -->
-          <ng-container *ngIf="modalTipo === 'ENTRADA' || modalTipo === 'SALIDA'">
-            <div class="bd-form-group" style="grid-column: 1 / -1">
-              <label>Ingrediente <span style="color: #ef4444">*</span></label>
-              <app-custom-select
-                [options]="ingredientesDisponibles"
-                valueField="id_ingrediente"
-                labelField="nombre_ingrediente"
-                placeholder="Seleccione ingrediente..."
-                name="mov_ingrediente"
-                [required]="true"
-                [(ngModel)]="movimientoForm.id_ingrediente"
-              ></app-custom-select>
-            </div>
+            <!-- Formulario Movimiento -->
+            <ng-container *ngIf="modalTipo === 'ENTRADA' || modalTipo === 'SALIDA'">
+              <div class="bd-form-group full">
+                <label>Ingrediente <span style="color: #ef4444">*</span></label>
+                <app-custom-select
+                  [options]="ingredientesDisponibles"
+                  valueField="id_ingrediente"
+                  labelField="nombre_ingrediente"
+                  placeholder="Seleccione ingrediente..."
+                  name="mov_ingrediente"
+                  [required]="true"
+                  [(ngModel)]="movimientoForm.id_ingrediente"
+                ></app-custom-select>
+              </div>
 
-            <div class="bd-form-group" style="grid-column: 1 / -1">
-              <label>Cantidad a {{ modalTipo === 'ENTRADA' ? 'ingresar' : 'retirar' }} <span style="color: #ef4444">*</span></label>
-              <input class="bd-input" type="number" min="0.01" step="any" [(ngModel)]="movimientoForm.cantidad" name="mov_cantidad" required>
-            </div>
+              <div class="bd-form-group full">
+                <label>Cantidad a {{ modalTipo === 'ENTRADA' ? 'ingresar' : 'retirar' }} <span style="color: #ef4444">*</span></label>
+                <input class="bd-input" type="number" min="0.01" step="any" [(ngModel)]="movimientoForm.cantidad" name="mov_cantidad" placeholder="0.00" required>
+              </div>
 
-            <div class="bd-form-group" style="grid-column: 1 / -1">
-              <label>Observaciones</label>
-              <textarea class="bd-input" rows="2" [(ngModel)]="movimientoForm.observaciones" name="mov_observaciones" placeholder="Motivo, lote, etc."></textarea>
-            </div>
-          </ng-container>
+              <div class="bd-form-group full">
+                <label>Observaciones</label>
+                <textarea class="bd-input" rows="2" [(ngModel)]="movimientoForm.observaciones" name="mov_observaciones" placeholder="Motivo, lote, etc."></textarea>
+              </div>
+            </ng-container>
+
+          </div>
         </div>
       </div>
 
       <div class="bd-modal-footer">
         <button type="button" class="bd-cancel" (click)="cerrarFormulario()">Cancelar</button>
-        <button type="button" class="bd-save" (click)="guardarInventario()" [style.background]="modalTipo === 'ENTRADA' ? '#F5B81F' : (modalTipo === 'SALIDA' ? '#fca5a5' : '')" [style.color]="modalTipo === 'ENTRADA' ? '#ffffff' : (modalTipo === 'SALIDA' ? '#7f1d1d' : '')">
+        <button
+          type="button"
+          class="bd-save"
+          [class.salida]="modalTipo === 'SALIDA'"
+          (click)="guardarInventario()"
+        >
           {{ modalTipo === 'ENTRADA' || modalTipo === 'SALIDA' ? 'Confirmar' : (modoEdicion ? 'Actualizar' : 'Guardar') }}
         </button>
       </div>

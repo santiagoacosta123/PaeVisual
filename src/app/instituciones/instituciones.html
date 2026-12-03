@@ -2,46 +2,58 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;800&display=swap');
 
 /* =====================================================================
-   SIRAE · Instituciones y Sedes — Amarillo #F5B81F + Verde #2B5424
+   SIRAE · Instituciones y Sedes — Diseño limpio y organizado
    ===================================================================== */
 .fx-roboto, .fx-roboto *:not(.material-symbols-outlined) {
   font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif;
 }
 .fx-roboto {
   --a: #F5B81F;
+  --a-hover: #E2A714;
   --a-light: #FFCB4D;
-  --a-dark: #B87A00;
+  --a-dark: #92400E;
   --a-soft: #FFF8E6;
-  --a-mid: #FFE9A8;
-  --g: #2B5424;
-  --g-soft: #E8F7EE;
-  --g-border: #BFE7CE;
+  --a-mid: #FDE68A;
+  --g: #15803D;
+  --g-soft: #ECFDF5;
+  --g-border: #BBF7D0;
   --ink: #0F172A;
+  --ink-mid: #334155;
   --mute: #64748B;
-  --line: #E7EAF0;
-  --amber-line: #F5B81F;
-  --shadow-sm: 0 2px 10px rgba(15, 23, 42, .05);
-  --shadow-card: 0 6px 20px -10px rgba(15, 23, 42, .12), 0 2px 8px -4px rgba(184, 122, 0, .08);
-  --shadow-a: 0 12px 28px -10px rgba(244, 180, 31, .55);
+  --line: #E2E8F0;
+  --line-soft: #F1F5F9;
+  --surface: #FFFFFF;
+  --surface-soft: #F8FAFC;
+  --shadow-sm: 0 2px 10px -2px rgba(15, 23, 42, .05);
+  --shadow-card: 0 6px 20px -10px rgba(15, 23, 42, .10);
+  --shadow-hover: 0 18px 32px -14px rgba(15, 23, 42, .14), 0 4px 12px -4px rgba(245, 184, 31, .22);
 }
 
-.ico-naranja { background: linear-gradient(135deg, var(--a-light) 0%, var(--a) 100%); color: #2B1D00; }
-.ico-suave { background: var(--a-soft); color: var(--a-dark); border: 1px solid #F5E4B2; }
+.ico-naranja {
+  background: linear-gradient(135deg, var(--a-light) 0%, var(--a) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px -8px rgba(245, 184, 31, .65);
+}
+.ico-suave {
+  background: var(--a-soft);
+  color: var(--a-dark);
+  border: 1px solid var(--a-mid);
+}
 
-.fx-up { animation: fxUp .42s cubic-bezier(.22, 1, .36, 1) both; }
-@keyframes fxUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.fx-up { animation: fxUp .38s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes fxUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* ---------- Portada "Sedes de la institución" (banner con foto de fondo) ---------- */
+/* ---------- Portada "Sedes de la institución" ---------- */
 .ms-hero {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   display: flex;
   align-items: center;
-  min-height: 130px;
+  min-height: 148px;
   border-radius: 20px;
-  background: #1E293B;
-  box-shadow: 0 14px 30px -22px rgba(15, 23, 42, .55);
+  background: #172536;
+  box-shadow: 0 14px 30px -16px rgba(15, 23, 42, .45);
 }
 .ms-hero-foto {
   position: absolute;
@@ -61,17 +73,21 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgba(15, 23, 42, .78) 0%, rgba(15, 23, 42, .55) 55%, rgba(15, 23, 42, .3) 100%);
+  background: linear-gradient(90deg, rgba(15, 23, 42, .86) 0%, rgba(15, 23, 42, .58) 54%, rgba(15, 23, 42, .22) 100%);
 }
 .ms-hero-body {
   min-width: 0;
   width: 100%;
-  padding: 22px 28px;
+  padding: 24px 28px;
 }
 .ms-hero-eyebrow {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 10.5px;
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .22);
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -79,7 +95,7 @@
 }
 .ms-hero-tit {
   margin: 0;
-  font-size: clamp(22px, 2.6vw, 32px);
+  font-size: clamp(22px, 2.6vw, 31px);
   font-weight: 800;
   letter-spacing: -.03em;
   line-height: 1.08;
@@ -90,7 +106,7 @@
   font-size: 13.5px;
   font-weight: 500;
   line-height: 1.35;
-  color: rgba(255, 255, 255, .92);
+  color: rgba(255, 255, 255, .90);
   overflow-wrap: anywhere;
 }
 .ms-chip {
@@ -99,19 +115,17 @@
   gap: 7px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .92);
-  border: 1px solid #F0D98A;
-  backdrop-filter: blur(6px);
-  font-size: 12.5px;
+  background: var(--a-soft);
+  border: 1px solid var(--a-mid);
+  font-size: 12px;
   font-weight: 800;
-  color: #6B4800;
+  color: var(--a-dark);
   white-space: nowrap;
-  box-shadow: var(--shadow-sm);
 }
-.ms-chip .material-symbols-outlined { font-size: 17px; color: var(--a-dark); }
+.ms-chip .material-symbols-outlined { font-size: 16px; color: var(--a-dark); }
 
 @media (max-width: 860px) {
-  .ms-hero-body { padding: 18px 18px; }
+  .ms-hero-body { padding: 18px; }
 }
 
 /* ---------- Datos de la institución ---------- */
@@ -126,17 +140,17 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  padding: 14px 18px;
-  border-radius: 18px;
-  background: #FFFFFF;
-  border: 1px solid var(--amber-line);
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--a);
   box-shadow: var(--shadow-sm);
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  transition: transform .18s ease, box-shadow .18s ease;
 }
 .ms-info-item:hover {
   transform: translateY(-2px);
-  border-color: #EBC968;
-  box-shadow: 0 12px 24px -16px rgba(244, 180, 31, .5);
+  box-shadow: var(--shadow-card);
 }
 .ms-info dt {
   margin: 0;
@@ -177,21 +191,21 @@
   gap: 12px;
   margin-bottom: 20px;
   padding: 12px 14px;
-  border-radius: 20px;
-  background: #FFFFFF;
-  border: 1px solid var(--amber-line);
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
 }
 .ms-input {
   width: 100%;
   min-height: 42px;
   border-radius: 12px;
-  border: 1.5px solid var(--line);
-  background: #FAF9F5;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
   padding: 0 16px 0 44px;
   font-size: 13.5px;
   font-weight: 500;
-  color: #1E293B;
+  color: var(--ink);
   outline: none;
   transition: border-color .15s, box-shadow .15s, background .15s;
 }
@@ -199,16 +213,16 @@
 .ms-input:focus {
   background: #FFFFFF;
   border-color: var(--a);
-  box-shadow: 0 0 0 4px rgba(244, 180, 31, .18);
+  box-shadow: 0 0 0 3.5px rgba(245, 184, 31, .16);
 }
 .ms-count-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 7px 13px;
   border-radius: 999px;
   background: var(--a-soft);
-  border: 1px solid #F3E1AC;
+  border: 1px solid var(--a-mid);
   color: var(--a-dark);
   font-size: 12px;
   font-weight: 800;
@@ -218,8 +232,8 @@
 /* ---------- Tarjeta de sede ---------- */
 .ms-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
 }
 .ms-card {
   position: relative;
@@ -227,39 +241,39 @@
   flex-direction: column;
   overflow: hidden;
   cursor: pointer;
-  border-radius: 22px;
-  background: #FFFFFF;
-  border: 1.5px solid var(--amber-line);
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow-card);
-  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
 .ms-card:hover {
   transform: translateY(-4px);
-  border-color: #EBC968;
-  box-shadow: 0 22px 38px -18px rgba(244, 180, 31, .52);
+  border-color: var(--a);
+  box-shadow: var(--shadow-hover);
 }
 .ms-card:focus-within { border-color: var(--a); }
 .ms-card-foto {
   position: relative;
   height: 168px;
   overflow: hidden;
-  background: #F3F5F8;
-  border-bottom: 3px solid var(--a-mid);
+  background: var(--surface-soft);
+  border-bottom: 2px solid var(--line-soft);
 }
 .ms-card-foto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform .5s ease;
+  transition: transform .45s ease;
 }
-.ms-card:hover .ms-card-foto img { transform: scale(1.06); }
+.ms-card:hover .ms-card-foto img { transform: scale(1.05); }
 .ms-card-foto::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(15, 23, 42, .05) 0%, rgba(15, 23, 42, 0) 45%, rgba(15, 23, 42, .56) 100%);
+  background: linear-gradient(180deg, rgba(15, 23, 42, .05) 0%, rgba(15, 23, 42, 0) 48%, rgba(15, 23, 42, .52) 100%);
 }
 .ms-dane {
   position: absolute;
@@ -269,15 +283,14 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .94);
+  background: rgba(255, 255, 255, .95);
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(244, 180, 31, .35);
-  color: #3B2A00;
+  color: var(--ink);
   font-size: 11px;
   font-weight: 800;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .16);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .14);
 }
 .ms-dane .material-symbols-outlined { font-size: 14px; color: var(--a-dark); }
 .ms-foto-estado {
@@ -293,10 +306,10 @@
   backdrop-filter: blur(6px);
   font-size: 11.5px;
   font-weight: 800;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, .14);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .12);
 }
 .ms-foto-estado.ok {
-  background: rgba(232, 247, 238, .95);
+  background: rgba(236, 253, 245, .95);
   border: 1px solid var(--g-border);
   color: var(--g);
 }
@@ -309,7 +322,7 @@
 }
 .ms-nombre {
   margin: 0;
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -.015em;
@@ -338,37 +351,37 @@
   line-height: 1.45;
   color: var(--mute);
 }
-.ms-dir .material-symbols-outlined { font-size: 17px; color: var(--a-dark); flex-shrink: 0; margin-top: 1px; }
+.ms-dir .material-symbols-outlined { font-size: 16px; color: var(--a-dark); flex-shrink: 0; margin-top: 2px; }
 
-/* Botón: fondo ámbar sólido + letras blancas */
+/* Botón principal de acción */
 .ms-cta {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
   margin-top: auto;
   padding: 0 14px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   cursor: pointer;
-  background: #F5B81F;
+  background: var(--a);
   color: #FFFFFF;
   font-size: 13.5px;
   font-weight: 800;
-  box-shadow: 0 8px 18px -8px rgba(245, 184, 31, .75);
+  box-shadow: 0 6px 14px -6px rgba(245, 184, 31, .65);
   transition: background .15s, box-shadow .15s, transform .15s;
 }
 .ms-cta:hover {
-  background: #E2A714;
+  background: var(--a-hover);
   transform: translateY(-1px);
-  box-shadow: 0 12px 22px -10px rgba(245, 184, 31, .95);
+  box-shadow: 0 10px 18px -8px rgba(245, 184, 31, .8);
 }
 
 .fx-roboto button:focus-visible,
 .fx-roboto input:focus-visible,
 .fx-roboto select:focus-visible {
-  outline: 2px solid #9A6500;
+  outline: 2px solid var(--a-dark);
   outline-offset: 2px;
 }
 
@@ -380,19 +393,19 @@
   gap: 12px;
   text-align: center;
   padding: 52px 24px;
-  border-radius: 24px;
-  background: #FFFFFF;
-  border: 2px dashed #EEDDA5;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1.5px dashed var(--line);
 }
 .ms-vacio-ico {
-  width: 66px;
-  height: 66px;
+  width: 64px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--a-soft);
-  border: 1px solid #F3E1AC;
+  border: 1px solid var(--a-mid);
   color: var(--a-dark);
 }
 .ms-btn-p {
@@ -400,32 +413,32 @@
   align-items: center;
   gap: 6px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 12px;
   padding: 10px 18px;
   cursor: pointer;
-  background: linear-gradient(135deg, var(--a-light), var(--a));
-  color: #2B1D00;
+  background: var(--a);
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 800;
-  box-shadow: 0 8px 18px -10px rgba(244, 180, 31, .8);
-  transition: filter .15s, transform .15s;
+  box-shadow: 0 6px 14px -6px rgba(245, 184, 31, .65);
+  transition: background .15s, transform .15s;
 }
-.ms-btn-p:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.ms-btn-p:hover { background: var(--a-hover); transform: translateY(-1px); }
 .ms-btn-s {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 999px;
+  border-radius: 12px;
   padding: 10px 18px;
   cursor: pointer;
-  border: 1.5px solid #E2E8F0;
-  background: #FFFFFF;
-  color: #334155;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-mid);
   font-size: 13px;
   font-weight: 700;
   transition: background .15s, border-color .15s;
 }
-.ms-btn-s:hover { background: #F8FAFC; border-color: #CBD5E1; }
+.ms-btn-s:hover { background: var(--surface-soft); border-color: #CBD5E1; }
 
 /* ---------- Selección de institución ---------- */
 .ms-inst-head {
@@ -434,11 +447,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
   padding: 18px 22px;
-  border-radius: 20px;
-  border: 1px solid #F2E3B5;
-  background: linear-gradient(115deg, #FFFDF7 0%, #FFF8E6 100%);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(115deg, #FFFFFF 0%, #FFFDF7 65%, var(--a-soft) 100%);
 }
 .ms-inst {
   display: flex;
@@ -448,16 +461,16 @@
   padding: 16px 18px;
   cursor: pointer;
   text-align: left;
-  border-radius: 20px;
-  background: #FFFFFF;
-  border: 1.5px solid var(--amber-line);
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
-  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 .ms-inst:hover {
   transform: translateY(-3px);
-  border-color: #EBC968;
-  box-shadow: 0 18px 32px -18px rgba(244, 180, 31, .55);
+  border-color: var(--a);
+  box-shadow: var(--shadow-hover);
 }
 .ms-inst .go {
   margin-left: auto;
@@ -467,15 +480,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #FAF8F2;
-  color: #94A3B8;
+  background: var(--surface-soft);
+  color: var(--mute);
   flex-shrink: 0;
   transition: transform .2s ease, background .2s ease, color .2s ease;
 }
 .ms-inst:hover .go {
   transform: translateX(3px);
-  background: var(--a-soft);
-  color: var(--a-dark);
+  background: var(--a);
+  color: #FFFFFF;
 }
 
 /* ---------- Detalle ---------- */
@@ -484,17 +497,23 @@
   align-items: center;
   gap: 4px;
   margin-bottom: 16px;
-  padding: 7px 15px 7px 9px;
-  border: 1px solid #F3E1AC;
+  padding: 7px 14px 7px 9px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--a-soft);
-  color: #7A5200;
+  background: var(--surface);
+  color: var(--ink-mid);
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
-  transition: background .15s, transform .15s;
+  box-shadow: var(--shadow-sm);
+  transition: background .15s, border-color .15s, color .15s, transform .15s;
 }
-.ms-back:hover { background: var(--a-mid); transform: translateX(-2px); }
+.ms-back:hover {
+  background: var(--a-soft);
+  border-color: var(--a-mid);
+  color: var(--a-dark);
+  transform: translateX(-2px);
+}
 
 .ms-det-head {
   position: relative;
@@ -505,10 +524,10 @@
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 24px;
-  padding: 24px;
-  border-radius: 24px;
-  background: linear-gradient(115deg, #FFFFFF 0%, #FFFDF6 62%, #FFF6DA 100%);
-  border: 1px solid var(--amber-line);
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #FFFFFF 0%, #FFFDF6 65%, #FFF8E6 100%);
+  border: 1px solid var(--line);
   border-top: 4px solid var(--a);
   box-shadow: var(--shadow-sm);
 }
@@ -517,10 +536,10 @@
   align-items: center;
   gap: 5px;
   padding: 5px 11px;
-  border-radius: 10px;
-  background: #FFFFFF;
-  border: 1px solid #EFE4C4;
-  color: #475569;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-mid);
   font-size: 12px;
   font-weight: 600;
 }
@@ -531,30 +550,30 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 20px;
-  border-radius: 22px;
-  background: #FFFFFF;
-  border: 1.5px solid var(--amber-line);
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow-card);
-  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
 .ms-card2:hover {
-  transform: translateY(-4px);
-  border-color: #EBC968;
-  box-shadow: 0 22px 38px -18px rgba(244, 180, 31, .52);
+  transform: translateY(-3px);
+  border-color: var(--a);
+  box-shadow: var(--shadow-hover);
 }
 .ms-card2.ms-card-sel {
   border-color: var(--a);
-  box-shadow: 0 0 0 4px rgba(244, 180, 31, .18), 0 14px 30px -18px rgba(244, 180, 31, .58);
+  box-shadow: 0 0 0 3px rgba(245, 184, 31, .20), var(--shadow-card);
 }
 .ms-datos {
   display: flex;
   flex-direction: column;
   gap: 9px;
   margin-top: 14px;
-  padding: 14px;
-  border-radius: 16px;
-  background: #FAFAF7;
-  border: 1px solid #F1EBD6;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-soft);
 }
 .ms-dato {
   display: flex;
@@ -562,40 +581,18 @@
   justify-content: space-between;
   gap: 10px;
   font-size: 12.5px;
-  padding-bottom: 6px;
-  border-bottom: 1px dashed #ECE5CE;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed var(--line);
 }
 .ms-dato:last-child { padding-bottom: 0; border-bottom: 0; }
-.ms-dato span:first-child { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: #94A3B8; }
+.ms-dato span:first-child { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--mute); }
 .ms-dato span:first-child .material-symbols-outlined { font-size: 16px; color: var(--a-dark); }
-.ms-dato span:last-child { font-weight: 700; color: #334155; text-align: right; }
+.ms-dato span:last-child { font-weight: 700; color: var(--ink-mid); text-align: right; }
 
 @media (prefers-reduced-motion: reduce) {
   .fx-up { animation: none; }
   .ms-card, .ms-card2, .ms-inst, .ms-info-item, .ms-card-foto img { transition: none; }
   .ms-card:hover, .ms-card2:hover, .ms-inst:hover, .ms-info-item:hover { transform: none; }
-}
-/* ===== Todo lo amarillo: #F5B81F con letras blancas ===== */
-.ico-naranja,
-.ico-suave,
-.ms-chip,
-.ms-count-badge,
-.ms-btn-p,
-.ms-back,
-.ms-vacio-ico,
-.ms-inst:hover .go {
-  background: #F5B81F;
-  border-color: #F5B81F;
-  color: #FFFFFF;
-}
-.ico-suave { border: 1px solid #F5B81F; }
-.ms-chip .material-symbols-outlined { color: #FFFFFF; }
-.ms-hero-eyebrow { color: #F5B81F; }
-.ms-btn-p:hover,
-.ms-back:hover {
-  background: #E2A714;
-  border-color: #E2A714;
-  filter: none;
 }
 </style>
 
@@ -605,10 +602,10 @@
   <!--  SELECCIÓN DE INSTITUCIÓN                             -->
   <!-- ===================================================== -->
   <section *ngIf="!seleccionada && !institucionActiva && puedeSeleccionarInstitucion"
-    class="w-full rounded-[26px] border border-[#F1E6C3] bg-white p-5 shadow-sm sm:p-7">
+    class="w-full rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
     <header class="ms-inst-head">
       <div class="flex items-center gap-4">
-        <span class="ico-naranja flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl shadow-md" aria-hidden="true">
+        <span class="ico-naranja flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
           <span class="material-symbols-outlined text-[28px]">apartment</span>
         </span>
         <div>
@@ -622,8 +619,14 @@
       </span>
     </header>
 
-    <div *ngIf="cargando" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-live="polite">
-      <div *ngFor="let n of [1, 2, 3]" class="h-[86px] animate-pulse rounded-[20px] bg-slate-100"></div>
+    <div *ngIf="cargando" class="space-y-4" aria-live="polite">
+      <app-sirae-loader
+        titulo="Cargando instituciones..."
+        subtitulo="Consultando establecimientos educativos asignados">
+      </app-sirae-loader>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+        <div *ngFor="let n of [1, 2, 3]" class="h-[86px] animate-pulse rounded-[18px] bg-slate-100"></div>
+      </div>
     </div>
 
     <div *ngIf="errorInstituciones" class="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700" role="alert">
@@ -644,11 +647,11 @@
         class="ms-inst fx-up"
         [style.animation-delay]="(i % 12) * 45 + 'ms'">
         <span class="ico-suave flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
-          <span class="material-symbols-outlined text-[26px]">apartment</span>
+          <span class="material-symbols-outlined text-[24px]">apartment</span>
         </span>
         <span class="min-w-0 flex-1">
           <span class="block truncate text-[15px] font-extrabold text-slate-900">{{ institucion.nombre_institucion }}</span>
-          <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-[#F5B81F] px-2.5 py-0.5 text-[11.5px] font-bold text-white">
+          <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-[#FFF8E6] border border-[#FDE68A] px-2.5 py-0.5 text-[11.5px] font-bold text-[#92400E]">
             <span class="material-symbols-outlined text-[14px]">domain</span>
             {{ institucion.sedes?.length ?? 0 }} {{ (institucion.sedes?.length ?? 0) === 1 ? 'sede' : 'sedes' }}
           </span>
@@ -660,11 +663,10 @@
 
   <!-- ===================================================== -->
   <!--  LISTA: SEDES DE LA INSTITUCIÓN SELECCIONADA         -->
-  <!--  (no se muestra si la institución no maneja sedes)    -->
   <!-- ===================================================== -->
   <section *ngIf="!seleccionada && institucionActiva as institucion" class="mis-sedes w-full" aria-labelledby="titulo-mis-sedes">
 
-    <!-- Portada (banner con foto de fondo, sin iconos ni contador) -->
+    <!-- Portada -->
     <header class="ms-hero mb-5">
       <div class="ms-hero-foto" aria-hidden="true">
         <img [src]="imagenInstitucion(institucion, 0) || '/instuucion.png'" alt="" fetchpriority="high" />
@@ -677,7 +679,7 @@
       </div>
     </header>
 
-    <!-- Datos de la institución activa (sin iconos) -->
+    <!-- Datos de la institución activa -->
     <ng-container *ngFor="let asignado of [$any(institucion).administrador_asignado]">
       <ng-container *ngIf="{
         administrador: asignado?.nombre_completo || asignado?.full_name ||
@@ -691,7 +693,7 @@
             <dt>Estado</dt>
             <dd>
               <span class="ms-estado-pill" [ngClass]="estado === 'ACTIVO' ? 'ok' : 'bg-slate-100 text-slate-700'">
-                <span [class.bg-[#2B5424]]="estado === 'ACTIVO'" [class.bg-slate-400]="estado !== 'ACTIVO'"
+                <span [class.bg-[#15803D]]="estado === 'ACTIVO'" [class.bg-slate-400]="estado !== 'ACTIVO'"
                   class="h-2 w-2 rounded-full" aria-hidden="true"></span>
                 {{ estado === 'ACTIVO' ? 'Activo' : (estado === 'INACTIVO' ? 'Inactivo' : estado) }}
               </span>
@@ -714,11 +716,11 @@
       </ng-container>
     </ng-container>
 
-    <!-- Buscador (filtro de estado eliminado) -->
+    <!-- Buscador -->
     <div class="sedes-controles ms-controles">
       <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
         <div class="relative w-full sm:max-w-md sm:flex-1">
-          <span class="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-[#B87A00]">search</span>
+          <span class="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-[#92400E]">search</span>
           <input type="search" [(ngModel)]="textoBusqueda" placeholder="Buscar por nombre, código DANE o dirección" autocomplete="off"
             aria-label="Buscar sede" class="ms-input" />
         </div>
@@ -728,14 +730,20 @@
       </span>
     </div>
 
-    <!-- Carga inicial (esqueletos) -->
-    <div *ngIf="cargando && sedes.length === 0" class="ms-grid" aria-live="polite">
-      <div *ngFor="let n of [1, 2, 3]" class="overflow-hidden rounded-[22px] border border-[#F1E6C3] bg-white">
-        <div class="h-[168px] animate-pulse bg-slate-100"></div>
-        <div class="space-y-3 p-5">
-          <div class="h-5 w-3/4 animate-pulse rounded-lg bg-slate-100"></div>
-          <div class="h-4 w-1/2 animate-pulse rounded-lg bg-slate-100"></div>
-          <div class="h-11 animate-pulse rounded-xl bg-slate-100"></div>
+    <!-- Carga inicial -->
+    <div *ngIf="cargando && sedes.length === 0" class="space-y-4" aria-live="polite">
+      <app-sirae-loader
+        titulo="Cargando sedes de la institución..."
+        subtitulo="Obteniendo sedes, códigos DANE y estado operativo">
+      </app-sirae-loader>
+      <div class="ms-grid" aria-hidden="true">
+        <div *ngFor="let n of [1, 2, 3]" class="overflow-hidden rounded-[20px] border border-slate-200 bg-white">
+          <div class="h-[168px] animate-pulse bg-slate-100"></div>
+          <div class="space-y-3 p-5">
+            <div class="h-5 w-3/4 animate-pulse rounded-lg bg-slate-100"></div>
+            <div class="h-4 w-1/2 animate-pulse rounded-lg bg-slate-100"></div>
+            <div class="h-11 animate-pulse rounded-xl bg-slate-100"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -811,21 +819,18 @@
   </section>
 
   <!-- ===================================================== -->
-  <!--  DETALLE DE UNA SEDE (o de la institución si no       -->
-  <!--  maneja sedes) — SOLO LECTURA                         -->
+  <!--  DETALLE DE UNA SEDE — SOLO LECTURA                   -->
   <!-- ===================================================== -->
   <section *ngIf="seleccionada as sede" class="w-full">
 
-    <!-- Volver: solo si la institución tiene lista de sedes -->
     <button *ngIf="!sinSedes" type="button" (click)="volver()" class="ms-back">
       <span class="material-symbols-outlined text-[20px]">chevron_left</span>
       Volver a mis sedes
     </button>
 
-    <!-- Encabezado de la institución -->
     <header class="ms-det-head">
       <div class="flex min-w-0 items-start gap-4">
-        <div class="ico-naranja flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl shadow-md">
+        <div class="ico-naranja flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl">
           <span class="material-symbols-outlined text-[32px]">school</span>
         </div>
         <div class="min-w-0">
@@ -866,7 +871,6 @@
       </span>
     </header>
 
-    <!-- Título de sección -->
     <div class="mb-5 flex items-center gap-3">
       <span class="ico-suave flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
         <span class="material-symbols-outlined text-[24px]">domain</span>
@@ -879,12 +883,16 @@
       </div>
     </div>
 
-    <!-- Indicador de carga -->
-    <div *ngIf="cargandoSedesInstitucion" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" aria-live="polite">
-      <div *ngFor="let n of [1, 2, 3]" class="h-[300px] animate-pulse rounded-[22px] bg-slate-100"></div>
+    <div *ngIf="cargandoSedesInstitucion" class="space-y-4" aria-live="polite">
+      <app-sirae-loader
+        titulo="Cargando sedes de la institución..."
+        subtitulo="Consultando información detallada de cada sede">
+      </app-sirae-loader>
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+        <div *ngFor="let n of [1, 2, 3]" class="h-[300px] animate-pulse rounded-[20px] bg-slate-100"></div>
+      </div>
     </div>
 
-    <!-- Sin sedes asociadas -->
     <div *ngIf="!cargandoSedesInstitucion && sedesDeInstitucion.length === 0" class="ms-vacio">
       <span class="ms-vacio-ico"><span class="material-symbols-outlined text-[34px]">domain_disabled</span></span>
       <h3 class="m-0 text-base font-extrabold text-slate-800">No se encontraron sedes para esta institución</h3>
@@ -893,7 +901,6 @@
       </p>
     </div>
 
-    <!-- Cuadrícula de sedes de la institución -->
     <div *ngIf="!cargandoSedesInstitucion && sedesDeInstitucion.length > 0"
       class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
       <article *ngFor="let s of sedesDeInstitucion; trackBy: trackSede; let i = index"
@@ -901,10 +908,9 @@
         [class.ms-card-sel]="s.id_sede === sede.id_sede"
         [style.animation-delay]="(i % 12) * 45 + 'ms'">
         <div>
-          <!-- Cabecera de la tarjeta -->
           <div class="flex items-start justify-between">
-            <div class="ico-suave flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm">
-              <span class="material-symbols-outlined text-[26px]">domain</span>
+            <div class="ico-suave flex h-12 w-12 items-center justify-center rounded-2xl">
+              <span class="material-symbols-outlined text-[24px]">domain</span>
             </div>
             <div class="flex items-center gap-1.5">
               <span *ngIf="s.id_sede === sede.id_sede"
@@ -917,16 +923,13 @@
             </div>
           </div>
 
-          <!-- Nombre de la sede -->
           <h3 class="m-0 mt-4 text-lg font-extrabold leading-tight text-slate-900">{{ s.nombre_sede }}</h3>
 
-          <!-- Institución a la que pertenece -->
           <p class="m-0 mt-1 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            <span class="material-symbols-outlined text-[16px] text-[#B87A00]">school</span>
+            <span class="material-symbols-outlined text-[16px] text-[#92400E]">school</span>
             <span class="truncate">{{ s.nombre_institucion || institucionSeleccionada?.nombre_institucion || 'Institución educativa' }}</span>
           </p>
 
-          <!-- Datos de la sede -->
           <div class="ms-datos">
             <div class="ms-dato">
               <span><span class="material-symbols-outlined">tag</span>Código DANE</span>
@@ -947,7 +950,6 @@
           </div>
         </div>
 
-        <!-- Botones de acción -->
         <div class="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
           <button type="button" (click)="seleccionarSede(s)" class="ms-btn-p flex-1 justify-center">
             <span class="material-symbols-outlined text-[18px]">location_on</span>

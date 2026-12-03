@@ -10,11 +10,12 @@ import {
   GradoAsistencia,
 } from '../services/asistencia-diaria.service';
 import { SweetAlertService } from '../sweet-alert.service';
+import { SiraeLoaderComponent } from '../shared';
 
 @Component({
   selector: 'app-asistencia-diaria',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiraeLoaderComponent],
   templateUrl: './asistencia-diaria.html',
 })
 export class AsistenciaDiariaComponent implements OnInit {

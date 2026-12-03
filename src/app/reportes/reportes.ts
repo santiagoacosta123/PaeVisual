@@ -24,6 +24,7 @@ import {
   etiquetaColumnaLegible,
   guardarBlobArchivo,
 } from './reportes-helpers';
+import { SiraeLoaderComponent } from '../shared';
 
 /** Una sede de la institución con los cupos de sus contratos vigentes */
 interface SedeBase {
@@ -98,7 +99,7 @@ const ETIQUETAS_ESTADO: Record<string, string> = {
 @Component({
   selector: 'app-reportes-consumo',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiraeLoaderComponent],
   templateUrl: './reportes.html',
   styleUrls: ['./reportes.css']
 })

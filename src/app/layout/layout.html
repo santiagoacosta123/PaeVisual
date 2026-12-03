@@ -1743,6 +1743,7 @@
 <!-- ================================================================= -->
 <ng-template #skeletonVistaGlobal>
   <div class="sirae-skeleton-panel" aria-busy="true" aria-label="Cargando información del sistema" [ngSwitch]="tipoSkeletonVista">
+    <app-sirae-loader [compacto]="true" titulo="Cargando vista..." subtitulo="Preparando la información en SIRAE"></app-sirae-loader>
 
     <!-- VARIANTE 1: DASHBOARD / INICIO (Banner + 4 KPIs + 2 Gráficas/Paneles) -->
     <ng-container *ngSwitchCase="'dashboard'">

@@ -1,443 +1,773 @@
 <style>
-/* =====================================================================
-   SIRAE · Gestión de Usuarios — Verde oscuro + Ámbar + Blanco
-   Mismo estilo que Stock Global / Banco de Datos.
-   Sin animaciones y con letras blancas en los botones principales.
-   ===================================================================== */
-.usuarios-layout {
-  --v-900: #1d3a18;
-  --v-800: #24471e;
-  --v-700: #2B5424;
-  --v-100: #eaf2e8;
-  --v-50:  #f3f8f1;
-  --a:     #F5B81F;
-  --a-btn: #F5B81F;
-  --a-dark:#7a5a0b;
-  --a-soft:#fdf3d7;
-  --ink:   #1c2a1a;
-  --mute:  #64748b;
-  --line:  #dfe7da;
-  --cream: #f7f7f0;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  width: 100%;
-  font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color: var(--ink);
-}
-.usuarios-layout * { box-sizing: border-box; }
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
 
-/* ---------- Cabecera (tarjeta verde compacta) ---------- */
-.usuarios-layout .us-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  padding: 18px 26px;
-  border-radius: 26px;
-  background: linear-gradient(120deg, var(--v-700) 0%, var(--v-900) 100%);
-  box-shadow: 0 14px 28px -22px rgba(29, 63, 27, .7);
-}
-.usuarios-layout .us-eyebrow {
-  display: block;
-  margin: 0 0 3px;
-  color: var(--a);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.usuarios-layout .us-title {
-  margin: 0;
-  color: #fff;
-  font-size: clamp(21px, 2.2vw, 26px);
-  font-weight: 800;
-  letter-spacing: -.02em;
-  line-height: 1.1;
-}
-.usuarios-layout .us-subtitle {
-  margin: 3px 0 0;
-  color: rgba(255, 255, 255, .88);
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 1.35;
-}
-.usuarios-layout .us-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-.usuarios-layout .us-search {
-  width: 320px;
-  max-width: 100%;
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, .28);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .12);
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
-  outline: none;
-}
-.usuarios-layout .us-search::placeholder { color: rgba(255, 255, 255, .7); }
-.usuarios-layout .us-search:focus {
-  border-color: var(--a);
-  background: rgba(255, 255, 255, .18);
-}
+  /* =====================================================================
+     SIRAE · Gestión de Usuarios
+     - Super Admin: Verde oscuro + Ámbar + Blanco
+     - Modo Administrador (.modo-admin): Blanco SIRAE + Ámbar #F5B81F
+     - Sin animaciones y con letras blancas en los botones principales.
+     ===================================================================== */
 
-/* Botón principal: ámbar con letras blancas */
-.usuarios-layout .us-btn-add {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--a-btn);
-  color: #ffffff;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 8px 18px -12px rgba(245, 184, 31, .9);
-}
-.usuarios-layout .us-btn-add:hover { background: #e0a91b; }
+  .usuarios-layout,
+  .usuarios-layout *:not(.material-symbols-outlined) {
+    font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+  }
 
-/* ---------- Tarjeta del listado ---------- */
-.usuarios-layout .us-card {
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 26px;
-  background: #fff;
-  box-shadow: 0 14px 30px -24px rgba(29, 63, 27, .45);
-}
-.usuarios-layout .us-card-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.usuarios-layout .us-card-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--v-700); }
-.usuarios-layout .us-count {
-  padding: 3px 11px;
-  border-radius: 99px;
-  background: var(--a-soft);
-  color: var(--a-dark);
-  font-size: 11px;
-  font-weight: 800;
-}
+  .usuarios-layout {
+    --v-900: #1d3a18;
+    --v-800: #24471e;
+    --v-700: #2B5424;
+    --v-100: #eaf2e8;
+    --v-50:  #f3f8f1;
+    --a:     #F5B81F;
+    --a-btn: #F5B81F;
+    --a-dark:#92400E;
+    --a-soft:#FFF8E6;
+    --ink:   #1E293B;
+    --mute:  #64748b;
+    --line:  #dfe7da;
+    --cream: #FAF9F5;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* ---------- Tabla ---------- */
-.usuarios-layout .us-table-wrap {
-  max-height: calc(100vh - 380px);
-  min-height: 140px;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: #fff;
-}
-.usuarios-layout .us-table {
-  width: 100%;
-  min-width: 900px;
-  table-layout: fixed;
-  border-collapse: collapse;
-  font-size: 13.5px;
-  text-align: center;
-}
-.usuarios-layout .us-table th {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  padding: 15px 14px;
-  background: var(--v-700);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  text-align: center;
-  border: 0;
-}
-.usuarios-layout .us-table td {
-  padding: 14px;
-  border-bottom: 1px solid #e9efe6;
-  text-align: center;
-  vertical-align: middle;
-  color: var(--ink);
-}
-.usuarios-layout .us-table tbody tr:hover { background: var(--v-50); }
-.usuarios-layout .us-table tbody tr:last-child td { border-bottom: 0; }
-.usuarios-layout .us-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 700; color: var(--ink); }
-.usuarios-layout .us-sub { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--mute); }
-.usuarios-layout .us-strong { margin: 0; font-size: 13.5px; font-weight: 600; color: #334155; }
-.usuarios-layout .us-muted { margin: 0; font-size: 13px; color: #94a3b8; }
-.usuarios-layout .us-role {
-  display: inline-block;
-  max-width: 100%;
-  padding: 4px 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  border: 1px solid #cfe0cb;
-  border-radius: 99px;
-  background: var(--v-50);
-  color: var(--v-700);
-  font-size: 11px;
-  font-weight: 800;
-}
-.usuarios-layout .us-state {
-  display: inline-block;
-  padding: 4px 12px;
-  border: 1px solid;
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-.usuarios-layout .us-state.on { border-color: #2B5424; background: #eaf2e8; color: #2B5424; }
-.usuarios-layout .us-state.off { border-color: #fecdd3; background: #fff1f2; color: #be123c; }
-.usuarios-layout .us-link {
-  margin-top: 2px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--a-dark);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.usuarios-layout .us-link:hover { text-decoration: underline; }
-.usuarios-layout .us-btn-edit {
-  padding: 7px 16px;
-  border: 1px solid #cfe0cb;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--v-700);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.usuarios-layout .us-btn-edit:hover { background: var(--v-50); border-color: var(--v-700); }
-.usuarios-layout .us-empty { padding: 40px 16px !important; font-size: 13.5px; color: #94a3b8 !important; }
-.usuarios-layout .us-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); text-align: center; font-size: 12.5px; color: var(--mute); }
+  .usuarios-layout * { box-sizing: border-box; }
 
-/* ---------- Ventanas emergentes ---------- */
-.usuarios-layout .bd-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(15, 28, 14, .65);
-  backdrop-filter: blur(5px);
-}
-.usuarios-layout .bd-modal {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 760px;
-  max-height: 92vh;
-  overflow: hidden;
-  border-radius: 26px;
-  background: #fff;
-  box-shadow: 0 30px 70px -18px rgba(0, 0, 0, .45);
-}
-.usuarios-layout .bd-modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 20px 24px;
-  background: linear-gradient(120deg, var(--v-700), var(--v-900));
-  color: #fff;
-}
-.usuarios-layout .bd-modal-eyebrow { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--a); }
-.usuarios-layout .bd-modal-header h2 { margin: 4px 0 0; font-size: 20px; font-weight: 800; color: #fff; }
-.usuarios-layout .bd-modal-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border: 0;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .15);
-  color: #fff;
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-}
-.usuarios-layout .bd-modal-close:hover { background: rgba(255, 255, 255, .28); }
-.usuarios-layout .bd-modal-body { flex: 1 1 auto; min-height: 0; padding: 22px 24px; overflow-y: auto; }
-.usuarios-layout .bd-modal-description { margin: 0 0 16px; font-size: 13px; color: var(--mute); }
-.usuarios-layout .bd-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-@media (max-width: 640px) { .usuarios-layout .bd-form-grid { grid-template-columns: 1fr; } }
-.usuarios-layout .bd-form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.usuarios-layout .bd-form-group > label { font-size: 12.5px; font-weight: 700; color: var(--v-700); }
-.usuarios-layout .bd-input {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid #cfe0cb;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
-  font-size: 13.5px;
-  outline: none;
-}
-.usuarios-layout .bd-input:focus { border-color: var(--v-700); box-shadow: 0 0 0 4px rgba(245, 184, 31, .22); }
-.usuarios-layout .bd-modal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 14px 24px;
-  border-top: 1px solid var(--line);
-  background: var(--cream);
-}
-.usuarios-layout .bd-cancel {
-  min-height: 42px;
-  padding: 0 20px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  color: #334155;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.usuarios-layout .bd-cancel:hover { background: var(--v-50); }
-.usuarios-layout .bd-save {
-  min-height: 42px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--a-btn);
-  color: #ffffff;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 8px 18px -12px rgba(245, 184, 31, .9);
-}
-.usuarios-layout .bd-save:hover { background: #e0a91b; }
+  /* Sin animaciones: ni transiciones ni movimientos */
+  .usuarios-layout *,
+  .usuarios-layout *::before,
+  .usuarios-layout *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 
-.usuarios-layout button:focus-visible,
-.usuarios-layout input:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+  /* ---------- Cabecera (Super Admin: tarjeta verde) ---------- */
+  .usuarios-layout .us-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, var(--v-700) 0%, var(--v-900) 100%);
+    box-shadow: 0 12px 26px -20px rgba(29, 63, 27, .7);
+  }
 
-/* Sin animaciones: ni transiciones ni movimientos */
-.usuarios-layout *, .usuarios-layout *::before, .usuarios-layout *::after {
-  transition: none !important;
-  animation: none !important;
-}
+  .usuarios-layout .us-eyebrow {
+    display: block;
+    margin: 0 0 4px;
+    color: var(--a);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
 
-/* =====================================================================
-   MODO ADMINISTRADOR (esAdminInstitucional)
-   Estilo blanco como "Sedes de mi institución", sin verde.
-   El superadmin NO recibe la clase .modo-admin, así que no cambia.
-   ===================================================================== */
-.usuarios-layout.modo-admin .us-hero {
-  padding: 24px 26px;
-  border: 1px solid #e2e8f0;
-  border-radius: 24px;
-  background: #ffffff;
-  box-shadow: 0 6px 18px -10px rgba(15, 23, 42, .18);
-}
-.usuarios-layout.modo-admin .us-eyebrow { display: none; }
-.usuarios-layout.modo-admin .us-title { color: #0f172a; }
-.usuarios-layout.modo-admin .us-subtitle { color: #64748b; }
-.usuarios-layout.modo-admin .us-search {
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #0f172a;
-}
-.usuarios-layout.modo-admin .us-search::placeholder { color: #94a3b8; }
-.usuarios-layout.modo-admin .us-search:focus { border-color: #94a3b8; background: #ffffff; }
+  .usuarios-layout .us-title {
+    margin: 0;
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
 
-.usuarios-layout.modo-admin .us-card {
-  border: 1px solid #e2e8f0;
-  border-radius: 24px;
-  box-shadow: 0 6px 18px -10px rgba(15, 23, 42, .18);
-}
-.usuarios-layout.modo-admin .us-card-title { color: #0f172a; }
-.usuarios-layout.modo-admin .us-count { background: #eef2f7; color: #475569; font-weight: 700; }
+  .usuarios-layout .us-subtitle {
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, .86);
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.45;
+  }
 
-.usuarios-layout.modo-admin .us-table-wrap { border: 1px solid #e8edf3; border-radius: 16px; }
-.usuarios-layout.modo-admin .us-table th {
-  background: #f8fafc;
-  color: #64748b;
-  letter-spacing: .08em;
-  font-size: 11px;
-  border-bottom: 1px solid #e8edf3;
-}
-.usuarios-layout.modo-admin .us-table td { border-bottom: 1px solid #eef2f7; color: #0f172a; }
-.usuarios-layout.modo-admin .us-table tbody tr:hover { background: #f8fafc; }
-.usuarios-layout.modo-admin .us-name { color: #0f172a; }
-.usuarios-layout.modo-admin .us-sub { color: #94a3b8; }
-.usuarios-layout.modo-admin .us-role { border-color: #e2e8f0; background: #f1f5f9; color: #475569; }
-.usuarios-layout.modo-admin .us-state.on { border-color: #2B5424; background: #eaf2e8; color: #2B5424; }
-.usuarios-layout.modo-admin .us-link { color: #7a5a0b; }
-.usuarios-layout.modo-admin .us-btn-edit {
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #0f172a;
-  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, .18);
-}
-.usuarios-layout.modo-admin .us-btn-edit:hover { background: #f8fafc; border-color: #e2e8f0; }
-.usuarios-layout.modo-admin .us-foot { border-top: 1px solid #e8edf3; }
+  .usuarios-layout .us-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
 
-/* Ventanas emergentes del admin */
-.usuarios-layout.modo-admin .bd-modal { border-radius: 24px; }
-.usuarios-layout.modo-admin .bd-modal-header {
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-}
-.usuarios-layout.modo-admin .bd-modal-header div,
-.usuarios-layout.modo-admin .bd-modal-header span { color: #64748b !important; }
-.usuarios-layout.modo-admin .bd-modal-header .bd-modal-eyebrow { color: #7a5a0b !important; }
-.usuarios-layout.modo-admin .bd-modal-header h2 { color: #0f172a !important; }
-.usuarios-layout.modo-admin .bd-modal-close { background: #f1f5f9; color: #475569; }
-.usuarios-layout.modo-admin .bd-modal-close:hover { background: #e2e8f0; }
-.usuarios-layout.modo-admin .bd-form-group > label { color: #0f172a; }
-.usuarios-layout.modo-admin .bd-input { border: 1px solid #e2e8f0; }
-.usuarios-layout.modo-admin .bd-input:focus { border-color: #94a3b8; box-shadow: 0 0 0 4px rgba(148, 163, 184, .25); }
-.usuarios-layout.modo-admin .bd-modal-footer { background: #f8fafc; border-top: 1px solid #e2e8f0; }
-.usuarios-layout.modo-admin .bd-cancel { border: 1px solid #e2e8f0; }
-.usuarios-layout.modo-admin .bd-cancel:hover { background: #f8fafc; }
-.usuarios-layout.modo-admin button:focus-visible,
-.usuarios-layout.modo-admin input:focus-visible { outline: 2px solid #94a3b8; }
+  .usuarios-layout .us-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 310px;
+    max-width: 100%;
+  }
+
+  .usuarios-layout .us-search-icon {
+    position: absolute;
+    left: 12px;
+    font-size: 18px;
+    color: rgba(255, 255, 255, .72);
+    pointer-events: none;
+  }
+
+  .usuarios-layout .us-search {
+    width: 100%;
+    height: 40px;
+    padding: 0 34px 0 38px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .14);
+    color: #ffffff;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .usuarios-layout .us-search::placeholder { color: rgba(255, 255, 255, .72); }
+
+  .usuarios-layout .us-search:focus {
+    border-color: var(--a);
+    background: rgba(255, 255, 255, .2);
+  }
+
+  .usuarios-layout .us-search-clear {
+    position: absolute;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .2);
+    color: #ffffff;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Botón principal: ámbar con letras blancas */
+  .usuarios-layout .us-btn-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid #d9a21b;
+    border-radius: 10px;
+    background: var(--a-btn);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(245, 184, 31, .28);
+  }
+
+  .usuarios-layout .us-btn-add:hover { background: #e0a91b; }
+
+  /* ---------- Tarjeta del listado ---------- */
+  .usuarios-layout .us-card {
+    padding: 22px 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+  }
+
+  .usuarios-layout .us-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eef2ec;
+  }
+
+  .usuarios-layout .us-card-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .usuarios-layout .us-card-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--v-700);
+  }
+
+  .usuarios-layout .us-count {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--a-soft);
+    border: 1px solid #F3DFA2;
+    color: var(--a-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .usuarios-layout .us-head-meta {
+    font-size: 12px;
+    color: var(--mute);
+  }
+
+  /* ---------- Tabla ---------- */
+  .usuarios-layout .us-table-wrap {
+    max-height: calc(100vh - 360px);
+    min-height: 160px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #ffffff;
+  }
+
+  .usuarios-layout .us-table {
+    width: 100%;
+    min-width: 880px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .usuarios-layout .us-table th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 12px 16px;
+    background: var(--v-700);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-align: left;
+    border: 0;
+  }
+
+  .usuarios-layout .us-table th.center { text-align: center; }
+  .usuarios-layout .us-table th.right  { text-align: right; }
+
+  .usuarios-layout .us-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #eef2ec;
+    text-align: left;
+    vertical-align: middle;
+    color: var(--ink);
+  }
+
+  .usuarios-layout .us-table td.center { text-align: center; }
+  .usuarios-layout .us-table td.right  { text-align: right; }
+
+  .usuarios-layout .us-table tbody tr:hover td { background: var(--v-50); }
+  .usuarios-layout .us-table tbody tr:last-child td { border-bottom: 0; }
+
+  .usuarios-layout .us-name {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .usuarios-layout .us-sub {
+    margin: 2px 0 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--mute);
+  }
+
+  .usuarios-layout .us-strong {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1E293B;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .usuarios-layout .us-muted {
+    margin: 0;
+    font-size: 12.5px;
+    color: #94a3b8;
+  }
+
+  .usuarios-layout .us-role {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 1px solid #cfe0cb;
+    border-radius: 999px;
+    background: var(--v-50);
+    color: var(--v-700);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .usuarios-layout .us-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .usuarios-layout .us-state-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .usuarios-layout .us-state.on  { border-color: rgba(43, 84, 36, .28); background: #eaf2e8; color: #2B5424; }
+  .usuarios-layout .us-state.off { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+
+  .usuarios-layout .us-link {
+    margin-top: 3px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--a-dark);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .usuarios-layout .us-link:hover { text-decoration: underline; }
+
+  .usuarios-layout .us-btn-edit {
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid #cfe0cb;
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--v-700);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .usuarios-layout .us-btn-edit:hover {
+    background: var(--v-50);
+    border-color: var(--v-700);
+  }
+
+  .usuarios-layout .us-empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 40px 16px;
+    text-align: center;
+    color: #64748b;
+  }
+
+  .usuarios-layout .us-empty-icon {
+    font-size: 36px;
+    color: #cbd5e1;
+  }
+
+  .usuarios-layout .us-empty-btn {
+    margin-top: 4px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .usuarios-layout .us-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #eef2ec;
+    font-size: 12px;
+    color: var(--mute);
+  }
+
+  /* ---------- Ventanas emergentes ---------- */
+  .usuarios-layout .bd-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, .52);
+    backdrop-filter: blur(3px);
+  }
+
+  .usuarios-layout .bd-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 740px;
+    max-height: 92vh;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, .28);
+  }
+
+  .usuarios-layout .bd-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 22px;
+    background: linear-gradient(120deg, var(--v-700), var(--v-900));
+    color: #ffffff;
+  }
+
+  .usuarios-layout .bd-modal-eyebrow {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--a);
+  }
+
+  .usuarios-layout .bd-modal-header h2 {
+    margin: 3px 0 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .usuarios-layout .bd-modal-subtitle {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, .82);
+  }
+
+  .usuarios-layout .bd-modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .16);
+    color: #ffffff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .usuarios-layout .bd-modal-close:hover { background: rgba(255, 255, 255, .28); }
+
+  .usuarios-layout .bd-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 20px 22px;
+    overflow-y: auto;
+  }
+
+  .usuarios-layout .bd-form-surface {
+    background: #f8faf8;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px;
+  }
+
+  .usuarios-layout .bd-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .usuarios-layout .bd-form-grid { grid-template-columns: 1fr; }
+    .usuarios-layout .us-search-wrap { width: 100%; }
+  }
+
+  .usuarios-layout .bd-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .usuarios-layout .bd-form-group > label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .usuarios-layout .bd-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13.5px;
+    outline: none;
+  }
+
+  .usuarios-layout .bd-input:focus {
+    border-color: var(--v-700);
+    box-shadow: 0 0 0 3px rgba(245, 184, 31, .22);
+  }
+
+  .usuarios-layout .us-active-toggle-card {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+  }
+
+  .usuarios-layout .bd-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px;
+    border-top: 1px solid #e2e8f0;
+    background: var(--cream);
+  }
+
+  .usuarios-layout .bd-cancel {
+    height: 38px;
+    padding: 0 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .usuarios-layout .bd-cancel:hover { background: #f8fafc; color: #0f172a; }
+
+  .usuarios-layout .bd-save {
+    height: 38px;
+    padding: 0 18px;
+    border: 1px solid #d9a21b;
+    border-radius: 10px;
+    background: var(--a-btn);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(245, 184, 31, .25);
+  }
+  .usuarios-layout .bd-save:hover { background: #e0a91b; }
+
+  .usuarios-layout button:focus-visible,
+  .usuarios-layout input:focus-visible {
+    outline: 2px solid var(--a);
+    outline-offset: 2px;
+  }
+
+  /* =====================================================================
+     MODO ADMINISTRADOR (esAdminInstitucional)
+     Estilo blanco SIRAE como Sedes / Historial / Inventario Actual.
+     El superadmin NO recibe .modo-admin, así que conserva su tema verde.
+     ===================================================================== */
+  .usuarios-layout.modo-admin .us-hero {
+    padding: 20px 24px;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-left: 5px solid #F5B81F;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+  }
+
+  .usuarios-layout.modo-admin .us-eyebrow {
+    display: block;
+    color: #B45309;
+  }
+
+  .usuarios-layout.modo-admin .us-title { color: #0f172a; }
+  .usuarios-layout.modo-admin .us-subtitle { color: #64748b; }
+
+  .usuarios-layout.modo-admin .us-search-icon { color: #94a3b8; }
+
+  .usuarios-layout.modo-admin .us-search {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+  }
+
+  .usuarios-layout.modo-admin .us-search::placeholder { color: #94a3b8; }
+
+  .usuarios-layout.modo-admin .us-search:focus {
+    border-color: #F5B81F;
+    box-shadow: 0 0 0 3px rgba(245, 184, 31, .25);
+    background: #ffffff;
+  }
+
+  .usuarios-layout.modo-admin .us-search-clear {
+    background: #f1f5f9;
+    color: #64748b;
+  }
+
+  .usuarios-layout.modo-admin .us-card {
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+  }
+
+  .usuarios-layout.modo-admin .us-card-head { border-bottom-color: #f1f5f9; }
+  .usuarios-layout.modo-admin .us-card-title { color: #0f172a; }
+
+  .usuarios-layout.modo-admin .us-count {
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #475569;
+  }
+
+  .usuarios-layout.modo-admin .us-table-wrap {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+  }
+
+  .usuarios-layout.modo-admin .us-table th {
+    background: #FAF9F5;
+    color: #64748b;
+    letter-spacing: .06em;
+    font-size: 11px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .usuarios-layout.modo-admin .us-table td {
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+  }
+
+  .usuarios-layout.modo-admin .us-table td:first-child {
+    border-left: 3px solid transparent;
+  }
+
+  .usuarios-layout.modo-admin .us-table tbody tr:hover td { background: #FFFDF7; }
+  .usuarios-layout.modo-admin .us-table tbody tr:hover td:first-child { border-left-color: #F5B81F; }
+
+  .usuarios-layout.modo-admin .us-role {
+    border-color: #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+  }
+
+  .usuarios-layout.modo-admin .us-link { color: #92400E; }
+
+  .usuarios-layout.modo-admin .us-btn-edit {
+    border: 1px solid #F3DFA2;
+    border-radius: 9px;
+    background: #FFF8E6;
+    color: #92400E;
+  }
+
+  .usuarios-layout.modo-admin .us-btn-edit:hover {
+    background: #F5B81F;
+    border-color: #d9a21b;
+    color: #ffffff;
+  }
+
+  .usuarios-layout.modo-admin .us-foot { border-top-color: #f1f5f9; }
+
+  /* Ventanas emergentes del admin */
+  .usuarios-layout.modo-admin .bd-modal { border-radius: 18px; }
+
+  .usuarios-layout.modo-admin .bd-modal-header {
+    background: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+    border-left: 4px solid #F5B81F;
+  }
+
+  .usuarios-layout.modo-admin .bd-modal-eyebrow { color: #B45309; }
+  .usuarios-layout.modo-admin .bd-modal-header h2 { color: #0f172a; }
+  .usuarios-layout.modo-admin .bd-modal-subtitle { color: #64748b; }
+
+  .usuarios-layout.modo-admin .bd-modal-close {
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .usuarios-layout.modo-admin .bd-modal-close:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .usuarios-layout.modo-admin .bd-form-surface {
+    background: #FAF9F5;
+    border-color: #e2e8f0;
+  }
+
+  .usuarios-layout.modo-admin .bd-form-group > label { color: #334155; }
+
+  .usuarios-layout.modo-admin .bd-input {
+    border: 1px solid #cbd5e1;
+  }
+  .usuarios-layout.modo-admin .bd-input:focus {
+    border-color: #F5B81F;
+    box-shadow: 0 0 0 3px rgba(245, 184, 31, .25);
+  }
+
+  .usuarios-layout.modo-admin .bd-modal-footer {
+    background: #FAF9F5;
+    border-top: 1px solid #f1f5f9;
+  }
 </style>
 
 <div class="usuarios-layout" [class.modo-admin]="esAdminInstitucional">
 
   <!-- ===================== TARJETA SUPERIOR ===================== -->
   <header class="us-hero">
-    <div class="min-w-0">
-      <span class="us-eyebrow">Administración</span>
+    <div style="min-width: 0;">
+      <span class="us-eyebrow">{{ esAdminInstitucional ? 'Gestión institucional · SIRAE PAE' : 'Administración · SIRAE PAE' }}</span>
       <h1 class="us-title">Gestión de Usuarios</h1>
       <p class="us-subtitle">Administración de perfiles, roles institucionales y accesos del sistema SIRAE.</p>
     </div>
 
     <div class="us-hero-actions">
-      <input
-        type="text"
-        [(ngModel)]="filtroTexto"
-        placeholder="Buscar por nombre, documento o correo"
-        class="us-search">
+      <div class="us-search-wrap">
+        <span class="material-symbols-outlined us-search-icon" aria-hidden="true">search</span>
+        <input
+          type="text"
+          [(ngModel)]="filtroTexto"
+          placeholder="Buscar por nombre, documento o correo..."
+          class="us-search">
+        <button
+          *ngIf="filtroTexto"
+          type="button"
+          class="us-search-clear"
+          (click)="filtroTexto = ''"
+          title="Limpiar búsqueda"
+        >
+          ✕
+        </button>
+      </div>
 
       <button type="button" (click)="abrirFormulario()" class="us-btn-add">
         Nuevo Usuario
@@ -449,31 +779,36 @@
   <section aria-label="Listado de usuarios" class="us-card">
 
     <div class="us-card-head">
-      <h2 class="us-card-title">Usuarios del sistema</h2>
-      <span class="us-count">
-        {{ usuariosBase.length }} {{ usuariosBase.length === 1 ? 'usuario' : 'usuarios' }}
+      <div class="us-card-head-left">
+        <h2 class="us-card-title">Usuarios del sistema</h2>
+        <span class="us-count">
+          {{ usuariosBase.length }} {{ usuariosBase.length === 1 ? 'usuario' : 'usuarios' }}
+        </span>
+      </div>
+      <span class="us-head-meta">
+        Mostrando {{ usuariosFiltrados.length }} de {{ usuariosBase.length }} registros
       </span>
     </div>
 
     <div class="us-table-wrap">
       <table class="us-table">
         <colgroup>
-          <col style="width: 22%">
-          <col style="width: 14%">
+          <col style="width: 24%">
           <col style="width: 15%">
-          <col style="width: 25%">
-          <col style="width: 12%">
-          <col style="width: 12%">
+          <col style="width: 15%">
+          <col style="width: 24%">
+          <col style="width: 11%">
+          <col style="width: 11%">
         </colgroup>
 
         <thead>
           <tr>
             <th>Usuario</th>
             <th>Documento</th>
-            <th>Rol</th>
+            <th class="center">Rol</th>
             <th>Institución / Sede</th>
-            <th>Estado</th>
-            <th>Acciones</th>
+            <th class="center">Estado</th>
+            <th class="right">Acciones</th>
           </tr>
         </thead>
 
@@ -483,7 +818,7 @@
             <!-- Usuario -->
             <td>
               <p class="us-name">{{ u.nombre }} {{ u.apellido }}</p>
-              <p class="us-sub">{{ u.correo }}</p>
+              <p class="us-sub" [attr.title]="u.correo">{{ u.correo }}</p>
             </td>
 
             <!-- Documento -->
@@ -493,8 +828,8 @@
             </td>
 
             <!-- Rol -->
-            <td>
-              <span class="us-role">
+            <td class="center">
+              <span class="us-role" [attr.title]="obtenerNombreRol(u.rol)">
                 {{ obtenerNombreRol(u.rol) }}
               </span>
             </td>
@@ -523,8 +858,10 @@
               <!-- Casos regulares -->
               <ng-template #celdaRegular>
                 <ng-container *ngIf="u.institucion_nombre; else sinInstitucionRegular">
-                  <p class="us-strong" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" [attr.title]="u.institucion_nombre">{{ u.institucion_nombre }}</p>
-                  <p *ngIf="u.sede_nombre" class="us-sub">Sede: {{ u.sede_nombre }}</p>
+                  <p class="us-strong" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" [attr.title]="u.institucion_nombre">
+                    {{ u.institucion_nombre }}
+                  </p>
+                  <p *ngIf="u.sede_nombre" class="us-sub" [attr.title]="u.sede_nombre">Sede: {{ u.sede_nombre }}</p>
                 </ng-container>
                 <ng-template #sinInstitucionRegular>
                   <p *ngIf="u.sede_nombre" class="us-strong">Sede: {{ u.sede_nombre }}</p>
@@ -534,14 +871,15 @@
             </td>
 
             <!-- Estado -->
-            <td>
+            <td class="center">
               <span class="us-state" [ngClass]="u.is_active ? 'on' : 'off'">
-                {{ u.is_active ? 'Activo' : 'Inactivo' }}
+                <span class="us-state-dot"></span>
+                <span>{{ u.is_active ? 'Activo' : 'Inactivo' }}</span>
               </span>
             </td>
 
             <!-- Acciones -->
-            <td>
+            <td class="right">
               <button type="button" (click)="editarUsuario(u)" class="us-btn-edit">
                 Editar
               </button>
@@ -550,8 +888,17 @@
 
           <!-- Estado vacío -->
           <tr *ngIf="usuariosFiltrados.length === 0">
-            <td colspan="6" class="us-empty">
-              No se encontraron usuarios registrados.
+            <td colspan="6" style="padding: 0;">
+              <div class="us-empty-box">
+                <span class="material-symbols-outlined us-empty-icon" aria-hidden="true">group_off</span>
+                <span style="font-size: 14px; font-weight: 700; color: #0f172a;">No se encontraron usuarios registrados</span>
+                <span style="font-size: 12px;">
+                  {{ filtroTexto ? 'No hay coincidencias para "' + filtroTexto + '".' : 'Crea un usuario para asignarle acceso al sistema.' }}
+                </span>
+                <button *ngIf="filtroTexto" type="button" class="us-empty-btn" (click)="filtroTexto = ''">
+                  Limpiar búsqueda
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -560,7 +907,8 @@
 
     <!-- Pie de tabla -->
     <div class="us-foot">
-      Mostrando {{ usuariosFiltrados.length }} de {{ usuariosBase.length }} registros
+      <span>Mostrando <strong>{{ usuariosFiltrados.length }}</strong> de <strong>{{ usuariosBase.length }}</strong> registros</span>
+      <span>SIRAE PAE &bull; Control de Accesos</span>
     </div>
   </section>
 
@@ -571,153 +919,157 @@
         <div>
           <span class="bd-modal-eyebrow">USUARIO</span>
           <h2>{{ modoEdicion ? 'Editar Usuario' : 'Nuevo Usuario' }}</h2>
+          <p class="bd-modal-subtitle">Completa los datos del perfil de acceso.</p>
         </div>
         <button type="button" class="bd-modal-close" (click)="cerrarFormulario()" aria-label="Cerrar">×</button>
       </div>
 
       <div class="bd-modal-body">
-        <p class="bd-modal-description">Completa los datos del perfil de acceso.</p>
+        <div class="bd-form-surface">
+          <div class="bd-form-grid">
+            <div class="bd-form-group">
+              <label>Nombre <span style="color: #ef4444">*</span></label>
+              <input type="text" class="bd-input" [(ngModel)]="usuarioForm.nombre" name="nombre" placeholder="Ingresa el nombre" required>
+            </div>
+            <div class="bd-form-group">
+              <label>Apellido <span style="color: #ef4444">*</span></label>
+              <input type="text" class="bd-input" [(ngModel)]="usuarioForm.apellido" name="apellido" placeholder="Ingresa el apellido" required>
+            </div>
 
-        <div class="bd-form-grid">
-          <div class="bd-form-group">
-            <label>Nombre <span style="color: #ef4444">*</span></label>
-            <input type="text" class="bd-input" [(ngModel)]="usuarioForm.nombre" name="nombre" placeholder="Ingresa el nombre" required>
-          </div>
-          <div class="bd-form-group">
-            <label>Apellido <span style="color: #ef4444">*</span></label>
-            <input type="text" class="bd-input" [(ngModel)]="usuarioForm.apellido" name="apellido" placeholder="Ingresa el apellido" required>
-          </div>
+            <div class="bd-form-group">
+              <label>Correo Electrónico <span style="color: #ef4444">*</span></label>
+              <input type="email" class="bd-input" [(ngModel)]="usuarioForm.correo" name="correo" placeholder="admin@sirae.com" autocomplete="new-password" required>
+            </div>
+            <div class="bd-form-group">
+              <label>Contraseña <span *ngIf="!modoEdicion" style="color: #ef4444">*</span></label>
+              <input type="password" class="bd-input" [(ngModel)]="usuarioForm.password" name="password" [placeholder]="modoEdicion ? 'Opcional para no cambiarla' : '••••••••'" autocomplete="new-password">
+            </div>
 
-          <div class="bd-form-group">
-            <label>Correo Electrónico <span style="color: #ef4444">*</span></label>
-            <input type="email" class="bd-input" [(ngModel)]="usuarioForm.correo" name="correo" placeholder="admin@sirae.com" autocomplete="new-password" required>
-          </div>
-          <div class="bd-form-group">
-            <label>Contraseña <span *ngIf="!modoEdicion" style="color: #ef4444">*</span></label>
-            <input type="password" class="bd-input" [(ngModel)]="usuarioForm.password" name="password" [placeholder]="modoEdicion ? 'Opcional para no cambiarla' : '••••••••'" autocomplete="new-password">
-          </div>
+            <div class="bd-form-group">
+              <label>Tipo de Documento</label>
+              <app-custom-select
+                [options]="tiposDocumento"
+                valueField="value"
+                labelField="label"
+                placeholder="Seleccione..."
+                name="tipo_documento"
+                [(ngModel)]="usuarioForm.tipo_documento"
+              ></app-custom-select>
+            </div>
+            <div class="bd-form-group">
+              <label>Número de Documento <span style="color: #ef4444">*</span></label>
+              <input type="text" class="bd-input" [(ngModel)]="usuarioForm.numero_documento" name="numero_documento" placeholder="Ingresa el número">
+            </div>
 
-          <div class="bd-form-group">
-            <label>Tipo de Documento</label>
-            <app-custom-select
-              [options]="tiposDocumento"
-              valueField="value"
-              labelField="label"
-              placeholder="Seleccione..."
-              name="tipo_documento"
-              [(ngModel)]="usuarioForm.tipo_documento"
-            ></app-custom-select>
-          </div>
-          <div class="bd-form-group">
-            <label>Número de Documento <span style="color: #ef4444">*</span></label>
-            <input type="text" class="bd-input" [(ngModel)]="usuarioForm.numero_documento" name="numero_documento" placeholder="Ingresa el número">
-          </div>
+            <div class="bd-form-group" style="grid-column: 1 / -1">
+              <label>Rol del Sistema <span style="color: #ef4444">*</span></label>
+              <app-custom-select
+                [options]="roles"
+                valueField="id_rol"
+                labelField="nombre_rol"
+                placeholder="Selecciona un rol..."
+                name="rol"
+                [required]="true"
+                [(ngModel)]="usuarioForm.rol"
+                (ngModelChange)="onRolChange()"
+              ></app-custom-select>
+            </div>
 
-          <div class="bd-form-group" style="grid-column: 1 / -1">
-            <label>Rol del Sistema <span style="color: #ef4444">*</span></label>
-            <app-custom-select
-              [options]="roles"
-              valueField="id_rol"
-              labelField="nombre_rol"
-              placeholder="Selecciona un rol..."
-              name="rol"
-              [required]="true"
-              [(ngModel)]="usuarioForm.rol"
-              (ngModelChange)="onRolChange()"
-            ></app-custom-select>
-          </div>
+            <!-- CASO 1: Administrador institucional o personal vinculado a 1 colegio -->
+            <div class="bd-form-group" style="grid-column: 1 / -1" *ngIf="!esRolSupervisor() && esRolConInstitucion()">
+              <label>
+                {{ esRolAdmin() ? 'Institución Educativa que Administrará' : 'Institución Educativa Asignada' }}
+                <span style="color: #ef4444" *ngIf="esRolRequiereInstitucion() || esAdminInstitucional">*</span>
+              </label>
+              <app-custom-select
+                [options]="institucionesOpcionesAdmin"
+                valueField="id_institucion"
+                labelField="nombre_display"
+                placeholder="Selecciona la institución educativa..."
+                name="id_institucion"
+                [disabled]="esAdminInstitucional"
+                [(ngModel)]="usuarioForm.id_institucion"
+                (ngModelChange)="onInstitucionChange()"
+              ></app-custom-select>
+              <span *ngIf="esRolAdmin()" style="font-size: 11.5px; color: #64748b; margin-top: 2px; display: block;">
+                Este usuario será el Administrador oficial a cargo de esta institución educativa y sus sedes (máximo 1 Administrador por colegio).
+              </span>
+            </div>
 
-          <!-- CASO 1: Administrador institucional o personal vinculado a 1 colegio -->
-          <div class="bd-form-group" style="grid-column: 1 / -1" *ngIf="!esRolSupervisor() && esRolConInstitucion()">
-            <label>
-              {{ esRolAdmin() ? 'Institución Educativa que Administrará' : 'Institución Educativa Asignada' }}
-              <span style="color: #ef4444" *ngIf="esRolRequiereInstitucion() || esAdminInstitucional">*</span>
-            </label>
-            <app-custom-select
-              [options]="institucionesOpcionesAdmin"
-              valueField="id_institucion"
-              labelField="nombre_display"
-              placeholder="Selecciona la institución educativa..."
-              name="id_institucion"
-              [disabled]="esAdminInstitucional"
-              [(ngModel)]="usuarioForm.id_institucion"
-              (ngModelChange)="onInstitucionChange()"
-            ></app-custom-select>
-            <span *ngIf="esRolAdmin()" style="font-size: 11px; color: #64748b; margin-top: 4px; display: block;">
-              Este usuario será el Administrador oficial a cargo de esta institución educativa y sus sedes (máximo 1 Administrador por colegio).
-            </span>
-          </div>
+            <!-- CASO 2: Supervisor con múltiples instituciones -->
+            <div class="bd-form-group" style="grid-column: 1 / -1; background: #ffffff; border: 1px solid #dfe7da; border-radius: 12px; padding: 14px;" *ngIf="esRolSupervisor()">
+              <label style="color: #1d3a18; font-weight: 700; margin-bottom: 2px; display: block;">
+                Instituciones asignadas a este supervisor
+              </label>
+              <p style="margin: 0 0 12px 0; font-size: 12px; color: #64748b;">
+                Selecciona los colegios que estarán bajo su supervisión. Cada colegio solo puede tener 1 supervisor responsable.
+              </p>
 
-          <!-- CASO 2: Supervisor con múltiples instituciones -->
-          <div class="bd-form-group" style="grid-column: 1 / -1; background: #f3f8f1; border: 1px solid #dfe7da; border-radius: 12px; padding: 16px;" *ngIf="esRolSupervisor()">
-            <label style="color: #1d3a18; font-weight: 700; margin-bottom: 4px; display: block;">
-              Instituciones asignadas a este supervisor
-            </label>
-            <p style="margin: 0 0 12px 0; font-size: 11.5px; color: #64748b;">
-              Selecciona los colegios que estarán bajo su supervisión. Cada colegio solo puede tener 1 supervisor responsable.
-            </p>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; max-height: 220px; overflow-y: auto; padding-right: 4px;">
+                <div *ngFor="let inst of instituciones"
+                  (click)="toggleInstitucionSupervisor(inst)"
+                  style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; user-select: none; font-size: 12.5px;"
+                  [style.opacity]="institucionAsignadaAotroSupervisor(inst) ? '0.6' : '1'"
+                  [style.cursor]="institucionAsignadaAotroSupervisor(inst) ? 'not-allowed' : 'pointer'"
+                  [style.background]="institucionSupervisorSeleccionada(inst.id_institucion || inst.id) ? '#FFF8E6' : (institucionAsignadaAotroSupervisor(inst) ? '#f1f5f9' : '#ffffff')"
+                  [style.border-color]="institucionSupervisorSeleccionada(inst.id_institucion || inst.id) ? '#F5B81F' : '#cbd5e1'">
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; max-height: 220px; overflow-y: auto; padding-right: 4px;">
-              <div *ngFor="let inst of instituciones"
-                (click)="toggleInstitucionSupervisor(inst)"
-                style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; user-select: none; font-size: 12px;"
-                [style.opacity]="institucionAsignadaAotroSupervisor(inst) ? '0.6' : '1'"
-                [style.cursor]="institucionAsignadaAotroSupervisor(inst) ? 'not-allowed' : 'pointer'"
-                [style.background]="institucionSupervisorSeleccionada(inst.id_institucion || inst.id) ? '#fdf3d7' : (institucionAsignadaAotroSupervisor(inst) ? '#f1f5f9' : '#ffffff')"
-                [style.border-color]="institucionSupervisorSeleccionada(inst.id_institucion || inst.id) ? '#F5B81F' : '#cbd5e1'">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <input
+                      type="checkbox"
+                      tabindex="-1"
+                      style="width: 16px; height: 16px; accent-color: #2B5424; pointer-events: none; flex-shrink: 0;"
+                      [checked]="institucionSupervisorSeleccionada(inst.id_institucion || inst.id)">
+                    <span style="font-weight: 600; color: #0f172a; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+                      {{ inst.nombre_institucion || inst.nombre }}
+                    </span>
+                  </div>
 
-                <div style="display: flex; align-items: center; gap: 10px;">
-                  <input
-                    type="checkbox"
-                    tabindex="-1"
-                    style="width: 16px; height: 16px; accent-color: #2B5424; pointer-events: none; flex-shrink: 0;"
-                    [checked]="institucionSupervisorSeleccionada(inst.id_institucion || inst.id)">
-                  <span style="font-weight: 600; color: #0f172a; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
-                    {{ inst.nombre_institucion || inst.nombre }}
+                  <span *ngIf="institucionAsignadaAotroSupervisor(inst)" style="font-size: 11px; color: #dc2626; font-weight: 700; padding-left: 26px;">
+                    Supervisada por: {{ nombreSupervisorAsignado(inst) }}
                   </span>
                 </div>
+              </div>
 
-                <span *ngIf="institucionAsignadaAotroSupervisor(inst)" style="font-size: 10.5px; color: #dc2626; font-weight: 700; padding-left: 26px;">
-                  Supervisada por: {{ nombreSupervisorAsignado(inst) }}
-                </span>
+              <div style="margin-top: 10px; font-size: 12px; color: #2B5424; font-weight: 700;">
+                {{ supervisorInstitucionesSeleccionadas.length }} {{ supervisorInstitucionesSeleccionadas.length === 1 ? 'institución seleccionada' : 'instituciones seleccionadas' }}
               </div>
             </div>
 
-            <div style="margin-top: 10px; font-size: 11.5px; color: #2B5424; font-weight: 700;">
-              {{ supervisorInstitucionesSeleccionadas.length }} {{ supervisorInstitucionesSeleccionadas.length === 1 ? 'institución seleccionada' : 'instituciones seleccionadas' }}
+            <!-- Sede (si la institución tiene sedes y el rol es de sede) -->
+            <div class="bd-form-group" style="grid-column: 1 / -1" *ngIf="usuarioForm.id_institucion && sedesDeInstitucionSeleccionada.length > 0 && esRolConSede()">
+              <label>
+                Sede Educativa Asignada
+                <span style="color: #ef4444" *ngIf="esAdminInstitucional || esRolManipuladoraOCocina()">*</span>
+              </label>
+              <app-custom-select
+                [options]="sedesOpcionesFormulario"
+                valueField="id_sede"
+                labelField="nombre_sede_display"
+                placeholder="Selecciona la sede donde prestará servicio..."
+                name="id_sede"
+                [(ngModel)]="usuarioForm.id_sede"
+              ></app-custom-select>
+              <span *ngIf="esRolJefa()" style="font-size: 11.5px; color: #92400E; margin-top: 2px; display: block; font-weight: 600;">
+                Cada sede cuenta con 1 única Jefa de Manipuladoras, quien elige el menú diario (estipulado PAE o sugerencia IA) y conforma la minuta de 20 días de su sede.
+              </span>
             </div>
-          </div>
 
-          <!-- Sede (si la institución tiene sedes y el rol es de sede) -->
-          <div class="bd-form-group" style="grid-column: 1 / -1" *ngIf="usuarioForm.id_institucion && sedesDeInstitucionSeleccionada.length > 0 && esRolConSede()">
-            <label>
-              Sede Educativa Asignada
-              <span style="color: #ef4444" *ngIf="esAdminInstitucional || esRolManipuladoraOCocina()">*</span>
-            </label>
-            <app-custom-select
-              [options]="sedesOpcionesFormulario"
-              valueField="id_sede"
-              labelField="nombre_sede_display"
-              placeholder="Selecciona la sede donde prestará servicio..."
-              name="id_sede"
-              [(ngModel)]="usuarioForm.id_sede"
-            ></app-custom-select>
-            <span *ngIf="esRolJefa()" style="font-size: 11px; color: #7a5a0b; margin-top: 4px; display: block; font-weight: 600;">
-              Cada sede cuenta con 1 única Jefa de Manipuladoras, quien elige el menú diario (estipulado PAE o sugerencia IA) y conforma la minuta de 20 días de su sede.
-            </span>
-          </div>
-
-          <!-- Estado -->
-          <div class="bd-form-group" style="grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 10px; margin-top: 4px;">
-            <label style="position: relative; display: inline-flex; cursor: pointer; align-items: center; margin: 0;">
-              <input type="checkbox" [(ngModel)]="usuarioForm.is_active" name="is_active" style="opacity: 0; width: 0; height: 0; position: absolute;">
-              <div style="width: 36px; height: 20px; border-radius: 9999px; position: relative;"
-                   [style.background-color]="usuarioForm.is_active ? '#2B5424' : '#e2e8f0'">
-                <div style="width: 16px; height: 16px; background-color: #ffffff; border-radius: 50%; position: absolute; top: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);"
-                     [style.left]="usuarioForm.is_active ? '18px' : '2px'"></div>
+            <!-- Estado -->
+            <div class="us-active-toggle-card">
+              <div>
+                <div style="font-size: 13px; font-weight: 700; color: #0f172a;">Usuario activo</div>
+                <div style="font-size: 11.5px; color: #64748b;">Permite el inicio de sesión y acceso al sistema</div>
               </div>
-            </label>
-            <span style="font-size: 13px; font-weight: 600; color: #334155;">Usuario activo</span>
+              <label style="position: relative; display: inline-flex; cursor: pointer; align-items: center; margin: 0;">
+                <input type="checkbox" [(ngModel)]="usuarioForm.is_active" name="is_active" style="opacity: 0; width: 0; height: 0; position: absolute;">
+                <div style="width: 40px; height: 22px; border-radius: 9999px; position: relative;"
+                     [style.background-color]="usuarioForm.is_active ? '#2B5424' : '#cbd5e1'">
+                  <div style="width: 18px; height: 18px; background-color: #ffffff; border-radius: 50%; position: absolute; top: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.15);"
+                       [style.left]="usuarioForm.is_active ? '20px' : '2px'"></div>
+                </div>
+              </label>
+            </div>
           </div>
         </div>
       </div>
@@ -740,50 +1092,48 @@
           <span class="bd-modal-eyebrow">
             ROL {{ (obtenerNombreRol(usuarioDetalleModal?.rol || supervisorDetalle?.rol) || 'USUARIO').toUpperCase() }}
           </span>
-          <h2 style="font-size: 19px; font-weight: 800; color: #ffffff; margin: 2px 0 0 0;">
+          <h2>
             {{ (usuarioDetalleModal || supervisorDetalle)?.nombre }} {{ (usuarioDetalleModal || supervisorDetalle)?.apellido }}
           </h2>
-          <div style="font-size: 12.5px; color: rgba(255,255,255,.85); margin-top: 4px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <span>{{ (usuarioDetalleModal || supervisorDetalle)?.correo }}</span>
-            <span style="color: rgba(255,255,255,.5);">•</span>
-            <span>{{ (usuarioDetalleModal || supervisorDetalle)?.tipo_documento || 'CC' }} {{ (usuarioDetalleModal || supervisorDetalle)?.numero_documento }}</span>
-          </div>
+          <p class="bd-modal-subtitle">
+            {{ (usuarioDetalleModal || supervisorDetalle)?.correo }} • {{ (usuarioDetalleModal || supervisorDetalle)?.tipo_documento || 'CC' }} {{ (usuarioDetalleModal || supervisorDetalle)?.numero_documento }}
+          </p>
         </div>
         <button type="button" class="bd-modal-close" (click)="cerrarModalDetalleSupervisor()" title="Cerrar" aria-label="Cerrar">×</button>
       </div>
 
-      <div class="bd-modal-body" style="padding: 20px 24px; max-height: 62vh; overflow-y: auto;">
+      <div class="bd-modal-body" style="max-height: 62vh;">
 
         <!-- Resumen -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px;">
-          <div style="background: #f3f8f1; border: 1px solid #dfe7da; border-radius: 14px; padding: 14px 16px;">
-            <div style="font-size: 11.5px; font-weight: 600; color: #2B5424;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;">
+          <div style="background: #eaf2e8; border: 1px solid rgba(43, 84, 36, .25); border-radius: 12px; padding: 14px 16px;">
+            <div style="font-size: 11.5px; font-weight: 700; color: #2B5424;">
               {{ institucionesDetalleModal.length === 1 ? 'Institución asignada' : 'Instituciones asignadas' }}
             </div>
-            <div style="font-size: 26px; font-weight: 800; color: #1d3a18; line-height: 1.1; margin-top: 4px;">
+            <div style="font-size: 26px; font-weight: 900; color: #1d3a18; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums;">
               {{ institucionesDetalleModal.length }}
             </div>
           </div>
 
-          <div style="background: #fdf3d7; border: 1px solid #F5B81F; border-radius: 14px; padding: 14px 16px;">
-            <div style="font-size: 11.5px; font-weight: 600; color: #7a5a0b;">Sedes en total</div>
-            <div style="font-size: 26px; font-weight: 800; color: #7a5a0b; line-height: 1.1; margin-top: 4px;">
+          <div style="background: #FFF8E6; border: 1px solid #F3DFA2; border-radius: 12px; padding: 14px 16px;">
+            <div style="font-size: 11.5px; font-weight: 700; color: #92400E;">Sedes en total</div>
+            <div style="font-size: 26px; font-weight: 900; color: #92400E; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums;">
               {{ contarSedesTotalDetalle() }}
             </div>
           </div>
         </div>
 
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-          <p style="font-size: 12px; font-weight: 700; color: #475569; margin: 0;">
+          <p style="font-size: 12.5px; font-weight: 700; color: #334155; margin: 0;">
             Colegios y sedes bajo su cobertura
           </p>
-          <span style="font-size: 11px; color: #94a3b8; font-weight: 500;">Contrato institucional PAE</span>
+          <span style="font-size: 11.5px; color: #94a3b8; font-weight: 500;">Contrato institucional PAE</span>
         </div>
 
         <!-- Lista de instituciones -->
         <div *ngIf="institucionesDetalleModal.length > 0; else sinAsignacionesModal" style="display: flex; flex-direction: column; gap: 12px;">
           <div *ngFor="let inst of institucionesDetalleModal; let idx = index"
-               style="background: #ffffff; border: 1px solid #dfe7da; border-radius: 14px; padding: 16px;">
+               style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px;">
 
             <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">
               <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
@@ -794,18 +1144,18 @@
                   <h4 style="margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.25;">
                     {{ inst.nombre_institucion }}
                   </h4>
-                  <span *ngIf="inst.nit" style="font-size: 11px; color: #64748b; font-weight: 500;">
+                  <span *ngIf="inst.nit" style="font-size: 11.5px; color: #64748b; font-weight: 500;">
                     NIT / DANE: {{ inst.nit }}
                   </span>
                 </div>
               </div>
-              <span style="font-size: 10.5px; font-weight: 700; color: #2B5424; background: #eaf2e8; padding: 3px 10px; border-radius: 9999px; white-space: nowrap; border: 1px solid #2B5424;">
+              <span style="font-size: 11px; font-weight: 700; color: #2B5424; background: #eaf2e8; padding: 3px 10px; border-radius: 9999px; white-space: nowrap; border: 1px solid rgba(43, 84, 36, .25);">
                 Asignada
               </span>
             </div>
 
             <!-- Sedes -->
-            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #eef2ec;">
+            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f5f9;">
               <div style="font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 8px;">
                 Sedes de la institución ({{ inst.sedes?.length || 0 }})
               </div>
@@ -813,12 +1163,12 @@
               <div *ngIf="inst.sedes && inst.sedes.length > 0; else sinSedesEspecificas"
                    style="display: flex; flex-wrap: wrap; gap: 6px;">
                 <span *ngFor="let s of inst.sedes"
-                      style="font-size: 11.5px; font-weight: 600; color: #2B5424; background: #eaf2e8; border: 1px solid #dfe7da; padding: 4px 10px; border-radius: 9999px;">
+                      style="font-size: 11.5px; font-weight: 600; color: #2B5424; background: #eaf2e8; border: 1px solid rgba(43, 84, 36, .2); padding: 4px 10px; border-radius: 9999px;">
                   {{ s.nombre_sede }}
                 </span>
               </div>
               <ng-template #sinSedesEspecificas>
-                <div style="font-size: 11.5px; color: #94a3b8; background: #f7f7f0; padding: 8px 12px; border-radius: 8px;">
+                <div style="font-size: 11.5px; color: #64748b; background: #FAF9F5; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
                   Sin sedes secundarias registradas (la entrega y supervisión se realiza directamente en la sede principal).
                 </div>
               </ng-template>
@@ -827,9 +1177,9 @@
         </div>
 
         <ng-template #sinAsignacionesModal>
-          <div style="text-align: center; padding: 36px 16px; background: #f3f8f1; border: 1px dashed #c9d9c5; border-radius: 14px;">
-            <h4 style="margin: 0 0 4px 0; font-size: 14.5px; font-weight: 700; color: #2B5424;">Sin instituciones asignadas</h4>
-            <p style="margin: 0; font-size: 12px; color: #64748b;">Este usuario aún no tiene colegios asignados bajo su responsabilidad.</p>
+          <div style="text-align: center; padding: 36px 16px; background: #FAF9F5; border: 1px dashed #cbd5e1; border-radius: 12px;">
+            <h4 style="margin: 0 0 4px 0; font-size: 14.5px; font-weight: 700; color: #0f172a;">Sin instituciones asignadas</h4>
+            <p style="margin: 0; font-size: 12.5px; color: #64748b;">Este usuario aún no tiene colegios asignados bajo su responsabilidad.</p>
           </div>
         </ng-template>
       </div>

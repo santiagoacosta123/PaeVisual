@@ -38,10 +38,12 @@
       <!-- Lista de contactos autorizados -->
       <div class="flex-1 overflow-y-auto divide-y divide-slate-100">
         <!-- Indicador de carga -->
-        <div *ngIf="cargandoContactos" class="flex flex-col items-center justify-center p-8 text-slate-400">
-          <div class="w-6 h-6 border-2 border-[#2B5424] border-t-transparent rounded-full animate-spin mb-2"></div>
-          <span class="text-xs">Cargando contactos...</span>
-        </div>
+        <app-sirae-loader
+          *ngIf="cargandoContactos"
+          [sinTarjeta]="true"
+          [compacto]="true"
+          titulo="Cargando contactos...">
+        </app-sirae-loader>
 
         <!-- Sin contactos -->
         <div *ngIf="!cargandoContactos && contactosFiltrados.length === 0" class="p-8 text-center text-slate-400">
@@ -136,9 +138,12 @@
 
         <!-- Área de mensajes scrollable (CA-08) -->
         <div #mensajesContainer class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60">
-          <div *ngIf="cargandoMensajes" class="flex justify-center p-4">
-            <div class="w-6 h-6 border-2 border-[#2B5424] border-t-transparent rounded-full animate-spin"></div>
-          </div>
+          <app-sirae-loader
+            *ngIf="cargandoMensajes"
+            [sinTarjeta]="true"
+            [compacto]="true"
+            titulo="Cargando mensajes...">
+          </app-sirae-loader>
 
           <div *ngIf="!cargandoMensajes && mensajes.length === 0" class="text-center py-12 text-slate-400">
             <span class="material-symbols-outlined text-4xl text-slate-300">chat_bubble_outline</span>

@@ -6,11 +6,12 @@ import { SiraeService } from '../services/contratos_pae.service';
 import { ContratoDetalleComponent } from '../contrato-detalle/contrato-detalle';
 import { CustomSelectComponent } from '../shared/custom-select/custom-select';
 import { SweetAlertService } from '../sweet-alert.service';
+import { SiraeLoaderComponent } from '../shared';
 
 @Component({
   selector: 'app-gestion-contratos',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ContratoDetalleComponent, CustomSelectComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ContratoDetalleComponent, CustomSelectComponent, SiraeLoaderComponent],
   templateUrl: './contratos.html',
   styleUrls: ['./contratos.css']
 })

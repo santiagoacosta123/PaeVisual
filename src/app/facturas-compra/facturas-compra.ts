@@ -13,6 +13,7 @@ import {
   InventarioCentralItem,
 } from '../services/facturas-compra.service';
 import { CustomSelectComponent } from '../shared/custom-select/custom-select';
+import { SiraeLoaderComponent } from '../shared';
 
 interface FilaDetalleForm {
   id_ingrediente: number | null;
@@ -25,7 +26,7 @@ interface FilaDetalleForm {
 @Component({
   selector: 'app-facturas-compra',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelectComponent],
+  imports: [CommonModule, FormsModule, CustomSelectComponent, SiraeLoaderComponent],
   templateUrl: './facturas-compra.html',
   styleUrl: './facturas-compra.css',
 })

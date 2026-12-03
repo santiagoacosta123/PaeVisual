@@ -14,6 +14,7 @@ import { catchError } from 'rxjs/operators';
 import { BancoDatosService } from '../services/banco-datos.service';
 import { SweetAlertService } from '../sweet-alert.service';
 import { CustomSelectComponent } from '../shared/custom-select/custom-select';
+import { SiraeLoaderComponent } from '../shared';
 import { CATALOGO_PREPARACIONES_PAE } from './recetas-pae-base';
 
 
@@ -145,7 +146,7 @@ const FUENTES: Record<
 @Component({
   selector: 'app-banco-datos',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelectComponent],
+  imports: [CommonModule, FormsModule, CustomSelectComponent, SiraeLoaderComponent],
   templateUrl: './banco-datos.html',
   styleUrls: ['./banco-datos.css']
 })

@@ -1,19 +1,26 @@
 <style>
-  /* =========================================================
-     HISTORIAL DE ENTREGAS — CSS COMPLETO (autocontenido)
-     ========================================================= */
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
 
   @keyframes he-spin { to { transform: rotate(360deg); } }
+  @keyframes he-modal-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
   .animate-spin { animation: he-spin 1s linear infinite; }
 
   /* ---------- Layout general ---------- */
+  .he-layout,
+  .he-layout *:not(.material-symbols-outlined) {
+    font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+  }
+
   .he-layout {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 20px;
     width: 100%;
-    font-family: inherit;
-    color: #0f172a;
+    color: #1E293B;
+    -webkit-font-smoothing: antialiased;
   }
 
   /* ---------- Tarjeta superior (cabecera) ---------- */
@@ -24,10 +31,11 @@
     gap: 16px;
     flex-wrap: wrap;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 24px;
-    padding: 24px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-left: 5px solid #F5B81F;
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
   }
 
   .he-page-header-left {
@@ -37,7 +45,21 @@
     min-width: 0;
   }
 
-  .he-page-title-box { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .he-page-title-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .he-eyebrow {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #B45309;
+  }
 
   .he-title-row {
     display: flex;
@@ -57,65 +79,151 @@
 
   .he-page-subtitle {
     margin: 0;
-    font-size: 14px;
+    font-size: 13.5px;
     color: #64748b;
+    line-height: 1.45;
   }
 
   .he-header-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
+  }
+
+  .he-header-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #FAF9F5;
+    border: 1px solid #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+  }
+
+  .he-header-pill.pending {
+    background: #FFF8E6;
+    border-color: #F3DFA2;
+    color: #92400E;
   }
 
   /* ---------- Botones base ---------- */
   .he-btn-refresh,
   .he-btn-cancel,
-  .he-btn-confirm {
+  .he-btn-confirm,
+  .he-btn-danger {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    height: 36px;
+    height: 38px;
     padding: 0 16px;
     border-radius: 10px;
-    font-family: inherit;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    transition: background .15s ease, border-color .15s ease, opacity .15s ease;
+    white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease;
   }
 
   .he-btn-refresh,
   .he-btn-cancel {
     background: #ffffff;
     color: #334155;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1;
   }
 
   .he-btn-refresh:hover:not(:disabled),
   .he-btn-cancel:hover:not(:disabled) {
     background: #f8fafc;
-    border-color: #cbd5e1;
+    border-color: #94a3b8;
+    color: #0f172a;
   }
 
   .he-btn-confirm {
     background: #F5B81F;
     color: #ffffff;
     border: 1px solid #d9a21b;
+    box-shadow: 0 1px 2px rgba(245, 184, 31, .25);
   }
 
-  .he-btn-confirm:hover:not(:disabled) { background: #e0a91b; }
+  .he-btn-confirm:hover:not(:disabled) {
+    background: #e0a91b;
+    border-color: #c79313;
+  }
+
+  .he-btn-danger {
+    background: #DC2626;
+    color: #ffffff;
+    border: 1px solid #B91C1C;
+  }
+
+  .he-btn-danger:hover:not(:disabled) {
+    background: #B91C1C;
+  }
 
   .he-btn-refresh:disabled,
   .he-btn-cancel:disabled,
-  .he-btn-confirm:disabled {
+  .he-btn-confirm:disabled,
+  .he-btn-danger:disabled {
     opacity: .6;
     cursor: not-allowed;
   }
 
+  /* ---------- Card CRUD (Super Admin) ---------- */
+  .he-crud-card {
+    background: #FFFDF7;
+    border: 1px solid #F3DFA2;
+    border-left: 4px solid #F5B81F;
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+  }
+
+  .he-crud-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F3DFA2;
+  }
+
+  .he-crud-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .he-crud-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+  }
+
+  .he-crud-full { grid-column: 1 / -1; }
+
+  .he-crud-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+  }
+
   /* ---------- Formularios ---------- */
-  .he-form-group { display: flex; flex-direction: column; gap: 5px; }
+  .he-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
 
   .he-form-label {
     font-size: 11.5px;
@@ -128,13 +236,12 @@
     width: 100%;
     box-sizing: border-box;
     padding: 0 12px;
-    height: 38px;
-    border: 1px solid #e2e8f0;
+    height: 40px;
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
     background: #ffffff;
-    font-family: inherit;
     font-size: 13px;
-    color: #0f172a;
+    color: #1E293B;
     outline: none;
     transition: border-color .15s ease, box-shadow .15s ease;
   }
@@ -143,15 +250,19 @@
     height: auto;
     padding: 10px 12px;
     resize: vertical;
+    line-height: 1.45;
   }
 
   .he-form-input:focus,
   .he-form-textarea:focus {
     border-color: #F5B81F;
-    box-shadow: 0 0 0 3px rgba(245, 184, 31, .3);
+    box-shadow: 0 0 0 3px rgba(245, 184, 31, .25);
   }
 
-  .he-form-input[readonly] { background: #f8fafc; color: #64748b; }
+  .he-form-input[readonly] {
+    background: #f8fafc;
+    color: #64748b;
+  }
 
   .he-form-grid {
     display: grid;
@@ -162,13 +273,23 @@
   /* ---------- Card principal ---------- */
   .he-table-card {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 24px;
-    padding: 24px;
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 16px;
+    padding: 22px 24px;
     display: flex;
     flex-direction: column;
     gap: 16px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+  }
+
+  .he-card-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
   }
 
   .he-card-title-row {
@@ -180,7 +301,7 @@
 
   .he-card-title {
     margin: 0;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     color: #0f172a;
   }
@@ -188,10 +309,126 @@
   .he-card-count {
     font-size: 11.5px;
     font-weight: 700;
-    color: #64748b;
+    color: #475569;
     background: #f1f5f9;
-    padding: 2px 10px;
+    padding: 3px 10px;
     border-radius: 999px;
+  }
+
+  /* ---------- Aviso guía ---------- */
+  .he-hint-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    background: #FFFBEF;
+    border: 1px solid #F3DFA2;
+    border-left: 4px solid #F5B81F;
+    border-radius: 14px;
+  }
+
+  .he-hint-text {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 260px;
+  }
+
+  .he-hint-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #78350F;
+  }
+
+  .he-hint-desc {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: #92400E;
+    line-height: 1.45;
+  }
+
+  .he-hint-banner.info {
+    background: #FAF9F5;
+    border-color: #e2e8f0;
+    border-left: 4px solid #94a3b8;
+  }
+
+  .he-hint-banner.info .he-hint-title { color: #1E293B; }
+  .he-hint-banner.info .he-hint-desc  { color: #64748b; }
+
+  /* ---------- Selector de Sedes ---------- */
+  .he-sedes-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #FAF9F5;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 16px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .he-sedes-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .he-sedes-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .he-sede-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+
+  .he-sede-pill:hover {
+    border-color: #F5B81F;
+    color: #0f172a;
+    background: #FFFBEF;
+  }
+
+  .he-sede-pill.active {
+    background: #F5B81F;
+    border-color: #d9a21b;
+    color: #ffffff;
+    font-weight: 800;
+    box-shadow: 0 1px 3px rgba(245, 184, 31, .3);
+  }
+
+  .he-badge-principal {
+    background: #1E293B;
+    color: #F5B81F;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 999px;
+    letter-spacing: .03em;
   }
 
   /* ---------- Barra superior: buscador + toggle ---------- */
@@ -231,71 +468,83 @@
     width: 100%;
     box-sizing: border-box;
     height: 40px;
-    padding: 0 34px 0 38px;
-    border: 1px solid #e2e8f0;
+    padding: 0 36px 0 38px;
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
     background: #ffffff;
-    font-family: inherit;
     font-size: 13px;
-    color: #0f172a;
+    color: #1E293B;
     outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
   }
+
+  .he-search-input::placeholder { color: #94a3b8; }
 
   .he-search-input:focus {
     border-color: #F5B81F;
-    box-shadow: 0 0 0 3px rgba(245, 184, 31, .3);
+    box-shadow: 0 0 0 3px rgba(245, 184, 31, .25);
   }
 
   .he-search-clear {
     position: absolute;
     right: 8px;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border: none;
     border-radius: 50%;
     background: #f1f5f9;
     color: #64748b;
     font-size: 11px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .he-search-clear:hover { background: #e2e8f0; }
+  .he-search-clear:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
 
   /* ---------- Toggle de vista ---------- */
   .he-view-mode-toggle {
     display: inline-flex;
     background: #f1f5f9;
-    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
     padding: 3px;
     gap: 3px;
   }
+
   .he-view-toggle-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 14px;
-    border-radius: 999px;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 9px;
     border: none;
     background: transparent;
-    font-family: inherit;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     color: #64748b;
     cursor: pointer;
     transition: background .15s ease, color .15s ease, box-shadow .15s ease;
   }
+
   .he-view-toggle-btn:hover { color: #0f172a; }
+
   .he-view-toggle-btn.active {
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    background: #F5B81F;
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
   }
 
-  /* ---------- Pestañas de estado (subrayadas) ---------- */
+  /* ---------- Pestañas de estado ---------- */
   .he-tabs-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-wrap: wrap;
     border-bottom: 1px solid #e2e8f0;
   }
@@ -309,37 +558,44 @@
     margin-bottom: -1px;
     background: none;
     border: none;
-    border-bottom: 2px solid transparent;
-    font-family: inherit;
-    font-size: 12.5px;
+    border-bottom: 3px solid transparent;
+    border-radius: 8px 8px 0 0;
+    font-size: 13px;
     font-weight: 700;
     color: #64748b;
     cursor: pointer;
-    transition: color .15s ease, border-color .15s ease;
+    transition: color .15s ease, background .15s ease, border-color .15s ease;
   }
 
-  .he-tab-btn:hover { color: #0f172a; }
+  .he-tab-btn:hover {
+    color: #0f172a;
+    background: #f8fafc;
+  }
 
   .he-tab-count {
     min-width: 22px;
-    padding: 1px 7px;
+    padding: 1px 8px;
     border-radius: 999px;
     background: #f1f5f9;
     color: #475569;
     font-size: 11px;
     font-weight: 800;
     text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
   .he-tab-btn.active {
     color: #0f172a;
     border-bottom-color: #F5B81F;
+    background: #FFFDF7;
   }
-  .he-tab-btn.active .he-tab-count { background: #fdf3d7; color: #7a5a0b; }
 
-  .he-tab-btn.por-recibir.active .he-tab-count { background: #fdf3d7; color: #7a5a0b; }
-  .he-tab-btn.recibida.active .he-tab-count    { background: #eaf2e8; color: #2B5424; }
-  .he-tab-btn.con-novedad.active .he-tab-count { background: #fee2e2; color: #b91c1c; }
+  .he-tab-btn.active .he-tab-count { background: #FFF8E6; color: #92400E; border: 1px solid #F3DFA2; }
+  .he-tab-btn.por-recibir.active .he-tab-count { background: #FFF8E6; color: #92400E; border: 1px solid #F3DFA2; }
+  .he-tab-btn.recibida.active { border-bottom-color: #2B5424; }
+  .he-tab-btn.recibida.active .he-tab-count { background: #eaf2e8; color: #2B5424; border: 1px solid rgba(43, 84, 36, .25); }
+  .he-tab-btn.con-novedad.active { border-bottom-color: #dc2626; }
+  .he-tab-btn.con-novedad.active .he-tab-count { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
 
   /* ---------- Controles de grupos ---------- */
   .he-groups-controls {
@@ -355,8 +611,8 @@
     align-items: center;
     gap: 6px;
     font-size: 12.5px;
-    font-weight: 600;
-    color: #64748b;
+    font-weight: 700;
+    color: #475569;
   }
 
   /* ---------- Tabla base ---------- */
@@ -364,30 +620,31 @@
     width: 100%;
     overflow-x: auto;
     border: 1px solid #e2e8f0;
-    border-radius: 16px;
+    border-radius: 14px;
+    background: #ffffff;
   }
 
   .he-data-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12.5px;
+    font-size: 13px;
   }
 
   .he-data-table thead th {
-    padding: 10px 14px;
-    background: #f8fafc;
+    padding: 11px 14px;
+    background: #FAF9F5;
     border-bottom: 1px solid #e2e8f0;
     text-align: left;
     font-size: 11px;
     font-weight: 800;
-    letter-spacing: .04em;
+    letter-spacing: .05em;
     text-transform: uppercase;
-    color: #64748b;
+    color: #475569;
     white-space: nowrap;
   }
 
   .he-data-table tbody td {
-    padding: 9px 14px;
+    padding: 11px 14px;
     border-bottom: 1px solid #f1f5f9;
     vertical-align: middle;
     color: #334155;
@@ -395,24 +652,28 @@
 
   .he-data-table tbody tr:last-child td { border-bottom: none; }
 
-  .he-primary-name { font-weight: 700; color: #0f172a; line-height: 1.25; }
+  .he-primary-name {
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+  }
 
   .he-sub-name {
-    margin-top: 1px;
-    font-size: 11px;
-    color: #94a3b8;
-    max-width: 220px;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: #64748b;
+    max-width: 240px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .he-td-destino {
-    max-width: 200px;
+    max-width: 210px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 12px;
+    font-size: 12.5px;
   }
 
   /* ---------- Estados vacíos ---------- */
@@ -421,33 +682,34 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 36px 16px;
+    gap: 8px;
+    padding: 44px 16px;
     font-size: 13px;
     color: #64748b;
+    text-align: center;
   }
 
-  .he-empty-icon { font-size: 34px; color: #cbd5e1; }
+  .he-empty-icon { font-size: 38px; color: #cbd5e1; }
 
   /* ---------- Tipo de mercado ---------- */
   .he-tag-market {
     display: inline-block;
-    padding: 2px 9px;
+    padding: 3px 10px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
   }
 
-  .he-tag-market.grano      { background: #fdf3d7; color: #7a5a0b; }
-  .he-tag-market.perecedero { background: #eaf2e8; color: #2B5424; }
+  .he-tag-market.grano      { background: #FFF8E6; color: #92400E; border: 1px solid #F3DFA2; }
+  .he-tag-market.perecedero { background: #eaf2e8; color: #2B5424; border: 1px solid rgba(43, 84, 36, .2); }
 
   /* ---------- Badges de estado ---------- */
   .he-status-badge {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 10px;
+    gap: 6px;
+    padding: 4px 10px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
@@ -456,10 +718,10 @@
 
   .he-status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-  .he-status-badge.transito { background: #fdf3d7; color: #7a5a0b; }
+  .he-status-badge.transito { background: #FFF8E6; color: #92400E; border: 1px solid #F3DFA2; }
   .he-status-badge.transito .he-status-dot { background: #F5B81F; }
-  .he-status-badge.recibida { background: #eaf2e8; color: #2B5424; }
-  .he-status-badge.novedad  { background: #fee2e2; color: #b91c1c; }
+  .he-status-badge.recibida { background: #eaf2e8; color: #2B5424; border: 1px solid rgba(43, 84, 36, .25); }
+  .he-status-badge.novedad  { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
   /* ---------- Acciones por fila ---------- */
   .he-delivery-actions {
@@ -474,15 +736,14 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    height: 26px;
-    padding: 0 10px;
-    border-radius: 7px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 8px;
     background: #ffffff;
-    font-family: inherit;
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
-    transition: background .15s ease;
+    transition: background .15s ease, border-color .15s ease;
   }
 
   .he-btn-receive { color: #2B5424; border: 1px solid #2B5424; }
@@ -491,17 +752,34 @@
   .he-btn-reject { color: #b91c1c; border: 1px solid #fca5a5; }
   .he-btn-reject:hover { background: #fef2f2; }
 
-  .he-btn-view-detail { color: #7a5a0b; border: 1px solid #F5B81F; }
-  .he-btn-view-detail:hover { background: #fdf3d7; }
+  .he-btn-view-detail { color: #92400E; border: 1px solid #F3DFA2; background: #FFF8E6; }
+  .he-btn-view-detail:hover { background: #fdf3d7; border-color: #F5B81F; }
 
   .he-text-accredited {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #2B5424;
   }
+
+  .he-icon-action {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .he-icon-action.edit { color: #475569; }
+  .he-icon-action.edit:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+  .he-icon-action.delete { color: #dc2626; border-color: #fecaca; }
+  .he-icon-action.delete:hover { background: #fef2f2; }
 
   /* =========================================================
      VISTA POR FACTURA (tabla)
@@ -509,13 +787,19 @@
   .he-inv-table { min-width: 900px; }
 
   .he-inv-row { cursor: pointer; transition: background .15s ease; }
-  .he-inv-row:hover > td { background: #fafafa; }
+  .he-inv-row:hover > td { background: #FFFDF7; }
 
-  .he-data-table .he-inv-row > td { padding: 12px 14px; border-left: 3px solid transparent; }
+  .he-data-table .he-inv-row > td {
+    padding: 13px 14px;
+    border-left: 4px solid transparent;
+  }
   .he-data-table .he-inv-row > td:not(:first-child) { border-left: none; }
 
-  .he-inv-row.expandida > td { background: #fdf3d7; border-bottom-color: #F5B81F; }
-  .he-inv-row.expandida > td:first-child { border-left: 3px solid #F5B81F; }
+  .he-inv-row.expandida > td {
+    background: #FFFBEF;
+    border-bottom-color: #F3DFA2;
+  }
+  .he-inv-row.expandida > td:first-child { border-left: 4px solid #F5B81F; }
 
   .he-inv-cell-main {
     display: flex;
@@ -525,8 +809,8 @@
   }
 
   .he-inv-chevron {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     background: #f1f5f9;
     border: none;
@@ -547,12 +831,12 @@
   }
 
   .he-inv-doc-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: #fdf3d7;
-    border: 1px solid #F5B81F;
-    color: #7a5a0b;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #FFF8E6;
+    border: 1px solid #F3DFA2;
+    color: #92400E;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -560,7 +844,7 @@
   }
 
   .he-inv-numero {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
     color: #0f172a;
     letter-spacing: -0.01em;
@@ -568,38 +852,58 @@
   }
 
   .he-inv-sub {
-    margin-top: 1px;
-    font-size: 11px;
-    color: #94a3b8;
-    max-width: 200px;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: #64748b;
+    max-width: 220px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .he-inv-sub.green { color: #2B5424; font-weight: 700; }
-  .he-inv-sub.en-transito { color: #7a5a0b; font-weight: 700; }
+  .he-inv-sub.en-transito { color: #92400E; font-weight: 700; }
 
   .he-inv-sede {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    margin-top: 2px;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #FFF8E6;
+    border: 1px solid #F3DFA2;
     font-size: 11px;
     font-weight: 700;
-    color: #7a5a0b;
+    color: #92400E;
   }
 
   .he-inv-foods {
-    max-width: 240px;
+    max-width: 250px;
     font-weight: 600;
-    color: #0f172a;
+    color: #1E293B;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .he-inv-qty { font-weight: 800; color: #0f172a; white-space: nowrap; }
+  .he-more-pill {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .he-inv-qty {
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
 
   .he-inv-actions {
     display: inline-flex;
@@ -612,13 +916,12 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 32px;
-    padding: 0 12px;
-    border-radius: 8px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 9px;
     background: #2B5424;
     color: #ffffff;
     border: none;
-    font-family: inherit;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
@@ -628,12 +931,12 @@
   .he-btn-receive-factura:hover { background: #1d3a18; }
 
   .he-btn-icon-reject {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
+    border-radius: 9px;
     background: #ffffff;
     color: #b91c1c;
     border: 1px solid #fca5a5;
@@ -646,36 +949,36 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 32px;
-    padding: 0 14px;
-    border-radius: 8px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 9px;
     background: #ffffff;
     color: #334155;
-    border: 1px solid #e2e8f0;
-    font-family: inherit;
+    border: 1px solid #cbd5e1;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
     transition: background .15s ease, border-color .15s ease;
   }
-  .he-btn-detail-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .he-btn-detail-outline:hover { background: #f8fafc; border-color: #94a3b8; color: #0f172a; }
 
   /* Fila de detalle desplegado */
   .he-data-table .he-inv-detail-row > td {
     padding: 0;
-    background: #fffdf7;
-    border-bottom: 1px solid #F5B81F;
+    background: #FAF9F5;
+    border-bottom: 1px solid #F3DFA2;
+    border-left: 4px solid #F5B81F;
   }
 
-  .he-inv-detail-wrap { padding: 12px 16px 16px 52px; }
+  .he-inv-detail-wrap { padding: 14px 18px 18px 54px; }
 
   .he-inv-detail-meta {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     font-size: 12px;
     color: #475569;
   }
@@ -684,31 +987,36 @@
 
   .he-inv-inner {
     background: #ffffff;
-    border: 1px solid #f1f5f9;
-    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
     overflow: hidden;
   }
-  .he-inv-inner .he-data-table thead th { font-size: 10.5px; }
+  .he-inv-inner .he-data-table thead th {
+    font-size: 10.5px;
+    background: #f8fafc;
+  }
 
   /* =========================================================
      CABECERA DE DÍA (vista por alimento)
      ========================================================= */
-  .he-data-table tbody tr:not(.he-day-group-row):not(.he-inv-row):not(.he-inv-detail-row):hover td { background: #fafafa; }
+  .he-data-table tbody tr:not(.he-day-group-row):not(.he-inv-row):not(.he-inv-detail-row):hover td {
+    background: #FFFDF7;
+  }
 
   .he-data-table .he-day-group-row > td {
     padding: 0;
     background: #ffffff;
     border-bottom: 1px solid #f1f5f9;
-    border-left: 3px solid transparent;
+    border-left: 4px solid transparent;
     transition: background .15s ease, border-color .15s ease;
   }
 
   .he-data-table .he-day-group-row:hover > td { background: #f8fafc; }
 
   .he-data-table .he-day-group-row:has([aria-expanded="true"]) > td {
-    background: #fdf3d7;
+    background: #FFFBEF;
     border-left-color: #F5B81F;
-    border-bottom-color: #F5B81F;
+    border-bottom-color: #F3DFA2;
   }
 
   .he-day-group-toggle {
@@ -716,12 +1024,11 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 14px;
+    padding: 12px 14px;
     background: none;
     border: none;
     cursor: pointer;
     text-align: left;
-    font-family: inherit;
     flex-wrap: wrap;
   }
 
@@ -731,8 +1038,8 @@
   }
 
   .he-day-group-chevron {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     background: #f1f5f9;
     color: #64748b;
@@ -751,15 +1058,15 @@
   }
 
   .he-day-group-date {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
     color: #0f172a;
   }
 
   .he-day-group-count {
     font-size: 11.5px;
-    font-weight: 600;
-    color: #64748b;
+    font-weight: 700;
+    color: #475569;
     background: #f1f5f9;
     padding: 2px 9px;
     border-radius: 999px;
@@ -767,8 +1074,9 @@
   }
 
   .he-day-group-toggle[aria-expanded="true"] .he-day-group-count {
-    background: #fdf3d7;
-    color: #7a5a0b;
+    background: #FFF8E6;
+    color: #92400E;
+    border: 1px solid #F3DFA2;
   }
 
   .he-day-group-pending,
@@ -784,8 +1092,8 @@
     white-space: nowrap;
   }
 
-  .he-day-group-pending  { background: #fdf3d7; color: #7a5a0b; border: 1px solid #F5B81F; }
-  .he-day-group-received { background: #eaf2e8; color: #2B5424; border: 1px solid #2B5424; }
+  .he-day-group-pending  { background: #FFF8E6; color: #92400E; border: 1px solid #F3DFA2; }
+  .he-day-group-received { background: #eaf2e8; color: #2B5424; border: 1px solid rgba(43, 84, 36, .25); }
   .he-day-group-issues   { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
   .he-day-group-pending .material-symbols-outlined,
@@ -793,8 +1101,22 @@
   .he-day-group-issues .material-symbols-outlined { font-size: 14px; }
 
   .he-data-table .he-group-item > td:first-child {
-    border-left: 3px solid #F5B81F;
+    border-left: 4px solid #F5B81F;
     padding-left: 22px;
+  }
+
+  /* ---------- Pie de tabla ---------- */
+  .he-table-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   /* ---------- Modales ---------- */
@@ -806,7 +1128,8 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    background: rgba(15, 23, 42, .45);
+    background: rgba(15, 23, 42, .5);
+    backdrop-filter: blur(3px);
   }
 
   .he-modal-card {
@@ -815,8 +1138,10 @@
     max-height: 90vh;
     overflow-y: auto;
     background: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, .25);
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, .22);
+    animation: he-modal-in .16s ease-out;
   }
 
   .he-modal-header {
@@ -824,7 +1149,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    padding: 18px 20px;
+    padding: 18px 22px;
     border-bottom: 1px solid #f1f5f9;
   }
 
@@ -833,9 +1158,9 @@
   .he-modal-icon-badge {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: 12px;
     background: #eaf2e8;
-    border: 1px solid #2B5424;
+    border: 1px solid rgba(43, 84, 36, .25);
     color: #2B5424;
     display: flex;
     align-items: center;
@@ -843,29 +1168,36 @@
     flex-shrink: 0;
   }
 
-  .he-modal-title { margin: 0; font-size: 15px; font-weight: 800; color: #0f172a; }
-  .he-modal-sub   { margin: 2px 0 0; font-size: 12px; color: #64748b; }
+  .he-modal-icon-badge.danger {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #b91c1c;
+  }
+
+  .he-modal-title { margin: 0; font-size: 16px; font-weight: 800; color: #0f172a; }
+  .he-modal-sub   { margin: 2px 0 0; font-size: 12.5px; color: #64748b; }
 
   .he-modal-close {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border: none;
-    border-radius: 50%;
+    border-radius: 9px;
     background: #f1f5f9;
     color: #475569;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: background .15s ease, color .15s ease;
   }
 
-  .he-modal-close:hover { background: #e2e8f0; }
+  .he-modal-close:hover { background: #e2e8f0; color: #0f172a; }
 
   .he-modal-body {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 18px 20px;
+    padding: 18px 22px;
   }
 
   .he-info-banner {
@@ -873,136 +1205,64 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 12px 14px;
-    background: #fdf3d7;
-    border: 1px solid #F5B81F;
-    border-radius: 10px;
+    padding: 13px 16px;
+    background: #FFFBEF;
+    border: 1px solid #F3DFA2;
+    border-radius: 12px;
   }
 
   .he-info-label {
     font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: .04em;
+    letter-spacing: .05em;
     text-transform: uppercase;
-    color: #7a5a0b;
+    color: #92400E;
   }
 
-  .he-info-value { margin-top: 2px; font-size: 14px; font-weight: 800; color: #0f172a; }
+  .he-info-value {
+    margin-top: 2px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .he-summary-box { border-radius: 12px; padding: 12px 14px; }
+  .he-summary-box.ok {
+    background: #eaf2e8;
+    border: 1px solid rgba(43, 84, 36, .25);
+    color: #2B5424;
+  }
+  .he-summary-box.bad {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+  }
+  .he-summary-box-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .he-summary-box-value {
+    font-size: 19px;
+    font-weight: 900;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
 
   .he-modal-footer {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    padding: 14px 20px;
+    padding: 14px 22px;
+    background: #FAF9F5;
     border-top: 1px solid #f1f5f9;
-  }
-
-  /* ---------- Aviso guía (sin icono) ---------- */
-  .he-hint-banner {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
-    padding: 16px 20px 16px 32px;
-    background: #fdf3d7;
-    border: 1px solid #F5B81F;
-    border-radius: 16px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
-  }
-
-  /* Barra de acento: va por dentro, con puntas redondeadas y sin tocar el borde */
-  .he-hint-banner::before {
-    content: '';
-    position: absolute;
-    left: 14px;
-    top: 14px;
-    bottom: 14px;
-    width: 4px;
-    border-radius: 999px;
-    background: #F5B81F;
-  }
-
-  .he-hint-text { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
-  .he-hint-title { margin: 0; font-size: 13.5px; font-weight: 800; color: #7a5a0b; }
-  .he-hint-desc  { margin: 2px 0 0; font-size: 12.5px; color: #7a5a0b; line-height: 1.45; }
-
-  .he-hint-banner.info {
-    background: #f8fafc;
-    border-color: #e2e8f0;
-  }
-  .he-hint-banner.info::before { background: #94a3b8; }
-  .he-hint-banner.info .he-hint-title { color: #334155; }
-  .he-hint-banner.info .he-hint-desc  { color: #64748b; }
-
-  /* ---------- Selector de Sedes ---------- */
-  .he-sedes-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 10px 16px;
-    margin-bottom: 14px;
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .he-sedes-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    color: #334155;
-  }
-  .he-sedes-pills {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .he-sede-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #475569;
-    cursor: pointer;
-    transition: all .15s ease;
-  }
-  .he-sede-pill:hover {
-    border-color: #F5B81F;
-    color: #1e293b;
-    background: #fffdf5;
-  }
-  .he-sede-pill.active {
-    background: #F5B81F;
-    border-color: #d9a21b;
-    color: #ffffff;
-    font-weight: 800;
-    box-shadow: 0 2px 6px -1px rgba(245, 184, 31, .35);
-  }
-  .he-badge-principal {
-    background: #2b1d00;
-    color: #F5B81F;
-    font-size: 10px;
-    font-weight: 800;
-    text-transform: uppercase;
-    padding: 1px 6px;
-    border-radius: 6px;
-    letter-spacing: .02em;
+    border-radius: 0 0 18px 18px;
   }
 
   @media (max-width: 720px) {
+    .he-page-header,
+    .he-table-card { padding: 18px; }
     .he-form-grid { grid-template-columns: 1fr; }
     .he-search-box { flex-basis: 100%; }
     .he-inv-detail-wrap { padding-left: 16px; }
@@ -1011,13 +1271,11 @@
 
 <div class="he-layout">
 
-  <!-- =========================================================
-       TARJETA SUPERIOR (CABECERA DE LA PÁGINA)
-       ========================================================= -->
+  <!-- TARJETA SUPERIOR (CABECERA DE LA PÁGINA) -->
   <header class="he-page-header">
-
     <div class="he-page-header-left">
       <div class="he-page-title-box">
+        <p class="he-eyebrow">Control y seguimiento · SIRAE PAE</p>
         <div class="he-title-row">
           <h1 class="he-page-title">Historial de Entregas</h1>
         </div>
@@ -1027,44 +1285,40 @@
       </div>
     </div>
 
-    <div class="he-header-actions" *ngIf="esSuperAdmin">
-      <button type="button" class="he-btn-refresh" (click)="toggleCrud()">
+    <div class="he-header-actions">
+      <span *ngIf="contarEstado('POR_RECIBIR') > 0" class="he-header-pill pending">
+        {{ contarEstado('POR_RECIBIR') }} por recibir
+      </span>
+
+      <span class="he-header-pill">
+        {{ entregas.length }} {{ entregas.length === 1 ? 'entrega' : 'entregas' }}
+      </span>
+
+      <button *ngIf="esSuperAdmin" type="button" class="he-btn-confirm" (click)="toggleCrud()">
         <span class="material-symbols-outlined" style="font-size: 18px;">{{ crudAbierto ? 'close' : 'add' }}</span>
-        <span>{{ crudAbierto ? 'Cerrar' : 'Añadir entrega' }}</span>
+        <span>{{ crudAbierto ? 'Cerrar formulario' : 'Añadir entrega' }}</span>
       </button>
     </div>
-
   </header>
 
-
-  <!-- =========================================================
-       FORMULARIO CRUD (solo Super Admin)
-       ========================================================= -->
-  <div
-    *ngIf="crudAbierto && esSuperAdmin"
-    style="background:#fffcf0; border:1px solid #f2ead0; border-radius:14px; padding:18px 22px; display:flex; flex-direction:column; gap:14px;"
-  >
-
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 id="crudFormTitle" style="margin:0; font-size:14px; font-weight:800; color:#0f172a;">
+  <!-- FORMULARIO CRUD (solo Super Admin) -->
+  <div *ngIf="crudAbierto && esSuperAdmin" class="he-crud-card">
+    <div class="he-crud-header">
+      <h2 id="crudFormTitle" class="he-crud-title">
         {{ editandoId ? 'Editar entrega' : 'Crear nueva entrega' }}
       </h2>
       <button
         *ngIf="editandoId"
         type="button"
         class="he-btn-cancel"
-        style="height:30px; padding:0 12px; font-size:11.5px;"
+        style="height:32px; padding:0 12px; font-size:12px;"
         (click)="cancelarEdicion()"
       >
         Cancelar edición
       </button>
     </div>
 
-    <form
-      (ngSubmit)="guardarDesdeCrud()"
-      style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px;"
-    >
-
+    <form (ngSubmit)="guardarDesdeCrud()" class="he-crud-grid">
       <div class="he-form-group">
         <label class="he-form-label" for="crud-ingrediente">Ingrediente *</label>
         <select [(ngModel)]="crudForm.idIngrediente" id="crud-ingrediente" name="crudIngrediente" required class="he-form-input">
@@ -1137,7 +1391,7 @@
         />
       </div>
 
-      <div class="he-form-group" style="grid-column: 1 / -1;">
+      <div class="he-form-group he-crud-full">
         <label class="he-form-label" for="crud-observaciones">Observaciones</label>
         <input
           [(ngModel)]="crudForm.observaciones"
@@ -1148,79 +1402,74 @@
         />
       </div>
 
-      <div class="he-form-group" style="grid-column: 1 / -1; display:flex; justify-content:flex-end;">
-        <button type="submit" [disabled]="guardando" class="he-btn-confirm" style="height:36px;">
-          <span>{{ guardando ? 'Guardando...' : (editandoId ? 'Actualizar' : 'Guardar') }}</span>
+      <div class="he-crud-actions">
+        <button type="submit" [disabled]="guardando" class="he-btn-confirm">
+          <span>{{ guardando ? 'Guardando...' : (editandoId ? 'Actualizar entrega' : 'Guardar entrega') }}</span>
         </button>
       </div>
-
     </form>
   </div>
 
-
-  <!-- =========================================================
-       CARD PRINCIPAL: FILTROS Y TABLA
-       ========================================================= -->
+  <!-- CARD PRINCIPAL: FILTROS Y TABLA -->
   <main class="he-table-card">
-
-    <!-- Título de la card -->
-    <div class="he-card-title-row">
-      <h2 class="he-card-title">Entregas de la institución</h2>
-      <span class="he-card-count">{{ entregas.length }} entregas</span>
-    </div>
-
-    <!-- AVISOS GUÍA (dentro de la card, sin iconos) -->
-
-  <!-- Administrador / Super Admin con entregas pendientes -->
-  <div
-    *ngIf="puedeGestionarRecepcion && !cargando && contarEstado('POR_RECIBIR') > 0"
-    class="he-hint-banner"
-  >
-    <div class="he-hint-text">
-      <div>
-        <p class="he-hint-title">
-          Tienes {{ contarEstado('POR_RECIBIR') }}
-          {{ contarEstado('POR_RECIBIR') === 1 ? 'entrega pendiente' : 'entregas pendientes' }} por recibir
-        </p>
-        <p class="he-hint-desc">
-          Revisa los alimentos antes de confirmar. Al pulsar <strong>Recibir</strong> se acreditan al inventario;
-          si llegaron en mal estado, usa <strong>Rechazar</strong> o registra la novedad.
-        </p>
+    <div class="he-card-header-bar">
+      <div class="he-card-title-row">
+        <h2 class="he-card-title">Entregas de la institución</h2>
+        <span class="he-card-count">{{ entregas.length }} entregas</span>
       </div>
+      <span style="font-size: 12px; color: #64748b;">
+        {{ vistaModo === 'facturas' ? 'Vista agrupada por factura o remisión' : 'Vista detallada por día y alimento' }}
+      </span>
     </div>
 
-    <button
-      *ngIf="filtroEstado !== 'POR_RECIBIR'"
-      type="button"
-      class="he-btn-confirm"
-      (click)="cambiarFiltroEstado('POR_RECIBIR')"
+    <!-- AVISOS GUÍA (sin iconos) -->
+    <div
+      *ngIf="puedeGestionarRecepcion && !cargando && contarEstado('POR_RECIBIR') > 0"
+      class="he-hint-banner"
     >
-      Ver pendientes
-    </button>
-  </div>
+      <div class="he-hint-text">
+        <div>
+          <p class="he-hint-title">
+            Tienes {{ contarEstado('POR_RECIBIR') }}
+            {{ contarEstado('POR_RECIBIR') === 1 ? 'entrega pendiente' : 'entregas pendientes' }} por recibir
+          </p>
+          <p class="he-hint-desc">
+            Revisa los alimentos antes de confirmar. Al pulsar <strong>Recibir</strong> se acreditan al inventario;
+            si llegaron en mal estado, usa <strong>Rechazar</strong> o registra la novedad.
+          </p>
+        </div>
+      </div>
 
-  <!-- Sin pendientes, o usuario que solo consulta (supervisor) -->
-  <div
-    *ngIf="!cargando && (!puedeGestionarRecepcion || contarEstado('POR_RECIBIR') === 0)"
-    class="he-hint-banner info"
-  >
-    <div class="he-hint-text">
-      <div>
-        <p class="he-hint-title">
-          {{ puedeGestionarRecepcion ? 'No tienes entregas pendientes por recibir' : 'Consulta del historial de entregas' }}
-        </p>
-        <p class="he-hint-desc">
-          Usa las pestañas para filtrar por estado, el buscador para encontrar una factura o alimento
-          y abre cada fila para ver el detalle.
-        </p>
+      <button
+        *ngIf="filtroEstado !== 'POR_RECIBIR'"
+        type="button"
+        class="he-btn-confirm"
+        (click)="cambiarFiltroEstado('POR_RECIBIR')"
+      >
+        Ver pendientes
+      </button>
+    </div>
+
+    <div
+      *ngIf="!cargando && (!puedeGestionarRecepcion || contarEstado('POR_RECIBIR') === 0)"
+      class="he-hint-banner info"
+    >
+      <div class="he-hint-text">
+        <div>
+          <p class="he-hint-title">
+            {{ puedeGestionarRecepcion ? 'No tienes entregas pendientes por recibir' : 'Consulta del historial de entregas' }}
+          </p>
+          <p class="he-hint-desc">
+            Usa las pestañas para filtrar por estado, el buscador para encontrar una factura o alimento
+            y abre cada fila para ver el detalle.
+          </p>
+        </div>
       </div>
     </div>
-  </div>
 
-    <!-- Selector de Sedes con Sede Principal predeterminada -->
+    <!-- Selector de Sedes (sin iconos) -->
     <div class="he-sedes-bar" *ngIf="sedes.length > 0">
       <div class="he-sedes-label">
-        <span class="material-symbols-outlined" style="font-size:18px; color:#F5B81F;">apartment</span>
         <span>Sede de Recepción:</span>
       </div>
       <div class="he-sedes-pills">
@@ -1230,7 +1479,6 @@
           [class.active]="sedeSeleccionadaId === null"
           (click)="filtrarPorSede(null)"
         >
-          <span class="material-symbols-outlined" style="font-size:16px;">domain</span>
           <span>Todas ({{ sedes.length }})</span>
         </button>
 
@@ -1241,17 +1489,15 @@
           [class.active]="sedeSeleccionadaId === s.id_sede"
           (click)="filtrarPorSede(s.id_sede)"
         >
-          <span class="material-symbols-outlined" style="font-size:16px;">school</span>
           <span>{{ s.nombre_sede }}</span>
           <span *ngIf="s.es_principal" class="he-badge-principal">Principal</span>
         </button>
       </div>
     </div>
 
-    <!-- Buscador + toggle de vista -->
+    <!-- Buscador + toggle de vista (toggle sin iconos) -->
     <div class="he-filters-bar">
       <div class="he-controls-right">
-
         <div class="he-search-box">
           <span class="material-symbols-outlined he-search-icon" aria-hidden="true">search</span>
           <input
@@ -1292,7 +1538,6 @@
             <span>Por Alimento</span>
           </button>
         </div>
-
       </div>
     </div>
 
@@ -1339,12 +1584,8 @@
       </button>
     </div>
 
-
-    <!-- =========================================================
-         VISTA 1: POR FACTURA / REMISIÓN (acordeón: una abierta a la vez)
-         ========================================================= -->
+    <!-- VISTA 1: POR FACTURA / REMISIÓN -->
     <ng-container *ngIf="vistaModo === 'facturas'">
-
       <div *ngIf="facturas.length > 0" class="he-groups-controls">
         <span class="he-groups-caption">
           Facturas y remisiones de entrega ({{ facturas.length }})
@@ -1353,7 +1594,6 @@
 
       <div class="he-table-wrapper">
         <table class="he-data-table he-inv-table">
-
           <thead>
             <tr>
               <th>Factura / Despacho</th>
@@ -1366,18 +1606,15 @@
           </thead>
 
           <tbody>
-
-            <!-- Spinner de carga inicial -->
             <tr *ngIf="cargando && facturas.length === 0">
               <td colspan="6">
                 <div class="he-empty-state">
                   <span class="material-symbols-outlined animate-spin he-empty-icon" style="color: #F5B81F;">progress_activity</span>
-                  <span>Sincronizando facturas con el servidor...</span>
+                  <span style="font-weight: 700; color: #0f172a;">Sincronizando facturas con el servidor...</span>
                 </div>
               </td>
             </tr>
 
-            <!-- Sin resultados -->
             <tr *ngIf="!cargando && facturas.length === 0">
               <td colspan="6">
                 <div class="he-empty-state">
@@ -1389,15 +1626,11 @@
             </tr>
 
             <ng-container *ngFor="let fac of facturas; trackBy: trackFactura">
-
-              <!-- ===== Fila de la factura ===== -->
               <tr
                 class="he-inv-row"
                 [class.expandida]="facturaEstaExpandida(fac)"
                 (click)="alternarFactura(fac)"
               >
-
-                <!-- Factura / Despacho -->
                 <td>
                   <div class="he-inv-cell-main">
                     <button
@@ -1420,26 +1653,22 @@
                   </div>
                 </td>
 
-                <!-- Fecha de envío -->
                 <td>
-                  <div style="font-weight: 600; color: #0f172a; white-space: nowrap;">{{ formatoFecha(fac.fechaEntrega) }}</div>
+                  <div style="font-weight: 700; color: #0f172a; white-space: nowrap;">{{ formatoFecha(fac.fechaEntrega) }}</div>
                   <div *ngIf="fac.sedeNombre" class="he-inv-sede">
-                    <span class="material-symbols-outlined" style="font-size: 13px;">apartment</span>
                     {{ fac.sedeNombre }}
                   </div>
                 </td>
 
-                <!-- Alimentos -->
                 <td>
                   <div class="he-inv-foods">
-                    <ng-container *ngFor="let e of (fac.entregas | slice:0:3); let last = last">{{ e.ingrediente }}{{ last ? '' : ', ' }}</ng-container><ng-container *ngIf="fac.entregas.length > 3"> +{{ fac.entregas.length - 3 }}</ng-container>
+                    <ng-container *ngFor="let e of (fac.entregas | slice:0:3); let last = last">{{ e.ingrediente }}{{ last ? '' : ', ' }}</ng-container><span *ngIf="fac.entregas.length > 3" class="he-more-pill">+{{ fac.entregas.length - 3 }}</span>
                   </div>
                   <div class="he-inv-sub">
                     {{ fac.totalItems }} producto{{ fac.totalItems === 1 ? '' : 's' }}
                   </div>
                 </td>
 
-                <!-- Estado -->
                 <td>
                   <span *ngIf="fac.estado === 'EN_TRANSITO'" class="he-status-badge transito">
                     <span class="he-status-dot"></span>
@@ -1462,17 +1691,14 @@
                   </span>
                 </td>
 
-                <!-- Cantidad -->
                 <td>
                   <div class="he-inv-qty">{{ fac.totalCantidad }} {{ fac.unidadPrincipal }}</div>
                   <div *ngIf="fac.estado === 'RECIBIDA'" class="he-inv-sub green">Acreditado</div>
                   <div *ngIf="fac.estado === 'EN_TRANSITO'" class="he-inv-sub en-transito">{{ fac.pendientes }} pend.</div>
                 </td>
 
-                <!-- Acciones -->
                 <td style="text-align: right; white-space: nowrap;" (click)="$event.stopPropagation()">
                   <div class="he-inv-actions">
-
                     <ng-container *ngIf="puedeGestionarRecepcion && fac.pendientes > 0; else soloDetalle">
                       <button
                         type="button"
@@ -1503,17 +1729,13 @@
                         <span>{{ facturaEstaExpandida(fac) ? 'Ocultar detalle' : 'Ver detalle' }}</span>
                       </button>
                     </ng-template>
-
                   </div>
                 </td>
-
               </tr>
 
-              <!-- ===== Detalle desplegable de la factura ===== -->
               <tr *ngIf="facturaEstaExpandida(fac)" class="he-inv-detail-row">
                 <td colspan="6">
                   <div class="he-inv-detail-wrap">
-
                     <div class="he-inv-detail-meta">
                       <span><strong>Destino:</strong> {{ fac.destino }}</span>
                       <span class="he-inv-detail-sep">•</span>
@@ -1536,8 +1758,6 @@
                         </thead>
                         <tbody>
                           <tr *ngFor="let entrega of fac.entregas">
-
-                            <!-- Alimento -->
                             <td>
                               <div class="he-primary-name">{{ entrega.ingrediente }}</div>
                               <div *ngIf="entrega.observaciones" class="he-sub-name" [title]="entrega.observaciones">
@@ -1545,25 +1765,21 @@
                               </div>
                             </td>
 
-                            <!-- Tipo de mercado -->
                             <td style="text-align: center;">
                               <span class="he-tag-market" [ngClass]="entrega.tipoMercado === 'Granos' ? 'grano' : 'perecedero'">
                                 {{ entrega.tipoMercado }}
                               </span>
                             </td>
 
-                            <!-- Cantidad -->
-                            <td style="text-align: center; white-space: nowrap;">
+                            <td style="text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums;">
                               <strong style="color: #0f172a; font-weight: 800;">{{ entrega.cantidad }}</strong>
                               <span style="font-size: 11.5px; color: #64748b; margin-left: 3px;">{{ entrega.unidad || 'Kg' }}</span>
                             </td>
 
-                            <!-- Vencimiento -->
-                            <td style="text-align: center; font-size: 11.5px; color: #64748b;">
+                            <td style="text-align: center; font-size: 12px; color: #475569; white-space: nowrap;">
                               {{ formatoFecha(entrega.fechaVencimiento) }}
                             </td>
 
-                            <!-- Estado individual -->
                             <td style="text-align: center;">
                               <span
                                 *ngIf="['EN_TRANSITO', 'PENDIENTE', 'EN_PROCESO'].includes((entrega.estado || 'EN_TRANSITO').toUpperCase())"
@@ -1588,7 +1804,6 @@
                               </span>
                             </td>
 
-                            <!-- Acciones individuales -->
                             <td style="text-align: right; white-space: nowrap;">
                               <div
                                 *ngIf="puedeGestionarRecepcion && ['EN_TRANSITO', 'PENDIENTE', 'EN_PROCESO'].includes((entrega.estado || 'EN_TRANSITO').toUpperCase())"
@@ -1626,30 +1841,21 @@
                                 Ver novedad
                               </button>
                             </td>
-
                           </tr>
                         </tbody>
                       </table>
                     </div>
-
                   </div>
                 </td>
               </tr>
-
             </ng-container>
-
           </tbody>
         </table>
       </div>
-
     </ng-container>
 
-
-    <!-- =========================================================
-         VISTA 2: POR ALIMENTO / DÍA (acordeón: un día abierto a la vez)
-         ========================================================= -->
+    <!-- VISTA 2: POR ALIMENTO / DÍA -->
     <ng-container *ngIf="vistaModo === 'productos'">
-
       <div *ngIf="gruposPorFecha.length > 0" class="he-groups-controls">
         <span class="he-groups-caption">
           Entregas agrupadas por día
@@ -1658,7 +1864,6 @@
 
       <div class="he-table-wrapper">
         <table class="he-data-table">
-
           <thead>
             <tr>
               <th>Alimento / Insumo</th>
@@ -1671,12 +1876,11 @@
           </thead>
 
           <tbody>
-
             <tr *ngIf="cargando && entregas.length === 0">
               <td colspan="6">
                 <div class="he-empty-state">
                   <span class="material-symbols-outlined animate-spin he-empty-icon" style="color: #F5B81F;">progress_activity</span>
-                  <span>Sincronizando entregas con el servidor...</span>
+                  <span style="font-weight: 700; color: #0f172a;">Sincronizando entregas con el servidor...</span>
                 </div>
               </td>
             </tr>
@@ -1692,8 +1896,6 @@
             </tr>
 
             <ng-container *ngFor="let grupo of gruposPorFecha; trackBy: trackGrupo">
-
-              <!-- Fila cabecera del día -->
               <tr class="he-day-group-row">
                 <td colspan="6">
                   <button
@@ -1723,10 +1925,8 @@
                 </td>
               </tr>
 
-              <!-- Filas de entregas del día -->
               <ng-container *ngIf="grupoEstaExpandido(grupo.fecha)">
                 <tr *ngFor="let entrega of grupo.entregas" class="he-group-item">
-
                   <td>
                     <div class="he-primary-name">{{ entrega.ingrediente }}</div>
                     <div *ngIf="entrega.observaciones" class="he-sub-name" [title]="entrega.observaciones">
@@ -1738,10 +1938,10 @@
                     class="he-td-destino"
                     [title]="entrega.institucionNombre || institucionNombreUsuario || 'Institución asignada'"
                   >
-                    <span style="font-weight: 600; color: #334155;">
+                    <span style="font-weight: 700; color: #1E293B;">
                       {{ entrega.institucionNombre || institucionNombreUsuario || 'Institución asignada' }}
                     </span>
-                    <span *ngIf="tieneSedes && entrega.sedeNombre" style="display:block; font-size:11.5px; color:#7a5a0b;">
+                    <span *ngIf="tieneSedes && entrega.sedeNombre" style="display:block; font-size:11.5px; font-weight:700; color:#92400E;">
                       {{ entrega.sedeNombre }}
                     </span>
                   </td>
@@ -1752,7 +1952,7 @@
                     </span>
                   </td>
 
-                  <td style="text-align: center; white-space: nowrap;">
+                  <td style="text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums;">
                     <strong style="color: #0f172a; font-weight: 800;">{{ entrega.cantidad }}</strong>
                     <span style="font-size: 11.5px; color: #64748b; margin-left: 3px;">{{ entrega.unidad || 'Kg' }}</span>
                   </td>
@@ -1784,7 +1984,6 @@
                   </td>
 
                   <td style="text-align: right; white-space: nowrap;">
-
                     <div
                       *ngIf="puedeGestionarRecepcion && ['EN_TRANSITO', 'PENDIENTE', 'EN_PROCESO'].includes((entrega.estado || 'EN_TRANSITO').toUpperCase())"
                       class="he-delivery-actions"
@@ -1821,58 +2020,50 @@
                       Ver novedad
                     </button>
 
-                    <!-- Editar / Eliminar (Super Admin) -->
                     <div *ngIf="esSuperAdmin" style="display:inline-flex; align-items:center; gap:6px; margin-left:8px;">
                       <button
                         type="button"
                         title="Editar entrega"
-                        style="background:none; border:none; cursor:pointer; color:#64748b; padding:2px;"
+                        class="he-icon-action edit"
                         (click)="editar(entrega)"
                       >
-                        <span class="material-symbols-outlined" style="font-size:17px;">edit</span>
+                        <span class="material-symbols-outlined" style="font-size:16px;">edit</span>
                       </button>
                       <button
                         type="button"
                         title="Eliminar entrega"
-                        style="background:none; border:none; cursor:pointer; color:#ef4444; padding:2px;"
+                        class="he-icon-action delete"
                         (click)="eliminar(entrega)"
                       >
-                        <span class="material-symbols-outlined" style="font-size:17px;">delete</span>
+                        <span class="material-symbols-outlined" style="font-size:16px;">delete</span>
                       </button>
                     </div>
-
                   </td>
                 </tr>
               </ng-container>
-
             </ng-container>
           </tbody>
-
         </table>
       </div>
-
     </ng-container>
 
     <!-- Pie de tabla informativo -->
-    <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#64748b; padding-top:4px; flex-wrap:wrap; gap:6px;">
-      <span>Mostrando {{ entregasFiltradas.length }} de {{ entregas.length }} entrega(s)</span>
+    <div class="he-table-footer">
+      <span>Mostrando <strong>{{ entregasFiltradas.length }}</strong> de <strong>{{ entregas.length }}</strong> entrega(s)</span>
       <span>SIRAE PAE &bull; Control Institucional</span>
     </div>
-
   </main>
 
-
-  <!-- =========================================================
-       MODAL: CONTROL DE CALIDAD Y RECEPCIÓN TÉCNICA
-       ========================================================= -->
+  <!-- MODAL: CONTROL DE CALIDAD Y RECEPCIÓN TÉCNICA -->
   <div *ngIf="modalRecepcionAbierto && entregaSeleccionada" class="he-modal-backdrop" role="presentation"
        (click)="$event.target === $event.currentTarget && cerrarModalRecepcion()">
     <div class="he-modal-card" role="dialog" aria-modal="true">
-
       <div class="he-modal-header">
         <div class="he-modal-header-left">
-          <div class="he-modal-icon-badge">
-            <span class="material-symbols-outlined" style="font-size: 20px;">task_alt</span>
+          <div class="he-modal-icon-badge" [class.danger]="modoRechazoDirecto">
+            <span class="material-symbols-outlined" style="font-size: 20px;">
+              {{ modoRechazoDirecto ? 'cancel' : 'task_alt' }}
+            </span>
           </div>
           <div>
             <h3 class="he-modal-title">
@@ -1889,7 +2080,6 @@
       </div>
 
       <div class="he-modal-body">
-
         <div class="he-info-banner">
           <div>
             <div class="he-info-label">Alimento / Insumo</div>
@@ -1929,13 +2119,13 @@
               [max]="entregaSeleccionada.cantidad || 0"
               step="0.01"
               class="he-form-input"
-              style="color: #991b1b; font-weight: 700;"
+              style="color: #b91c1c; font-weight: 700;"
             />
           </div>
         </div>
 
         <div *ngIf="formRecepcion.cantidadRechazada > 0" class="he-form-group">
-          <label class="he-form-label" for="rec-motivo" style="color: #991b1b;">Motivo del rechazo / Avería *</label>
+          <label class="he-form-label" for="rec-motivo" style="color: #b91c1c;">Motivo del rechazo / Avería *</label>
           <textarea
             id="rec-motivo" name="motivoRechazo"
             [(ngModel)]="formRecepcion.motivoRechazo"
@@ -1944,32 +2134,32 @@
             class="he-form-textarea"
           ></textarea>
         </div>
-
       </div>
 
       <div class="he-modal-footer">
         <button type="button" class="he-btn-cancel" (click)="cerrarModalRecepcion()" [disabled]="procesandoRecepcion">
           Cancelar
         </button>
-        <button type="button" class="he-btn-confirm" (click)="confirmarRecepcion()" [disabled]="procesandoRecepcion">
+        <button
+          type="button"
+          [ngClass]="modoRechazoDirecto ? 'he-btn-danger' : 'he-btn-confirm'"
+          (click)="confirmarRecepcion()"
+          [disabled]="procesandoRecepcion"
+        >
           <span *ngIf="procesandoRecepcion" class="material-symbols-outlined animate-spin" style="font-size: 16px;">progress_activity</span>
           <span>{{ procesandoRecepcion ? 'Procesando...' : (modoRechazoDirecto ? 'Confirmar rechazo' : 'Confirmar e ingresar') }}</span>
         </button>
       </div>
-
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL: DETALLE DE NOVEDAD
-       ========================================================= -->
+  <!-- MODAL: DETALLE DE NOVEDAD -->
   <div *ngIf="modalDetalleAbierto && entregaDetalle" class="he-modal-backdrop" role="presentation"
        (click)="$event.target === $event.currentTarget && cerrarModalDetalle()">
     <div class="he-modal-card" role="dialog" aria-modal="true">
-
       <div class="he-modal-header">
         <div class="he-modal-header-left">
-          <div class="he-modal-icon-badge" style="background:#fee2e2; border-color:#fca5a5; color:#991b1b;">
+          <div class="he-modal-icon-badge danger">
             <span class="material-symbols-outlined" style="font-size: 20px;">report_problem</span>
           </div>
           <div>
@@ -1977,13 +2167,12 @@
             <p class="he-modal-sub">Detalle de inspección y control de calidad registrado.</p>
           </div>
         </div>
-        <button type="button" class="he-modal-close" (click)="cerrarModalDetalle()">
+        <button type="button" class="he-modal-close" (click)="cerrarModalDetalle()" title="Cerrar">
           <span class="material-symbols-outlined" style="font-size: 18px;">close</span>
         </button>
       </div>
 
       <div class="he-modal-body">
-
         <div class="he-info-banner">
           <div>
             <div class="he-info-label">Alimento</div>
@@ -1996,16 +2185,16 @@
         </div>
 
         <div class="he-form-grid">
-          <div style="background:#eaf2e8; border:1px solid #2B5424; border-radius:10px; padding:12px;">
-            <div style="font-size:11px; font-weight:700; color:#2B5424; text-transform:uppercase;">Conforme</div>
-            <div style="font-size:18px; font-weight:800; color:#2B5424; margin-top:2px;">
+          <div class="he-summary-box ok">
+            <div class="he-summary-box-label">Conforme</div>
+            <div class="he-summary-box-value">
               {{ entregaDetalle.cantidadRecibida ?? entregaDetalle.cantidad }} {{ entregaDetalle.unidad || 'Kg' }}
             </div>
           </div>
 
-          <div style="background:#fee2e2; border:1px solid #fca5a5; border-radius:10px; padding:12px;">
-            <div style="font-size:11px; font-weight:700; color:#991b1b; text-transform:uppercase;">Dañado / Rechazado</div>
-            <div style="font-size:18px; font-weight:800; color:#991b1b; margin-top:2px;">
+          <div class="he-summary-box bad">
+            <div class="he-summary-box-label">Dañado / Rechazado</div>
+            <div class="he-summary-box-value">
               {{ entregaDetalle.cantidadRechazada || 0 }} {{ entregaDetalle.unidad || 'Kg' }}
             </div>
           </div>
@@ -2013,17 +2202,16 @@
 
         <div
           *ngIf="entregaDetalle.motivoRechazo"
-          style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;"
+          style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px;"
         >
-          <div style="font-size:11.5px; font-weight:700; color:#475569; text-transform:uppercase;">Motivo Reportado</div>
-          <p style="margin:4px 0 0 0; font-size:13px; color:#0f172a;">{{ entregaDetalle.motivoRechazo }}</p>
+          <div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing: .04em;">Motivo Reportado</div>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#0f172a; line-height: 1.45;">{{ entregaDetalle.motivoRechazo }}</p>
         </div>
 
-        <div *ngIf="entregaDetalle.usuarioReceptorNombre" style="font-size:12px; color:#64748b;">
+        <div *ngIf="entregaDetalle.usuarioReceptorNombre" style="font-size:12.5px; color:#64748b;">
           Recibido e inspeccionado por:
           <strong style="color:#0f172a;">{{ entregaDetalle.usuarioReceptorNombre }}</strong>
         </div>
-
       </div>
 
       <div class="he-modal-footer">
@@ -2031,20 +2219,16 @@
           Entendido
         </button>
       </div>
-
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL: RECHAZO TOTAL DE FACTURA / REMISIÓN
-       ========================================================= -->
+  <!-- MODAL: RECHAZO TOTAL DE FACTURA / REMISIÓN -->
   <div *ngIf="modalRechazoFacturaAbierto && facturaSeleccionadaParaRechazo" class="he-modal-backdrop" role="presentation"
        (click)="$event.target === $event.currentTarget && cerrarModalRechazoFactura()">
     <div class="he-modal-card" role="dialog" aria-modal="true">
-
       <div class="he-modal-header">
         <div class="he-modal-header-left">
-          <div class="he-modal-icon-badge" style="background:#fee2e2; border-color:#fca5a5; color:#991b1b;">
+          <div class="he-modal-icon-badge danger">
             <span class="material-symbols-outlined" style="font-size: 20px;">cancel</span>
           </div>
           <div>
@@ -2070,7 +2254,7 @@
         </div>
 
         <div class="he-form-group">
-          <label class="he-form-label" for="fac-rechazo-motivo" style="color: #991b1b;">Motivo del rechazo de la factura *</label>
+          <label class="he-form-label" for="fac-rechazo-motivo" style="color: #b91c1c;">Motivo del rechazo de la factura *</label>
           <textarea
             id="fac-rechazo-motivo" name="motivoRechazoFactura"
             [(ngModel)]="motivoRechazoFactura"
@@ -2085,12 +2269,11 @@
         <button type="button" class="he-btn-cancel" (click)="cerrarModalRechazoFactura()" [disabled]="procesandoRechazoFactura">
           Cancelar
         </button>
-        <button type="button" class="he-btn-confirm" style="background:#dc2626; border-color:#b91c1c; color:#fff;" (click)="confirmarRechazoFactura()" [disabled]="procesandoRechazoFactura">
+        <button type="button" class="he-btn-danger" (click)="confirmarRechazoFactura()" [disabled]="procesandoRechazoFactura">
           <span *ngIf="procesandoRechazoFactura" class="material-symbols-outlined animate-spin" style="font-size: 16px;">progress_activity</span>
           <span>{{ procesandoRechazoFactura ? 'Procesando...' : 'Confirmar rechazo de factura' }}</span>
         </button>
       </div>
-
     </div>
   </div>
 

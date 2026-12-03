@@ -75,12 +75,13 @@
 
             <!-- ESTADO DE CARGA -->
             <tr *ngIf="cargando">
-              <td colspan="6" style="text-align:center; padding:40px; color:#555;">
-                <div class="bd-empty" style="min-height:auto; padding: 20px;">
-                  <span class="material-symbols-outlined" aria-hidden="true" style="margin-bottom:10px; font-size: 36px; display:inline-block;">hourglass_top</span>
-                  <h3 style="margin:0; font-weight:600;">Cargando inventario...</h3>
-                  <p style="margin:5px 0 0; font-size:13px; color:#888;">Consultando datos del servidor...</p>
-                </div>
+              <td colspan="6" style="padding: 16px;">
+                <app-sirae-loader
+                  [sinTarjeta]="true"
+                  [compacto]="true"
+                  titulo="Cargando inventario..."
+                  subtitulo="Consultando datos del servidor">
+                </app-sirae-loader>
               </td>
             </tr>
 

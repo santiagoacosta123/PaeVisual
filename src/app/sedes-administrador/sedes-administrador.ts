@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { finalize, Subscription, catchError, of, forkJoin, switchMap, map } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { environment } from '../../environments/environment';
+import { SiraeLoaderComponent } from '../shared';
 
 interface SedeResumen {
   id_sede: number;
@@ -80,7 +81,7 @@ function listaDe<T>(response: unknown): T[] {
 @Component({
   selector: 'app-sedes-administrador',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiraeLoaderComponent],
   templateUrl: './sedes-administrador.html',
 })
 export class SedesAdministradorComponent implements OnInit, OnDestroy {

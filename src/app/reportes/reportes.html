@@ -584,8 +584,14 @@
               </td>
             </tr>
             <tr *ngIf="planillas.length === 0">
-              <td colspan="8" class="p-8 text-center text-slate-400">
-                {{ cargandoPlanillas ? 'Cargando planillas...' : 'No hay planillas generadas para los filtros actuales.' }}
+              <td colspan="8" class="p-6 text-center text-slate-400">
+                <app-sirae-loader
+                  *ngIf="cargandoPlanillas"
+                  [sinTarjeta]="true"
+                  [compacto]="true"
+                  titulo="Cargando planillas...">
+                </app-sirae-loader>
+                <span *ngIf="!cargandoPlanillas">No hay planillas generadas para los filtros actuales.</span>
               </td>
             </tr>
           </tbody>
@@ -948,7 +954,13 @@
         </button>
 
         <div *ngIf="plantillas.length === 0" class="p-6 text-center text-xs text-slate-400">
-          {{ cargandoPlantillas ? 'Cargando catálogo...' : 'No tienes plantillas disponibles para tu rol.' }}
+          <app-sirae-loader
+            *ngIf="cargandoPlantillas"
+            [sinTarjeta]="true"
+            [compacto]="true"
+            titulo="Cargando catálogo...">
+          </app-sirae-loader>
+          <span *ngIf="!cargandoPlantillas">No tienes plantillas disponibles para tu rol.</span>
         </div>
       </div>
     </aside>

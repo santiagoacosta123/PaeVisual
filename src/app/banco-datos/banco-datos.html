@@ -760,7 +760,8 @@
       </div>
 
       <!-- Estado: Cargando -->
-      <div *ngIf="cargando" class="bd-loading-box" aria-busy="true">
+      <div *ngIf="cargando" class="bd-loading-box space-y-4" aria-busy="true">
+        <app-sirae-loader [sinTarjeta]="true" [compacto]="true" titulo="Cargando banco de datos..." subtitulo="Consultando registros del sistema SIRAE"></app-sirae-loader>
         <div class="bd-skeleton-row" *ngFor="let i of [1,2,3,4,5,6]">
           <div class="bd-skeleton sk-icon"></div>
           <div class="bd-skeleton sk-name"></div>

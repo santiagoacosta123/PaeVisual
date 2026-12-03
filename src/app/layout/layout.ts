@@ -21,6 +21,7 @@ import { environment } from '../../environments/environment';
 import { SweetAlertService } from '../core/services/sweet-alert.service';
 import { LoadingService } from '../core/services/loading.service';
 import { ReconocimientoFacialService } from '../services/reconocimiento-facial.service';
+import { SiraeLoaderComponent } from '../shared';
 import {
   listaSedesDePagina,
   normalizarInstitucionSupervisor,
@@ -37,7 +38,8 @@ import {
     RouterLink,
     RouterLinkActive,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    SiraeLoaderComponent
   ],
   templateUrl: './layout.html',
   styleUrls: ['./layout.css']

@@ -186,7 +186,13 @@
           </tr>
 
           <tr *ngIf="cargando">
-            <td colspan="4" class="p-6 text-center text-slate-500">Cargando datos actualizados de inventario...</td>
+            <td colspan="4" class="p-4">
+              <app-sirae-loader
+                [sinTarjeta]="true"
+                [compacto]="true"
+                titulo="Cargando datos actualizados de inventario...">
+              </app-sirae-loader>
+            </td>
           </tr>
           <tr *ngIf="!cargando && productosFiltrados.length === 0">
             <td colspan="4" class="p-6 text-center text-slate-400 italic">
