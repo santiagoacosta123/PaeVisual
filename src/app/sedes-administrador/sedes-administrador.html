@@ -1,17 +1,135 @@
-<section class="flex w-full flex-col gap-5">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+.sedes-root,
+.sedes-root *:not(.material-symbols-outlined) {
+  font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+}
+.sedes-root {
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes sedesSpinCw {
+  to { transform: rotate(360deg); }
+}
+@keyframes sedesHaloPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.45; }
+  50% { transform: scale(1.12); opacity: 0.85; }
+}
+@keyframes sedesBarFlow {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+@keyframes sedesShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.sedes-loader-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid #e9edf2;
+  background: #ffffff;
+  padding: 28px 24px 24px;
+  box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.14);
+}
+.sedes-loader-orbit {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+}
+.sedes-loader-halo {
+  position: absolute;
+  inset: 4px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(245, 184, 31, 0.28) 0%, rgba(22, 163, 74, 0.12) 60%, transparent 75%);
+  animation: sedesHaloPulse 1.9s ease-in-out infinite;
+}
+.sedes-loader-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: sedesSpinCw 1.25s linear infinite;
+}
+.sedes-loader-brand {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #ffffff;
+  padding: 2px;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.18);
+  display: grid;
+  place-items: center;
+}
+.sedes-loader-brand img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  display: block;
+  object-fit: cover;
+}
+.sedes-loader-track {
+  width: 210px;
+  max-width: 100%;
+  height: 4px;
+  margin: 12px auto 0;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+.sedes-loader-bar {
+  width: 45%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #F5B81F, #16a34a);
+  animation: sedesBarFlow 1.35s ease-in-out infinite;
+}
+.sedes-skel {
+  border-radius: 10px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #fff8e6 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: sedesShimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sedes-loader-halo,
+  .sedes-loader-svg,
+  .sedes-loader-bar,
+  .sedes-skel {
+    animation: none !important;
+  }
+}
+</style>
+
+<section class="sedes-root flex w-full flex-col gap-5">
 
   <!-- ENCABEZADO -->
-  <header class="px-1">
-    <h1 class="m-0 text-2xl font-black tracking-tight text-slate-900">Sedes de mi institución</h1>
-    <p class="mb-0 mt-1 text-sm text-slate-500">Consulta los cupos, jornadas y secciones de menú configuradas.</p>
+  <header class="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-6 py-5 shadow-xs sm:flex-row sm:items-center sm:justify-between"
+    style="border-left: 5px solid #F5B81F;">
+    <div class="min-w-0">
+      <p class="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B45309]">Gestión institucional · SIRAE PAE</p>
+      <h1 class="m-0 mt-1 text-2xl font-black tracking-tight text-slate-900">Sedes de mi institución</h1>
+      <p class="mb-0 mt-1 text-xs sm:text-sm text-slate-500">Consulta los cupos, jornadas y secciones de menú configuradas.</p>
+    </div>
+    <span *ngIf="sedes.length > 0"
+      class="inline-flex shrink-0 items-center self-start rounded-full border border-[#2B5424]/25 bg-[#eaf2e8] px-3.5 py-1.5 text-xs font-bold text-[#2B5424] sm:self-center">
+      {{ sedes.length }} {{ sedes.length === 1 ? 'Sede asignada' : 'Sedes asignadas' }}
+    </span>
   </header>
 
   <!-- AVISO -->
-  <div class="flex items-start gap-3 rounded-2xl border border-[#F5B81F] bg-[#fdf3d7] px-5 py-3.5">
-    <span class="material-symbols-outlined mt-0.5 text-[18px] text-[#7a5a0b]" aria-hidden="true">info</span>
+  <div class="flex items-start gap-3 rounded-2xl border border-[#F3DFA2] bg-[#FFFBEF] px-5 py-3.5 shadow-xs"
+    style="border-left: 4px solid #F5B81F;">
+    <span class="material-symbols-outlined mt-0.5 text-[19px] text-[#92400E]" aria-hidden="true">info</span>
     <div>
-      <p class="m-0 text-sm font-extrabold text-[#7a5a0b]">Revisa la distribución antes de guardar</p>
-      <p class="mb-0 mt-0.5 text-xs text-[#7a5a0b]/85">
+      <p class="m-0 text-xs sm:text-sm font-bold text-[#78350F]">Revisa la distribución antes de guardar</p>
+      <p class="mb-0 mt-0.5 text-xs text-[#92400E]">
         La suma de cupos por grado debe coincidir con los cupos asignados a cada jornada.
       </p>
     </div>
@@ -20,31 +138,35 @@
   <!-- ERROR / CARGANDO / VACÍO -->
   <div *ngIf="errorSedes" role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
     {{ errorSedes }}
-    <button type="button" class="ml-2 underline" (click)="actualizar()">Reintentar</button>
+    <button type="button" class="ml-2 cursor-pointer underline" (click)="actualizar()">Reintentar</button>
   </div>
 
-  <div *ngIf="cargandoSedes && sedes.length === 0" class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm font-semibold text-slate-500 shadow-sm">
-    Cargando sedes...
-  </div>
+  <app-sirae-loader
+    *ngIf="cargandoSedes && sedes.length === 0"
+    titulo="Cargando sedes de tu institución..."
+    subtitulo="Consultando sedes, contratos y cupos asignados">
+  </app-sirae-loader>
 
-  <div *ngIf="!cargandoSedes && !errorSedes && sedes.length === 0" class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
+  <div *ngIf="!cargandoSedes && !errorSedes && sedes.length === 0" class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-xs">
     No hay sedes asignadas a tu institución.
   </div>
 
   <!-- LISTADO DE SEDES (ANCHO COMPLETO) -->
-  <section *ngIf="sedes.length > 0" aria-label="Listado de sedes" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <section *ngIf="sedes.length > 0" aria-label="Listado de sedes" class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
       <div class="flex items-center gap-2.5">
-        <h2 class="m-0 text-base font-extrabold text-slate-900">Sedes de la institución</h2>
-        <span class="text-xs font-semibold text-slate-400">{{ sedes.length }} {{ sedes.length === 1 ? 'sede' : 'sedes' }}</span>
+        <h2 class="m-0 text-base font-bold text-slate-900">Sedes de la institución</h2>
+        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+          {{ sedes.length }} {{ sedes.length === 1 ? 'sede' : 'sedes' }}
+        </span>
       </div>
       <span class="text-xs text-slate-400">Selecciona una sede para ver su configuración</span>
     </div>
 
-    <div class="overflow-x-auto rounded-xl border border-slate-100">
-      <div class="min-w-[600px]">
+    <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+      <div class="min-w-[640px]">
         <!-- Cabecera -->
-        <div class="grid grid-cols-[minmax(0,1fr)_140px_150px] items-center gap-4 bg-slate-50 px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div class="grid grid-cols-[minmax(0,1fr)_130px_145px] items-center gap-4 border-b border-slate-200/80 bg-slate-50 px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
           <span class="text-left">Sede</span>
           <span class="text-left">Estado</span>
           <span class="text-right">Acciones</span>
@@ -53,28 +175,43 @@
         <!-- Filas -->
         <div
           *ngFor="let sede of sedes"
-          class="grid grid-cols-[minmax(0,1fr)_140px_150px] items-center gap-4 border-t border-slate-100 px-5 py-4 transition hover:bg-[#fdf3d7]/30"
-          [ngClass]="sedeSeleccionada?.id_sede === sede.id_sede ? 'bg-[#fdf3d7]/40' : 'bg-white'">
+          class="grid grid-cols-[minmax(0,1fr)_130px_145px] items-center gap-4 border-t border-slate-100 px-5 py-4 transition hover:bg-[#FFFBEF]"
+          [ngClass]="sedeSeleccionada?.id_sede === sede.id_sede ? 'bg-[#FFFBEF]' : 'bg-white'"
+          [style.border-left]="sedeSeleccionada?.id_sede === sede.id_sede ? '4px solid #F5B81F' : '4px solid transparent'">
 
-          <div class="min-w-0 text-left space-y-1">
+          <div class="min-w-0 text-left space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
-              <p class="m-0 text-sm font-extrabold text-slate-900">{{ sede.nombre_sede }}</p>
-              <span *ngIf="sede.es_principal" class="text-xs font-bold text-[#7a5a0b]">• Sede Principal</span>
+              <p class="m-0 text-[14.5px] font-bold text-slate-900">{{ sede.nombre_sede }}</p>
+              <span *ngIf="sede.es_principal"
+                class="rounded-full border border-[#F3DFA2] bg-[#FFF8E6] px-2.5 py-0.5 text-[10.5px] font-bold text-[#92400E]">
+                Sede Principal
+              </span>
             </div>
-            <p class="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-              <span>DANE: <strong class="font-bold text-slate-700">{{ sede.codigo_dane || '11900100001' }}</strong></span>
-              <span>Contrato: <strong class="font-bold text-slate-700">{{ sede.numero_contrato || 'CTR-PAE-2026-ANT-01' }}</strong></span>
-              <span>Cupos: <strong class="font-bold text-[#2B5424]">{{ sede.cupos_totales || 150 }}</strong></span>
-              <span class="text-slate-400 truncate">{{ sede.direccion || 'Dirección no registrada' }}</span>
-            </p>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-600">
+              <span class="rounded-md bg-slate-100 px-2 py-0.5">
+                DANE: <strong class="font-bold text-slate-800">{{ sede.codigo_dane || '11900100001' }}</strong>
+              </span>
+              <span class="rounded-md bg-slate-100 px-2 py-0.5">
+                Contrato: <strong class="font-bold text-slate-800">{{ sede.numero_contrato || 'CTR-PAE-2026-ANT-01' }}</strong>
+              </span>
+              <span class="rounded-md bg-[#eaf2e8] px-2 py-0.5 text-[#2B5424]">
+                Cupos: <strong class="font-bold">{{ sede.cupos_totales || 150 }}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1 truncate pl-1 font-medium text-slate-900">
+                <span class="material-symbols-outlined text-[14px] text-slate-700" aria-hidden="true">location_on</span>
+                {{ sede.direccion || 'Dirección no registrada' }}
+              </span>
+            </div>
           </div>
 
           <div class="text-left">
             <span
-              class="inline-block rounded-md border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+              class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide"
               [ngClass]="sedeEstaActiva(sede.estado)
-                ? 'border-[#2B5424] bg-[#eaf2e8] text-[#2B5424]'
+                ? 'border-[#2B5424]/30 bg-[#eaf2e8] text-[#2B5424]'
                 : 'border-slate-200 bg-slate-100 text-slate-600'">
+              <span class="h-1.5 w-1.5 rounded-full" [ngClass]="sedeEstaActiva(sede.estado) ? 'bg-[#2B5424]' : 'bg-slate-400'"></span>
               {{ sede.estado || 'Sin estado' }}
             </span>
           </div>
@@ -84,10 +221,10 @@
               type="button"
               (click)="seleccionarSede(sede)"
               [attr.aria-pressed]="sedeSeleccionada?.id_sede === sede.id_sede"
-              class="inline-flex h-9 w-full items-center justify-center rounded-lg border px-4 text-xs font-extrabold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B81F]/50"
+              class="inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-xl border px-4 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B81F]/50"
               [ngClass]="sedeSeleccionada?.id_sede === sede.id_sede
-                ? 'border-[#d9a21b] bg-[#F5B81F] text-white shadow-sm'
-                : 'border-[#F5B81F] bg-[#fdf3d7]/60 text-[#7a5a0b] hover:bg-[#F5B81F] hover:text-white'">
+                ? 'border-[#F5B81F] bg-[#F5B81F] text-white shadow-xs'
+                : 'border-[#F3DFA2] bg-[#FFF8E6] text-[#92400E] hover:border-[#F5B81F] hover:bg-[#F5B81F] hover:text-white'">
               {{ sedeSeleccionada?.id_sede === sede.id_sede ? 'Seleccionada' : 'Seleccionar' }}
             </button>
           </div>
@@ -98,13 +235,38 @@
 
   <!-- DETALLE DE SEDE (SOLO VISIBLE AL SELECCIONAR) -->
   <section *ngIf="sedeSeleccionada" aria-label="Detalle de sede" class="flex flex-col gap-5">
-    <div *ngIf="cargandoDetalle" class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm font-semibold text-slate-500 shadow-sm">
-      Cargando configuración de {{ sedeSeleccionada.nombre_sede }}...
+    <div *ngIf="cargandoDetalle" class="flex flex-col gap-5" role="status" aria-live="polite">
+      <app-sirae-loader
+        [titulo]="'Cargando configuración de ' + sedeSeleccionada.nombre_sede + '...'"
+        subtitulo="Preparando cupos, jornadas y secciones de menú...">
+      </app-sirae-loader>
+
+      <!-- Vista previa tipo skeleton para transición fluida -->
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12" aria-hidden="true">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-5 space-y-3">
+          <div class="sedes-skel h-3 w-28"></div>
+          <div class="sedes-skel h-5 w-48"></div>
+          <div class="pt-2 space-y-2.5">
+            <div class="sedes-skel h-10 w-full"></div>
+            <div class="sedes-skel h-10 w-full"></div>
+            <div class="sedes-skel h-10 w-3/4"></div>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-7 space-y-3">
+          <div class="sedes-skel h-3 w-36"></div>
+          <div class="sedes-skel h-5 w-56"></div>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="sedes-skel h-16 w-full"></div>
+            <div class="sedes-skel h-16 w-full"></div>
+          </div>
+          <div class="sedes-skel h-14 w-full"></div>
+        </div>
+      </div>
     </div>
 
     <div *ngIf="errorDetalle" role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
       {{ errorDetalle }}
-      <button type="button" class="ml-2 underline" (click)="actualizar()">Reintentar</button>
+      <button type="button" class="ml-2 cursor-pointer underline" (click)="actualizar()">Reintentar</button>
     </div>
 
     <ng-container *ngIf="configuracion as detalle">
@@ -113,79 +275,83 @@
       <div class="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
 
         <!-- INFORMACIÓN GENERAL -->
-        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
-          <div class="mb-4 flex items-start justify-between gap-3">
+        <article class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-5">
+          <div class="mb-4 flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
-              <p class="m-0 text-xs font-semibold text-slate-400">Información general</p>
-              <h2 class="mb-0 mt-0.5 text-base font-extrabold text-slate-900">{{ detalle.sede.nombre_sede }}</h2>
+              <p class="m-0 text-[11px] font-bold uppercase tracking-wider text-slate-400">Información general</p>
+              <h2 class="mb-0 mt-0.5 text-base font-bold text-slate-900">{{ detalle.sede.nombre_sede }}</h2>
             </div>
             <span
-              class="shrink-0 rounded-md border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+              class="shrink-0 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide"
               [ngClass]="sedeEstaActiva(detalle.sede.estado)
-                ? 'border-[#2B5424] bg-[#eaf2e8] text-[#2B5424]'
+                ? 'border-[#2B5424]/30 bg-[#eaf2e8] text-[#2B5424]'
                 : 'border-slate-200 bg-slate-100 text-slate-600'">
               {{ detalle.sede.estado || 'Sin estado' }}
             </span>
           </div>
 
-          <dl class="m-0 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <dt class="text-xs font-medium text-slate-400">Institución</dt>
-              <dd class="mb-0 ml-0 mt-0.5 text-sm font-bold text-slate-800">{{ detalle.sede.institucion_nombre || institucionAsignada }}</dd>
+          <dl class="m-0 grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Institución</dt>
+              <dd class="mb-0 ml-0 mt-1 text-[13px] font-bold text-slate-800">{{ detalle.sede.institucion_nombre || institucionAsignada }}</dd>
             </div>
-            <div>
-              <dt class="text-xs font-medium text-slate-400">Código DANE</dt>
-              <dd class="mb-0 ml-0 mt-0.5 text-sm font-bold text-slate-800">{{ detalle.sede.codigo_dane || 'No registrado' }}</dd>
+            <div class="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Código DANE</dt>
+              <dd class="mb-0 ml-0 mt-1 text-[13px] font-bold text-slate-800">{{ detalle.sede.codigo_dane || 'No registrado' }}</dd>
             </div>
-            <div>
-              <dt class="text-xs font-medium text-slate-400">Dirección</dt>
-              <dd class="mb-0 ml-0 mt-0.5 text-sm font-bold text-slate-800">{{ detalle.sede.direccion || 'No registrada' }}</dd>
+            <div class="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Dirección</dt>
+              <dd class="mb-0 ml-0 mt-1 text-[13px] font-bold text-slate-900">{{ detalle.sede.direccion || 'No registrada' }}</dd>
             </div>
-            <div>
-              <dt class="text-xs font-medium text-slate-400">Teléfono</dt>
-              <dd class="mb-0 ml-0 mt-0.5 text-sm font-bold text-slate-800">{{ detalle.sede.telefono || 'No registrado' }}</dd>
+            <div class="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Teléfono</dt>
+              <dd class="mb-0 ml-0 mt-1 text-[13px] font-bold text-slate-800">{{ detalle.sede.telefono || 'No registrado' }}</dd>
             </div>
           </dl>
         </article>
 
         <!-- CONFIGURACIÓN DE JORNADAS Y CUPOS -->
-        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <article class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-7">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2">
-              <h3 class="m-0 text-base font-extrabold text-slate-900">Configuración de jornadas y cupos</h3>
-              <span class="text-xs font-semibold text-slate-400">
+              <h3 class="m-0 text-base font-bold text-slate-900">Configuración de jornadas y cupos</h3>
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
                 {{ detalle.jornadas.length }} {{ detalle.jornadas.length === 1 ? 'jornada' : 'jornadas' }}
               </span>
             </div>
-            <p class="m-0 text-xs text-slate-500">
-              <span class="font-bold text-slate-800">{{ cuposTotalesDistribuidos | number }}</span> cupos distribuidos
-              <span class="mx-1 text-slate-300">•</span>
-              <span class="font-bold text-slate-800">{{ cuposPendientes | number }}</span> pendientes
-            </p>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="rounded-full bg-[#eaf2e8] px-2.5 py-0.5 font-bold text-[#2B5424]">
+                {{ cuposTotalesDistribuidos | number }} distribuidos
+              </span>
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold text-slate-600">
+                {{ cuposPendientes | number }} pendientes
+              </span>
+            </div>
           </div>
 
           <div *ngIf="errorValidacion" role="alert" class="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-700">
             {{ errorValidacion }}
           </div>
 
-          <div *ngIf="mensajeGuardado" class="mb-4 rounded-xl border border-[#2B5424] bg-[#eaf2e8] p-3 text-sm font-semibold text-[#2B5424]">
+          <div *ngIf="mensajeGuardado" class="mb-4 rounded-xl border border-[#2B5424]/30 bg-[#eaf2e8] p-3 text-sm font-semibold text-[#2B5424]">
             {{ mensajeGuardado }}
           </div>
 
-          <div *ngIf="detalle.jornadas.length === 0" class="rounded-xl border border-[#F5B81F] bg-[#fdf3d7] p-5 text-center text-sm font-semibold text-[#7a5a0b]">
+          <div *ngIf="detalle.jornadas.length === 0" class="rounded-xl border border-[#F3DFA2] bg-[#FFFBEF] p-5 text-center text-sm font-semibold text-[#7a5a0b]">
             Esta sede no tiene contratos con jornadas asignadas en este momento. Registra un contrato para asociar sus jornadas y cupos operativos.
           </div>
 
-          <div *ngIf="detalle.jornadas.length > 0" class="space-y-3">
+          <div *ngIf="detalle.jornadas.length > 0" class="flex flex-1 flex-col justify-center gap-3">
             <div *ngFor="let jornada of detalle.jornadas"
               class="rounded-xl border p-4 transition"
-              [ngClass]="jornada.habilitada ? 'border-slate-200 bg-slate-50/50' : 'border-slate-100 bg-slate-50/40'">
+              [ngClass]="jornada.habilitada ? 'border-slate-200 bg-slate-50/70' : 'border-slate-100 bg-slate-50/40'"
+              [style.border-left]="jornada.habilitada ? '4px solid #2B5424' : '4px solid #cbd5e1'">
 
-              <div class="flex flex-wrap items-center gap-2.5">
-                <span class="text-sm font-extrabold text-slate-800">{{ jornada.nombre_jornada }}</span>
-                <span class="inline-block rounded-md border px-2.5 py-0.5 text-[11px] font-bold"
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-900">{{ jornada.nombre_jornada }}</span>
+                <span class="inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
                   [ngClass]="jornada.habilitada
-                    ? 'border-[#2B5424] bg-[#eaf2e8] text-[#2B5424]'
+                    ? 'border-[#2B5424]/30 bg-[#eaf2e8] text-[#2B5424]'
                     : 'border-slate-200 bg-slate-100 text-slate-600'">
                   {{ jornada.habilitada ? 'Habilitada en contrato' : 'No habilitada' }}
                 </span>
@@ -196,11 +362,11 @@
                 <div>
                   <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Cupos totales de la jornada</span>
                   <div class="mt-0.5 flex items-baseline gap-1.5">
-                    <span class="text-2xl font-black text-[#2B5424]">{{ jornada.cupos | number }}</span>
+                    <span class="text-2xl font-black text-[#2B5424] tabular-nums">{{ jornada.cupos | number }}</span>
                     <span class="text-xs font-medium text-slate-500">cupos asignados</span>
                   </div>
                 </div>
-                <span class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-xs">
+                <span class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600">
                   Cupos establecidos desde el contrato
                 </span>
               </div>
@@ -211,49 +377,57 @@
       </div>
 
       <!-- JORNADAS Y SECCIONES DE MENÚ (ANCHO COMPLETO ABAJO) -->
-      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 class="mb-0.5 mt-0 text-base font-extrabold text-slate-900">Jornadas y secciones de menú</h3>
-        <p class="mb-4 mt-0 text-xs text-slate-500">Jornadas y menús que maneja esta sede según lo establecido en el contrato.</p>
+      <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+        <div class="mb-4 border-b border-slate-100 pb-3">
+          <h3 class="m-0 text-base font-bold text-slate-900">Jornadas y secciones de menú</h3>
+          <p class="mb-0 mt-0.5 text-xs text-slate-500">Jornadas y menús que maneja esta sede según lo establecido en el contrato.</p>
+        </div>
 
         <p *ngIf="detalle.jornadas.length === 0" class="mb-0 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
           Esta sede no tiene jornadas configuradas en este momento.
         </p>
 
-        <div *ngFor="let jornada of detalle.jornadas"
-          class="border-t border-slate-100 py-3.5 first:border-0 first:pt-0 last:pb-0">
-          <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h4 class="m-0 text-sm font-extrabold text-slate-800">{{ jornada.nombre_jornada }}</h4>
-            <span class="rounded-md border border-[#2B5424] bg-[#eaf2e8] px-2.5 py-0.5 text-xs font-bold text-[#2B5424]">
-              {{ jornada.cupos | number }} cupos autorizados
-            </span>
-          </div>
-
-          <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-            <p class="mb-2 mt-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Menús / Raciones que maneja esta sede
-            </p>
-            <div *ngIf="jornada.secciones && jornada.secciones.length > 0" class="flex flex-wrap gap-2">
-              <span *ngFor="let seccion of jornada.secciones"
-                class="inline-flex items-center gap-1.5 rounded-full border border-[#2B5424] bg-[#eaf2e8] px-3 py-1 text-xs font-bold text-[#2B5424]">
-                <span>🍽️</span>
-                {{ seccion.nombre_seccion }}
+        <div class="space-y-3">
+          <div *ngFor="let jornada of detalle.jornadas"
+            class="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h4 class="m-0 text-sm font-bold text-slate-900">{{ jornada.nombre_jornada }}</h4>
+              <span class="rounded-full border border-[#2B5424]/30 bg-[#eaf2e8] px-3 py-0.5 text-xs font-bold text-[#2B5424]">
+                {{ jornada.cupos | number }} cupos autorizados
               </span>
             </div>
-            <p *ngIf="!jornada.secciones || jornada.secciones.length === 0" class="mb-0 text-xs text-slate-500">
-              Esta jornada no tiene secciones de menú configuradas.
-            </p>
+
+            <div class="rounded-xl border border-slate-100 bg-white p-3.5">
+              <p class="mb-2.5 mt-0 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                Menús / Raciones que maneja esta sede
+              </p>
+              <div *ngIf="jornada.secciones && jornada.secciones.length > 0" class="flex flex-wrap gap-2">
+                <span *ngFor="let seccion of jornada.secciones"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[#2B5424]/25 bg-[#eaf2e8] px-3 py-1 text-xs font-bold text-[#2B5424]">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">restaurant</span>
+                  {{ seccion.nombre_seccion }}
+                </span>
+              </div>
+              <p *ngIf="!jornada.secciones || jornada.secciones.length === 0" class="mb-0 text-xs text-slate-500">
+                Esta jornada no tiene secciones de menú configuradas.
+              </p>
+            </div>
           </div>
         </div>
       </article>
 
       <!-- HISTORIAL DE CAMBIOS -->
-      <article *ngIf="(configuracion?.historial ?? []).length > 0" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 class="mb-3 mt-0 text-base font-extrabold text-slate-900">Historial de cambios</h3>
+      <article *ngIf="(configuracion?.historial ?? []).length > 0" class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+        <div class="mb-3 border-b border-slate-100 pb-3">
+          <h3 class="m-0 text-base font-bold text-slate-900">Historial de cambios</h3>
+        </div>
         <ul class="m-0 list-none space-y-2.5 p-0">
-          <li *ngFor="let cambio of configuracion?.historial ?? []" class="rounded-xl border border-slate-100 bg-slate-50 p-3">
+          <li *ngFor="let cambio of configuracion?.historial ?? []"
+            class="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5"
+            style="border-left: 3px solid #F5B81F;">
             <p class="mb-1 mt-0 text-sm font-bold text-slate-800">{{ cambio.descripcion }}</p>
             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span>{{ cambio.usuario }}</span>
+              <span class="font-medium text-slate-700">{{ cambio.usuario }}</span>
               <span>•</span>
               <span>{{ cambio.fecha_hora | date: 'dd/MM/yyyy HH:mm' }}</span>
             </div>

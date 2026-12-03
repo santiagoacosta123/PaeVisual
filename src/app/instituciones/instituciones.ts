@@ -9,6 +9,7 @@ import { environment } from '../../environments/environment';
 import { AuthService, InstitucionAsignada, SedeActiva } from '../core/auth/auth.service';
 import { FacturasCompraService, InventarioCentralItem } from '../services/facturas-compra.service';
 import { IMAGENES_INSTITUCION } from '../dashboard-supervisor/imagenes-instituciones';
+import { SiraeLoaderComponent } from '../shared';
 
 type FiltroEstado = 'Todos' | 'ACTIVO' | 'INACTIVO';
 type Pestana = 'inventario' | 'entregas';
@@ -193,7 +194,7 @@ function listaDe(d: any): any[] {
 @Component({
   selector: 'app-instituciones',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiraeLoaderComponent],
   templateUrl: './instituciones.html',
 })
 export class InstitucionesComponent implements OnInit, OnDestroy {

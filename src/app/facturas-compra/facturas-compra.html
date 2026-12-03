@@ -435,10 +435,12 @@
             </button>
           </div>
 
-          <div *ngIf="cargandoBodega" role="status"
-            style="padding:10px 12px; border:1px solid #dbe6d7; border-radius:8px; background:#f3f7f1; color:#2B5424; font-size:12px;">
-            Cargando insumos de Stock Global...
-          </div>
+          <app-sirae-loader
+            *ngIf="cargandoBodega"
+            [compacto]="true"
+            titulo="Cargando insumos de Stock Global..."
+            subtitulo="Consultando existencias centrales">
+          </app-sirae-loader>
           <div *ngIf="errorBodega" role="alert"
             style="padding:10px 12px; border:1px solid #fecaca; border-radius:8px; background:#fef2f2; color:#b91c1c; font-size:12px;">
             {{ errorBodega }}

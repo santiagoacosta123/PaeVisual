@@ -23,7 +23,11 @@
       {{ errorMensaje }}
     </div>
 
-    <p *ngIf="cargando" class="py-10 text-center text-sm text-slate-500" role="status">Cargando datos de inventario...</p>
+    <app-sirae-loader
+      *ngIf="cargando"
+      titulo="Cargando datos de inventario..."
+      subtitulo="Consultando ingredientes, unidades y saldos">
+    </app-sirae-loader>
 
     <!-- Formulario de Entrada / Ajuste -->
     <div *ngIf="!cargando" class="mb-8 rounded-2xl border border-slate-200 bg-slate-50/50 p-5">

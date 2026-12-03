@@ -10,11 +10,12 @@ import { RolService } from '../services/rol.service';
 import { AuthService } from '../services/auth.service';
 import { environment } from '../../environments/environment';
 import { SweetAlertService } from '../sweet-alert.service';
+import { SiraeLoaderComponent } from '../shared';
 
 @Component({
   selector: 'app-contrato-detalle',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiraeLoaderComponent],
   templateUrl: './contrato-detalle.html',
   styleUrls: ['./contrato-detalle.css']
 })

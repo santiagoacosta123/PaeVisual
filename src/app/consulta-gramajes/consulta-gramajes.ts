@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { BancoDatosService } from '../features/banco-datos/services/banco-datos.service';
 import { CustomSelectComponent } from '../shared/custom-select/custom-select';
+import { SiraeLoaderComponent } from '../shared';
 
 interface OpcionSelect {
   id: number | null;
@@ -15,7 +16,7 @@ interface OpcionSelect {
 @Component({
   selector: 'app-consulta-gramajes',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, CustomSelectComponent],
+  imports: [CommonModule, FormsModule, RouterModule, CustomSelectComponent, SiraeLoaderComponent],
   templateUrl: './consulta-gramajes.html',
   styleUrls: ['./consulta-gramajes.css'],
 })

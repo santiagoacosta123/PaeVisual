@@ -1,14 +1,250 @@
 <style>
-  /* Pestaña seleccionada: amarillo #F5B81F con letras blancas */
+  /* Contenedor unificado superior (Pestañas + Filtros + Acciones) */
+  .rep-hub {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Pestañas en bandeja uniforme sin bordes negros */
+  nav.pestanas-selector.rep-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 5px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #f8fafc;
+  }
+  nav.pestanas-selector.rep-tabs button.pestana-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid transparent !important;
+    outline: none !important;
+    border-radius: 10px;
+    background: transparent;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  nav.pestanas-selector.rep-tabs button.pestana-btn:hover:not(.activa) {
+    background: #ffffff;
+    color: #0f172a;
+  }
+  nav.pestanas-selector.rep-tabs button.pestana-btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(245, 184, 31, 0.35) !important;
+  }
   nav.pestanas-selector button.pestana-btn.activa,
   nav.pestanas-selector button.pestana-btn.activa:hover {
     background: #F5B81F !important;
     border-color: #F5B81F !important;
     color: #FFFFFF !important;
+    font-weight: 800;
+    box-shadow: 0 4px 12px -4px rgba(245, 184, 31, 0.55) !important;
+  }
+
+  /* Fila inferior: Filtros a la izquierda + Botones de acción a la derecha */
+  .rep-hub__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 16px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .rep-filtros__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    flex: 1 1 440px;
+    min-width: 0;
+  }
+  .rep-modo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+  .rep-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+  }
+  .rep-seg {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 4px;
+    gap: 4px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #f8fafc;
+  }
+  .rep-seg button {
+    height: 30px;
+    padding: 0 13px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .rep-seg button:hover:not(.on) {
+    color: #0f172a;
+  }
+  .rep-seg button.on {
+    background: #F5B81F;
+    color: #ffffff;
+    font-weight: 800;
+    box-shadow: 0 3px 8px -3px rgba(245, 184, 31, 0.6);
+  }
+  .rep-campo-wrap {
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+  .rep-rango-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .rep-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+  }
+  .rep-control {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    background: #f8fafc;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0f172a;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .rep-control:focus {
+    background: #ffffff;
+    border-color: #F5B81F;
+    box-shadow: 0 0 0 3px rgba(245, 184, 31, 0.18);
+  }
+
+  /* Acciones alineadas a la derecha */
+  .rep-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .rep-btn-firmar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 11px;
+    background: #F5B81F;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px -4px rgba(245, 184, 31, 0.55);
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .rep-btn-firmar:hover {
+    background: #e0a512;
+    transform: translateY(-1px);
+  }
+  .rep-btn-firmar--ok {
+    background: #eaf2e8;
+    color: #2B5424;
+    border: 1px solid rgba(43, 84, 36, 0.25);
+    box-shadow: none;
+  }
+  .rep-btn-firmar--ok:hover {
+    background: #dce9d8;
+  }
+  .rep-btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 11px;
+    background: #2B5424;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px -4px rgba(43, 84, 36, 0.45);
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .rep-btn-pdf:hover {
+    background: #1f3f1a;
+    transform: translateY(-1px);
+  }
+  .rep-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  @media (max-width: 1060px) {
+    nav.pestanas-selector.rep-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    nav.pestanas-selector.rep-tabs {
+      grid-template-columns: 1fr;
+    }
+    .rep-rango-grid {
+      grid-template-columns: 1fr;
+    }
+    .rep-actions {
+      width: 100%;
+    }
+    .rep-actions button {
+      flex: 1 1 auto;
+    }
   }
 </style>
 
-<section class="flex w-full flex-col gap-6 fx-roboto" style="font-family: 'Roboto', sans-serif;">
+<section class="flex w-full flex-col gap-5 fx-roboto" style="font-family: 'Roboto', sans-serif;">
 
   <!-- ============ AVISO: SIN INSTITUCIÓN SELECCIONADA ============ -->
   <div *ngIf="!institucionActiva"
@@ -47,112 +283,104 @@
       </div>
     </header>
 
-    <!-- BARRA DE ACCIONES (fuera de la tarjeta) -->
-    <div class="flex flex-wrap items-center justify-between gap-3 no-print">
-      <div class="flex flex-wrap items-center gap-2">
-        <span *ngIf="modoEdicion" class="inline-flex items-center rounded-full bg-[#eaf2e8] px-3 py-1 text-xs font-black text-[#2B5424] animate-pulse">
-          Modo Edición Activo
-        </span>
+    <!-- CENTRO UNIFICADO DE PESTAÑAS, FILTROS Y ACCIONES -->
+    <div class="rep-hub no-print">
 
-        <!-- Estado y acceso rápido de Firma Digital del Supervisor en Plantilla 1 (Remisión) -->
-        <ng-container *ngIf="pestanaActiva === 'remision' && planillaRemision as remBarra">
-          <button type="button" (click)="abrirModalFirmaSupervisor()"
-            [class]="remBarra.firmas?.supervisorFirma
-              ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#2B5424]/30 bg-[#eaf2e8] px-3 py-2 text-xs font-extrabold text-[#2B5424] transition hover:bg-[#dce9d8]'
-              : 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#F5B81F]/60 bg-[#fdf3d7] px-3 py-2 text-xs font-extrabold text-[#7a5a0b] transition hover:bg-[#fae8b4]'">
-            <span class="material-symbols-outlined text-[16px]">{{ remBarra.firmas?.supervisorFirma ? 'verified' : 'draw' }}</span>
-            {{ remBarra.firmas?.supervisorFirma ? 'Firma Supervisor Registrada' : 'Firmar Supervisor' }}
-          </button>
-        </ng-container>
-      </div>
+      <!-- 1. Pestañas principales -->
+      <nav class="pestanas-selector rep-tabs" aria-label="Pestañas de Reportes">
+        <button type="button" class="pestana-btn" [class.activa]="pestanaActiva === 'remision'" (click)="pestanaActiva = 'remision'">
+          Plantilla Oficial: Remisión de Víveres e Insumos
+        </button>
 
-      <!-- Botón Exportar PDF -->
-      <button type="button" (click)="exportarPdf(pestanaActiva === 'minuta' ? 'minuta' : (pestanaActiva === 'remision' ? 'remision' : 'kardex'))"
-        class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#2B5424] hover:bg-[#1f3f1a] text-white px-4 py-2.5 text-xs font-black shadow-md transition">
-        Exportar PDF / Imprimir
-      </button>
-    </div>
+        <button type="button" class="pestana-btn" [class.activa]="pestanaActiva === 'kardex'" (click)="pestanaActiva = 'kardex'">
+          Plantilla: Control Diario de Salidas (Kardex Semanal)
+        </button>
 
-    <!-- SELECTOR DE PESTAÑAS PRINCIPALES -->
-    <nav class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3 pestanas-selector no-print" aria-label="Pestañas de Reportes">
-      <button type="button" class="pestana-btn" [class.activa]="pestanaActiva === 'remision'" (click)="pestanaActiva = 'remision'">
-        Plantilla Oficial: Remisión de Víveres e Insumos
-      </button>
+        <button type="button" class="pestana-btn" [class.activa]="pestanaActiva === 'minuta'" (click)="pestanaActiva = 'minuta'">
+          Plantilla: Minuta Patrón y Clasificación por Niveles
+        </button>
 
-      <button type="button" class="pestana-btn" [class.activa]="pestanaActiva === 'kardex'" (click)="pestanaActiva = 'kardex'">
-        Plantilla: Control Diario de Salidas (Kardex Semanal)
-      </button>
+        <button type="button" class="pestana-btn" [class.activa]="pestanaActiva === 'historial'" (click)="pestanaActiva = 'historial'">
+          Historial y Consolidado de Sedes
+        </button>
+      </nav>
 
-      <button type="button" class="pestana-btn" [class.activa]="pestanaActiva === 'minuta'" (click)="pestanaActiva = 'minuta'">
-        Plantilla: Minuta Patrón y Clasificación por Niveles
-      </button>
+      <!-- 2. Filtros + Botones de acción en la misma fila -->
+      <div class="rep-hub__bottom">
 
-      <button type="button" class="pestana-btn" [class.activa]="pestanaActiva === 'historial'" (click)="pestanaActiva = 'historial'">
-        Historial y Consolidado de Sedes
-      </button>
-    </nav>
+        <div *ngIf="pestanaActiva !== 'historial'" class="rep-filtros__group" aria-label="Filtros de Minutas y Fechas">
+          <div class="rep-modo">
+            <span class="rep-label">Modo de consulta</span>
+            <div class="rep-seg">
+              <button type="button" (click)="alCambiarModoFiltro('minuta')" [class.on]="modoFiltroFecha === 'minuta'">
+                Por Minuta
+              </button>
+              <button type="button" (click)="alCambiarModoFiltro('rango')" [class.on]="modoFiltroFecha === 'rango'">
+                Por Rango de Fechas
+              </button>
+            </div>
+          </div>
 
-    <!-- BARRA DE CONFIGURACIÓN Y FILTROS POR MINUTA O RANGO DE FECHAS -->
-    <section *ngIf="pestanaActiva !== 'historial'" class="fx-panel p-4 sm:p-5 no-print" aria-label="Filtros de Minutas y Fechas">
-      <!-- Selector de Modo -->
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
-          <button type="button"
-            (click)="alCambiarModoFiltro('minuta')"
-            [class]="modoFiltroFecha === 'minuta'
-              ? 'rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-slate-900 shadow-xs'
-              : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900'">
-            Por Minuta
-          </button>
-          <button type="button"
-            (click)="alCambiarModoFiltro('rango')"
-            [class]="modoFiltroFecha === 'rango'
-              ? 'rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-slate-900 shadow-xs'
-              : 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900'">
-            Por Rango de Fechas
-          </button>
+          <div *ngIf="modoFiltroFecha === 'minuta'" class="rep-campo-wrap">
+            <label class="rep-field">
+              Seleccionar Minuta (4 semanas, Lun a Vie)
+              <select [(ngModel)]="minutaSeleccionadaNumero" (ngModelChange)="aplicarMinutaSeleccionada(true)" class="rep-control">
+                <option *ngFor="let m of minutasDisponibles" [ngValue]="m.numero">{{ m.label }}</option>
+              </select>
+            </label>
+          </div>
+
+          <div *ngIf="modoFiltroFecha === 'rango'" class="rep-campo-wrap rep-rango-grid">
+            <label class="rep-field">
+              Fecha Inicio
+              <input type="date" [(ngModel)]="fechaInicioPlanilla" (change)="validarYAplicarRangoManual()" class="rep-control" />
+            </label>
+
+            <label class="rep-field">
+              Fecha Fin
+              <input type="date" [(ngModel)]="fechaFinPlanilla" (change)="validarYAplicarRangoManual()" class="rep-control" />
+            </label>
+          </div>
         </div>
 
-        <label *ngIf="modoFiltroFecha === 'rango'" class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-          <input type="checkbox" [(ngModel)]="permitirRangoDistinto4Semanas" (change)="validarYAplicarRangoManual()"
-            class="h-4 w-4 rounded border-slate-300 text-[#F5B81F] focus:ring-[#F5B81F]" />
-          La minuta ya no es de 4 semanas hábiles (permitir otro rango)
-        </label>
+        <div class="rep-actions">
+          <span *ngIf="modoEdicion" class="inline-flex items-center rounded-full bg-[#eaf2e8] px-3 py-1.5 text-xs font-black text-[#2B5424] animate-pulse">
+            Modo Edición Activo
+          </span>
+
+          <ng-container *ngIf="pestanaActiva === 'remision' && planillaRemision as remBarra">
+            <button type="button" (click)="abrirModalFirmaSupervisor()"
+              class="rep-btn-firmar"
+              [class.rep-btn-firmar--ok]="!!remBarra.firmas?.supervisorFirma">
+              {{ remBarra.firmas?.supervisorFirma ? 'Firma Supervisor Registrada' : 'Firmar Supervisor' }}
+            </button>
+          </ng-container>
+
+          <button type="button" (click)="exportarPdf(pestanaActiva === 'minuta' ? 'minuta' : (pestanaActiva === 'remision' ? 'remision' : 'kardex'))"
+            class="rep-btn-pdf">
+            Exportar PDF / Imprimir
+          </button>
+        </div>
       </div>
 
-      <!-- Modo Por Minuta -->
-      <div *ngIf="modoFiltroFecha === 'minuta'" class="grid grid-cols-1 items-end gap-3">
-        <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
-          Seleccionar Minuta (4 semanas, Lun a Vie)
-          <select [(ngModel)]="minutaSeleccionadaNumero" (ngModelChange)="aplicarMinutaSeleccionada(true)"
-            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none">
-            <option *ngFor="let m of minutasDisponibles" [ngValue]="m.numero">{{ m.label }}</option>
-          </select>
-        </label>
-      </div>
+      <label *ngIf="pestanaActiva !== 'historial' && modoFiltroFecha === 'rango'" class="rep-check">
+        <input type="checkbox" [(ngModel)]="permitirRangoDistinto4Semanas" (change)="validarYAplicarRangoManual()"
+          class="h-4 w-4 rounded border-slate-300 text-[#F5B81F] focus:ring-[#F5B81F]" />
+        La minuta ya no es de 4 semanas hábiles (permitir otro rango)
+      </label>
 
-      <!-- Modo Por Rango de Fechas -->
-      <div *ngIf="modoFiltroFecha === 'rango'" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
-        <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
-          Fecha Inicio
-          <input type="date" [(ngModel)]="fechaInicioPlanilla" (change)="validarYAplicarRangoManual()"
-            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none" />
-        </label>
-
-        <label class="flex flex-col gap-1 text-xs font-bold text-slate-700">
-          Fecha Fin
-          <input type="date" [(ngModel)]="fechaFinPlanilla" (change)="validarYAplicarRangoManual()"
-            class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-xs focus:border-[#F5B81F] focus:outline-none" />
-        </label>
-      </div>
-
-      <p *ngIf="avisoRangoFechas" class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
+      <p *ngIf="pestanaActiva !== 'historial' && avisoRangoFechas" class="m-0 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
         {{ avisoRangoFechas }}
       </p>
-    </section>
+    </div>
 
     <!-- Skeleton Loader de planillas (forma de hoja/tabla oficial) -->
-    <div *ngIf="cargandoPlanillas" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs no-print animate-pulse space-y-4" role="status" aria-label="Cargando planilla">
+    <div *ngIf="cargandoPlanillas" class="space-y-4 no-print" role="status" aria-label="Cargando planilla">
+      <app-sirae-loader
+        titulo="Cargando planilla operativa..."
+        subtitulo="Consolidando registros de remisión, kardex y minutas">
+      </app-sirae-loader>
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs animate-pulse space-y-4" aria-hidden="true">
       <div class="flex items-center justify-between border-b border-slate-100 pb-4">
         <div class="space-y-2">
           <div class="h-3 w-40 rounded-full bg-slate-200"></div>
@@ -173,6 +401,7 @@
           <div class="h-3.5 w-16 rounded-full bg-slate-200"></div>
           <div class="h-3.5 w-20 rounded-full bg-slate-200"></div>
         </div>
+      </div>
       </div>
     </div>
 

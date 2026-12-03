@@ -13,6 +13,7 @@ import { environment } from '../../environments/environment';
 import { IMAGENES_INSTITUCION } from './imagenes-instituciones';
 import { SweetAlertService } from '../core/services/sweet-alert.service';
 import { normalizarInstitucionSupervisor } from '../layout/institucion-supervisor.utils';
+import { SiraeLoaderComponent } from '../shared';
 
 // Paleta: verde (conforme), amarillo (novedad), azul (en camino), rojo (rechazo)
 const COLORES_ESTADO = ['#16a34a', '#F5B81F', '#3B82F6', '#EF4444'];
@@ -46,7 +47,7 @@ const valoresSobreBarras: Plugin<'bar'> = {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, SiraeLoaderComponent],
   selector: 'app-dashboard-supervisor',
   styleUrl: './dashboard-supervisor.css',
   templateUrl: './dashboard-supervisor.html',

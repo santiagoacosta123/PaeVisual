@@ -9,6 +9,7 @@ import {
   SaldoInventario,
   UnidadInventario,
 } from '../services/inventario-operativo.service';
+import { SiraeLoaderComponent } from '../shared';
 
 interface SaldoPresentacion extends SaldoInventario {
   ingrediente: string;
@@ -20,7 +21,7 @@ interface SaldoPresentacion extends SaldoInventario {
 @Component({
   selector: 'app-saldos-almacen',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiraeLoaderComponent],
   templateUrl: './saldos-almacen.html',
   styleUrls: ['./saldos-almacen.css'],
 })

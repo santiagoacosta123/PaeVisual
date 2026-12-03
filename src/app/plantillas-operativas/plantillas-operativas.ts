@@ -20,7 +20,7 @@ import {
   FirmaDigitalRegistro,
   TipoFirmantePlanilla,
 } from '../services/planillas-operativas.service';
-import { FirmaDigitalModalComponent } from '@shared';
+import { FirmaDigitalModalComponent, SiraeLoaderComponent } from '@shared';
 
 /** Una sede de la institución con los cupos de sus contratos vigentes */
 interface SedeBase {
@@ -96,7 +96,7 @@ const ETIQUETAS_ESTADO: Record<string, string> = {
 @Component({
   selector: 'app-plantillas-operativas',
   standalone: true,
-  imports: [CommonModule, FormsModule, FirmaDigitalModalComponent],
+  imports: [CommonModule, FormsModule, FirmaDigitalModalComponent, SiraeLoaderComponent],
   templateUrl: './plantillas-operativas.html',
   styleUrls: ['./plantillas-operativas.css']
 })

@@ -151,9 +151,11 @@
   </div>
 
   <!-- CARGANDO -->
-  <div *ngIf="cargando" class="cg-empty-state">
-    Consultando gramajes por institución, sede y jornada…
-  </div>
+  <app-sirae-loader
+    *ngIf="cargando"
+    titulo="Consultando gramajes..."
+    subtitulo="Obteniendo distribución por institución, sede y jornada">
+  </app-sirae-loader>
 
   <!-- SIN RESULTADOS -->
   <div *ngIf="!cargando && !errorCarga && sedeJornadas.length === 0" class="cg-empty-state">

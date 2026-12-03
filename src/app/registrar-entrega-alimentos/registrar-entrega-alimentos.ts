@@ -10,6 +10,7 @@ import { SweetAlertService } from '../sweet-alert.service';
 import { EntregasService } from '../services/entregas.service';
 import { AuthService, InstitucionAsignada } from '../core/auth/auth.service';
 import { FacturasCompraService, InventarioCentralItem } from '../services/facturas-compra.service';
+import { SiraeLoaderComponent } from '../shared';
 import type {
   TipoMercadoOpcion,
   CalculoAbastecimientoResponse,
@@ -118,7 +119,7 @@ type FiltroMercado = 'Todos' | 'Granos' | 'Perecederos';
 @Component({
   selector: 'app-registrar-entrega-alimentos',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiraeLoaderComponent],
   templateUrl: './registrar-entrega-alimentos.html',
   styleUrls: ['./registrar-entrega-alimentos.css'],
 })

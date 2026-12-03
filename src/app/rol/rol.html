@@ -64,9 +64,12 @@
     </div>
 
     <!-- Indicador de Carga -->
-    <div *ngIf="cargando" class="py-12 text-center text-xs text-slate-500">
-      <span class="inline-block animate-spin mr-2">⟳</span> Cargando perfiles y configuración de permisos...
-    </div>
+    <app-sirae-loader
+      *ngIf="cargando"
+      [sinTarjeta]="true"
+      [compacto]="true"
+      titulo="Cargando perfiles y configuración de permisos...">
+    </app-sirae-loader>
 
     <!-- VISTA 1: TABLA DE ROLES DEL SISTEMA -->
     <div *ngIf="!cargando && vistaActiva === 'roles'" class="overflow-x-auto">
@@ -439,9 +442,12 @@
         <button type="button" (click)="cerrarModalAuditoria()" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer bg-transparent border-none">✕</button>
       </div>
 
-      <div *ngIf="cargandoAuditoria" class="py-8 text-center text-xs text-slate-500">
-        <span class="inline-block animate-spin mr-2">⟳</span> Consultando registros de auditoría...
-      </div>
+      <app-sirae-loader
+        *ngIf="cargandoAuditoria"
+        [sinTarjeta]="true"
+        [compacto]="true"
+        titulo="Consultando registros de auditoría...">
+      </app-sirae-loader>
 
       <div *ngIf="!cargandoAuditoria && auditoriasRol.length === 0" class="py-8 text-center text-slate-400 italic text-xs">
         No se registran cambios históricos de permisos para este perfil.
