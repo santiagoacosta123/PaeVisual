@@ -1,168 +1,632 @@
-<div class="relative flex w-full flex-col gap-6" style="font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+  .ct-root,
+  .ct-root *:not(.material-symbols-outlined) {
+    font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+  }
+
+  .ct-root {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    color: #1E293B;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Cabecera verde Super Admin ---------- */
+  .ct-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 26px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #2B5424 0%, #1d3f1b 100%);
+    border: 1px solid #1d3f1b;
+    box-shadow: 0 8px 22px -12px rgba(29, 63, 27, .55);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ct-eyebrow {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #F5B81F;
+  }
+
+  .ct-hero-title {
+    margin: 4px 0 0;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: #ffffff;
+  }
+
+  .ct-hero-sub {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, .85);
+    line-height: 1.45;
+  }
+
+  .ct-btn-primary-yellow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 10px;
+    border: 1px solid #d9a21b;
+    background: #F5B81F;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+    transition: background .15s ease;
+  }
+
+  .ct-btn-primary-yellow:hover { background: #e0a91b; }
+
+  /* ---------- Tarjeta principal ---------- */
+  .ct-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px 24px;
+    border-radius: 16px;
+    border: 1px solid #dbe6d7;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+  }
+
+  .ct-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eef2ec;
+  }
+
+  .ct-card-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ct-card-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: #1d3f1b;
+  }
+
+  .ct-card-count {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eaf2e8;
+    border: 1px solid rgba(43, 84, 36, .2);
+    color: #2B5424;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ct-card-hint {
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  /* ---------- Banners de alerta ---------- */
+  .ct-alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 14px;
+  }
+
+  .ct-alert.error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
+  }
+
+  .ct-alert.warn {
+    background: #FFFBEF;
+    border: 1px solid #F3DFA2;
+    border-left: 4px solid #F5B81F;
+  }
+
+  /* ---------- Buscador y pestañas ---------- */
+  .ct-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ct-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .ct-search-icon {
+    position: absolute;
+    left: 12px;
+    font-size: 18px;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+
+  .ct-search-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 36px 0 38px;
+    border: 1px solid #cfdccb;
+    border-radius: 10px;
+    background: #ffffff;
+    font-size: 13px;
+    color: #0f172a;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .ct-search-input::placeholder { color: #94a3b8; }
+
+  .ct-search-input:focus {
+    border-color: #2B5424;
+    box-shadow: 0 0 0 3px rgba(43, 84, 36, .14);
+  }
+
+  .ct-search-clear {
+    position: absolute;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: #eaf2e8;
+    color: #2B5424;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ct-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #FAF9F5;
+  }
+
+  .ct-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+
+  .ct-tab:hover {
+    color: #2B5424;
+    background: rgba(255, 255, 255, .7);
+  }
+
+  .ct-tab.active {
+    background: #2B5424;
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(29, 63, 27, .2);
+  }
+
+  .ct-tab-count {
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Tabla ---------- */
+  .ct-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #dbe6d7;
+    border-radius: 14px;
+    background: #ffffff;
+  }
+
+  .ct-table {
+    width: 100%;
+    min-width: 880px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .ct-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 12px 14px;
+    background: #2B5424;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .ct-table thead th.center { text-align: center; }
+
+  .ct-row {
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+
+  .ct-row td {
+    padding: 14px;
+    border-bottom: 1px solid #eef2ec;
+    vertical-align: middle;
+    text-align: left;
+    color: #334155;
+  }
+
+  .ct-row td.center { text-align: center; }
+
+  .ct-row td:first-child {
+    border-left: 3px solid transparent;
+    transition: border-color .15s ease;
+  }
+
+  .ct-row:hover td { background: #f3f7f1; }
+  .ct-row:hover td:first-child { border-left-color: #2B5424; }
+  .ct-row:last-child td { border-bottom: none; }
+
+  .ct-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .ct-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* ---------- Modales ---------- */
+  .ct-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, .52);
+    backdrop-filter: blur(3px);
+  }
+
+  .ct-modal {
+    width: 540px;
+    max-width: 95%;
+    max-height: 90vh;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #dbe6d7;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, .25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .ct-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #2B5424 0%, #1d3f1b 100%);
+    padding: 16px 22px;
+    color: #ffffff;
+  }
+
+  .ct-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: none;
+    background: rgba(255, 255, 255, .16);
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ct-modal-close:hover { background: rgba(255, 255, 255, .28); }
+
+  .ct-modal-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ct-form-surface {
+    background: #FAF9F5;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ct-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #2B5424;
+  }
+
+  .ct-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #cfdccb;
+    border-radius: 10px;
+    background: #ffffff;
+    font-size: 13px;
+    color: #0f172a;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .ct-input:focus {
+    border-color: #2B5424;
+    box-shadow: 0 0 0 3px rgba(43, 84, 36, .15);
+  }
+
+  .ct-select-trigger {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #cfdccb;
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-sizing: border-box;
+    transition: border-color .15s ease;
+  }
+  .ct-select-trigger:hover { border-color: #2B5424; }
+
+  .ct-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid #eef2ec;
+    background: #FAF9F5;
+    padding: 14px 22px;
+  }
+
+  .ct-btn-cancel {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1px solid #cfdccb;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ct-btn-cancel:hover { background: #f8fafc; color: #0f172a; }
+
+  .ct-btn-save {
+    height: 38px;
+    padding: 0 20px;
+    border-radius: 10px;
+    border: none;
+    background: #2B5424;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(43, 84, 36, .25);
+  }
+  .ct-btn-save:hover { background: #1f3f1a; }
+
+  @media (max-width: 720px) {
+    .ct-search-wrap { max-width: 100%; }
+  }
+</style>
+
+<div class="ct-root relative">
 
   <!-- Contenido Dinámico -->
   <div [ngSwitch]="pestanaActiva">
 
     <!-- CONTRATOS -->
-    <div *ngSwitchCase="'contratos'" class="flex flex-col gap-6">
+    <div *ngSwitchCase="'contratos'" class="flex flex-col gap-5">
 
-      <!-- ===================== TARJETA SUPERIOR (verde con letras blancas) ===================== -->
-      <header
-        class="flex w-full flex-col justify-between gap-4 sm:flex-row sm:items-center"
-        style="background: linear-gradient(135deg, #2B5424 0%, #1f3f1a 100%); border-radius: 20px; padding: 22px 26px; box-shadow: 0 6px 16px rgba(43, 84, 36, 0.25);">
-        <div class="min-w-0">
-          <p class="m-0 font-bold uppercase" style="font-size: 10.5px; letter-spacing: 0.14em; color: #F5B81F;">Gestión contractual</p>
-          <h1 class="m-0 font-extrabold tracking-tight" style="margin-top: 4px; font-size: 22px; line-height: 1.2; color: #ffffff;">Contratos PAE</h1>
-          <p class="m-0" style="margin-top: 4px; font-size: 13.5px; color: rgba(255, 255, 255, 0.82);">Consulta, crea y controla la vigencia de los contratos de alimentación escolar.</p>
+      <!-- ===================== TARJETA SUPERIOR ===================== -->
+      <header class="ct-hero">
+        <div class="min-w-0 relative z-10">
+          <p class="ct-eyebrow">Gestión contractual · SIRAE PAE</p>
+          <h1 class="ct-hero-title">Contratos PAE</h1>
+          <p class="ct-hero-sub">Consulta, crea y controla la vigencia de los contratos de alimentación escolar.</p>
         </div>
 
-        <button
-          type="button"
-          (click)="abrirModalGrandeContrato('nuevo')"
-          class="inline-flex cursor-pointer items-center justify-center whitespace-nowrap border-0 focus:outline-none"
-          style="height: 40px; padding: 0 24px; gap: 8px; border-radius: 999px; background: #F5B81F; color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); font-size: 13px; font-weight: 800; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25); transition: background 0.15s;"
-          onmouseover="this.style.background='#e0a512'"
-          onmouseout="this.style.background='#F5B81F'">
+        <button type="button" (click)="abrirModalGrandeContrato('nuevo')" class="ct-btn-primary-yellow relative z-10">
           <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 18px;">add</span>
           <span>Nuevo contrato</span>
         </button>
       </header>
 
       <!-- ===================== LISTADO DE CONTRATOS ===================== -->
-      <section aria-label="Listado de contratos"
-               class="flex flex-col gap-5 rounded-3xl border bg-white p-6 shadow-sm"
-               style="border-color: #dbe6d7;">
+      <section aria-label="Listado de contratos" class="ct-card">
 
         <!-- Título de la tarjeta -->
-        <div class="flex flex-wrap items-center gap-3">
-          <h2 class="m-0 text-lg font-extrabold" style="color: #2B5424;">Contratos registrados</h2>
-          <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold" style="background: #F5B81F; color: #1f3f1a;">
-            {{ contratos.length }} {{ contratos.length === 1 ? 'contrato' : 'contratos' }}
-          </span>
-          <span class="text-xs text-slate-500 sm:ml-auto">Haz clic en un contrato para ver su detalle</span>
+        <div class="ct-card-head">
+          <div class="ct-card-head-left">
+            <h2 class="ct-card-title">Contratos registrados</h2>
+            <span class="ct-card-count">
+              {{ contratos.length }} {{ contratos.length === 1 ? 'contrato' : 'contratos' }}
+            </span>
+          </div>
+          <span class="ct-card-hint">Haz clic en un contrato para ver su detalle</span>
         </div>
 
         <!-- Aviso: error al cargar contratos -->
-        <div *ngIf="errorCargaContratos" role="alert"
-             class="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 py-4 pl-8 pr-5">
-          <span class="absolute bottom-3.5 left-3.5 top-3.5 w-1 rounded-full bg-rose-500"></span>
+        <div *ngIf="errorCargaContratos" role="alert" class="ct-alert error">
           <div class="min-w-0">
             <p class="m-0 text-sm font-extrabold text-rose-800">Error al cargar los contratos</p>
             <p class="mb-0 mt-0.5 text-xs text-rose-700">{{ errorCargaContratos }}</p>
           </div>
           <button type="button" (click)="cargarContratos()"
-                  class="h-9 cursor-pointer whitespace-nowrap rounded-xl border-0 bg-rose-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700">
+                  class="h-9 cursor-pointer whitespace-nowrap rounded-xl border-0 bg-rose-600 px-4 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700">
             Reintentar
           </button>
         </div>
 
-        <!-- Aviso: contratos próximos a vencer (amarillo de la paleta) -->
-        <div *ngIf="totalContratosProximosVencer > 0"
-             class="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border py-4 pl-8 pr-5"
-             style="background: #fff8e6; border-color: #f7d77a;">
-          <span class="absolute bottom-3.5 left-3.5 top-3.5 w-1 rounded-full" style="background: #F5B81F;"></span>
+        <!-- Aviso: contratos próximos a vencer -->
+        <div *ngIf="totalContratosProximosVencer > 0" class="ct-alert warn">
           <div class="min-w-0">
-            <p class="m-0 text-sm font-extrabold" style="color: #2B5424;">
+            <p class="m-0 text-sm font-extrabold text-[#78350F]">
               {{ totalContratosProximosVencer }} contrato{{ totalContratosProximosVencer > 1 ? 's' : '' }} próximo{{ totalContratosProximosVencer > 1 ? 's' : '' }} a vencer
             </p>
-            <p class="mb-0 mt-0.5 text-xs" style="color: #6b5410;">
-              {{ primerContratoProximo?.codigo }} • {{ formatearFecha(primerContratoProximo?.fechaFin) }}
+            <p class="mb-0 mt-0.5 text-xs text-[#92400E]">
+              {{ primerContratoProximo?.codigo }} • Vence {{ formatearFecha(primerContratoProximo?.fechaFin) }}
             </p>
           </div>
-          <button type="button" (click)="cambiarFiltroVigencia('PROXIMO_VENCER')"
-                  class="h-9 cursor-pointer whitespace-nowrap rounded-xl border-0 px-4 text-xs font-extrabold shadow-sm transition"
-                  style="background: #F5B81F; color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);"
-                  onmouseover="this.style.background='#e0a512'"
-                  onmouseout="this.style.background='#F5B81F'">
+          <button type="button" (click)="cambiarFiltroVigencia('PROXIMO_VENCER')" class="ct-btn-primary-yellow" style="height: 36px; padding: 0 16px;">
             Gestionar vigencia
           </button>
         </div>
 
-        <!-- Buscador -->
-        <div class="relative flex w-full max-w-md items-center">
-          <input
-            type="text"
-            [(ngModel)]="filtroBusquedaContratos"
-            (ngModelChange)="paginaActual = 1"
-            placeholder="Buscar por contrato o colegio"
-            class="h-11 w-full rounded-xl border bg-white px-4 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-2"
-            style="border-color: #cfdccb;"
-            onfocus="this.style.borderColor='#2B5424'; this.style.boxShadow='0 0 0 3px rgba(43,84,36,0.15)'"
-            onblur="this.style.borderColor='#cfdccb'; this.style.boxShadow='none'">
-          <button *ngIf="filtroBusquedaContratos" type="button" (click)="limpiarBusquedaContratos()"
-                  class="absolute right-3 h-6 w-6 cursor-pointer rounded-full border-0 text-[11px] hover:opacity-80"
-                  style="background: #e6eee3; color: #2B5424;"
-                  title="Borrar búsqueda">✕</button>
-        </div>
+        <!-- Buscador + Pestañas de vigencia -->
+        <div class="ct-toolbar">
+          <div class="ct-search-wrap">
+            <span class="material-symbols-outlined ct-search-icon" aria-hidden="true">search</span>
+            <input
+              type="text"
+              [(ngModel)]="filtroBusquedaContratos"
+              (ngModelChange)="paginaActual = 1"
+              placeholder="Buscar por contrato o colegio..."
+              class="ct-search-input">
+            <button *ngIf="filtroBusquedaContratos" type="button" (click)="limpiarBusquedaContratos()"
+                    class="ct-search-clear" title="Borrar búsqueda">✕</button>
+          </div>
 
-        <!-- Pestañas de vigencia (estilo píldora, activa en verde con letras blancas) -->
-        <div class="flex flex-wrap items-center gap-1 self-start rounded-full border p-1.5"
-             style="background: #f7f6f2; border-color: #e9e6dc;" role="tablist">
+          <div class="ct-tabs" role="tablist">
+            <button type="button" role="tab" (click)="cambiarFiltroVigencia('TODOS')"
+                    class="ct-tab" [class.active]="filtroEstadoVigencia === 'TODOS'">
+              <span>Todos</span>
+              <span class="ct-tab-count"
+                    [ngClass]="filtroEstadoVigencia === 'TODOS' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'">{{ contratos.length }}</span>
+            </button>
 
-          <button type="button" role="tab" (click)="cambiarFiltroVigencia('TODOS')"
-                  class="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 px-4 py-2 text-xs font-bold transition"
-                  [ngClass]="filtroEstadoVigencia === 'TODOS' ? 'bg-[#2B5424] text-white shadow-sm' : 'bg-transparent text-slate-600 hover:text-[#2B5424]'">
-            <span>Todos</span>
-            <span class="rounded-full px-2 py-0.5 text-[11px] font-extrabold"
-                  [ngClass]="filtroEstadoVigencia === 'TODOS' ? 'bg-[#F5B81F] text-[#1f3f1a]' : 'bg-slate-200 text-slate-600'">{{ contratos.length }}</span>
-          </button>
+            <button type="button" role="tab" (click)="cambiarFiltroVigencia('ACTIVO')"
+                    class="ct-tab" [class.active]="filtroEstadoVigencia === 'ACTIVO'">
+              <span>Activos</span>
+              <span class="ct-tab-count"
+                    [ngClass]="filtroEstadoVigencia === 'ACTIVO' ? 'bg-white/20 text-white' : 'bg-[#eaf2e8] text-[#2B5424]'">{{ totalContratosActivos }}</span>
+            </button>
 
-          <button type="button" role="tab" (click)="cambiarFiltroVigencia('ACTIVO')"
-                  class="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 px-4 py-2 text-xs font-bold transition"
-                  [ngClass]="filtroEstadoVigencia === 'ACTIVO' ? 'bg-[#2B5424] text-white shadow-sm' : 'bg-transparent text-slate-600 hover:text-[#2B5424]'">
-            <span>Activos</span>
-            <span class="rounded-full px-2 py-0.5 text-[11px] font-extrabold"
-                  [ngClass]="filtroEstadoVigencia === 'ACTIVO' ? 'bg-[#F5B81F] text-[#1f3f1a]' : 'bg-[#eaf2e8] text-[#2B5424]'">{{ totalContratosActivos }}</span>
-          </button>
+            <button type="button" role="tab" (click)="cambiarFiltroVigencia('PROXIMO_VENCER')"
+                    class="ct-tab" [class.active]="filtroEstadoVigencia === 'PROXIMO_VENCER'">
+              <span>Por vencer</span>
+              <span class="ct-tab-count"
+                    [ngClass]="filtroEstadoVigencia === 'PROXIMO_VENCER' ? 'bg-[#F5B81F] text-white' : 'bg-[#FFF8E6] text-[#92400E]'">{{ totalContratosProximosVencer }}</span>
+            </button>
 
-          <button type="button" role="tab" (click)="cambiarFiltroVigencia('PROXIMO_VENCER')"
-                  class="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 px-4 py-2 text-xs font-bold transition"
-                  [ngClass]="filtroEstadoVigencia === 'PROXIMO_VENCER' ? 'bg-[#2B5424] text-white shadow-sm' : 'bg-transparent text-slate-600 hover:text-[#2B5424]'">
-            <span>Por vencer</span>
-            <span class="rounded-full px-2 py-0.5 text-[11px] font-extrabold"
-                  [ngClass]="filtroEstadoVigencia === 'PROXIMO_VENCER' ? 'bg-[#F5B81F] text-[#1f3f1a]' : 'bg-[#fdf3d7] text-[#7a5a0b]'">{{ totalContratosProximosVencer }}</span>
-          </button>
+            <button type="button" role="tab" (click)="cambiarFiltroVigencia('INACTIVO')"
+                    class="ct-tab" [class.active]="filtroEstadoVigencia === 'INACTIVO'">
+              <span>Inactivos</span>
+            </button>
 
-          <button type="button" role="tab" (click)="cambiarFiltroVigencia('INACTIVO')"
-                  class="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 px-4 py-2 text-xs font-bold transition"
-                  [ngClass]="filtroEstadoVigencia === 'INACTIVO' ? 'bg-[#2B5424] text-white shadow-sm' : 'bg-transparent text-slate-600 hover:text-[#2B5424]'">
-            <span>Inactivos</span>
-          </button>
-
-          <button type="button" role="tab" (click)="cambiarFiltroVigencia('FINALIZADO')"
-                  class="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 px-4 py-2 text-xs font-bold transition"
-                  [ngClass]="filtroEstadoVigencia === 'FINALIZADO' ? 'bg-[#2B5424] text-white shadow-sm' : 'bg-transparent text-slate-600 hover:text-[#2B5424]'">
-            <span>Finalizados</span>
-          </button>
+            <button type="button" role="tab" (click)="cambiarFiltroVigencia('FINALIZADO')"
+                    class="ct-tab" [class.active]="filtroEstadoVigencia === 'FINALIZADO'">
+              <span>Finalizados</span>
+            </button>
+          </div>
         </div>
 
         <!-- Tabla de contratos -->
-        <div class="overflow-x-auto">
-          <table class="w-full min-w-[860px] table-fixed border-separate border-spacing-0 text-center text-sm">
+        <div class="ct-table-wrap">
+          <table class="ct-table">
             <colgroup>
               <col style="width: 14%">
               <col style="width: 26%">
               <col style="width: 12%">
-              <col style="width: 17%">
+              <col style="width: 16%">
               <col style="width: 10%">
               <col style="width: 10%">
-              <col style="width: 11%">
+              <col style="width: 12%">
             </colgroup>
 
-            <!-- Encabezado verde con letras blancas -->
             <thead>
-              <tr class="text-[11px] font-bold uppercase tracking-wider text-white">
-                <th class="sticky top-0 rounded-l-xl px-3 py-3 text-center" style="background: #2B5424;">N.º contrato</th>
-                <th class="px-3 py-3 text-center" style="background: #2B5424;">Institución educativa</th>
-                <th class="px-3 py-3 text-center" style="background: #2B5424;">Cupos</th>
-                <th class="px-3 py-3 text-center" style="background: #2B5424;">Supervisor</th>
-                <th class="px-3 py-3 text-center" style="background: #2B5424;">Inicio</th>
-                <th class="px-3 py-3 text-center" style="background: #2B5424;">Fin</th>
-                <th class="rounded-r-xl px-3 py-3 text-center" style="background: #2B5424;">Estado</th>
+              <tr>
+                <th>N.º contrato</th>
+                <th>Institución educativa</th>
+                <th class="center">Cupos</th>
+                <th>Supervisor</th>
+                <th class="center">Inicio</th>
+                <th class="center">Fin</th>
+                <th class="center">Estado</th>
               </tr>
             </thead>
 
-            <tbody class="text-slate-900">
+            <tbody>
 
               <!-- Estado de carga -->
               <tr *ngIf="cargandoContratos">
@@ -183,30 +647,29 @@
                     (keydown.enter)="abrirModalGrandeContrato(c.id, 'consulta', 'resumen')"
                     tabindex="0"
                     title="Clic para ver el detalle del contrato"
-                    class="cursor-pointer transition hover:bg-[#f3f7f1] focus:outline-none focus-visible:bg-[#eef3ec]">
+                    class="ct-row">
 
                   <!-- N.º contrato -->
-                  <td class="border-b border-slate-100 px-3 py-4 text-center align-middle">
-                    <span class="text-sm font-extrabold" style="color: #2B5424;">{{ c.codigo }}</span>
+                  <td>
+                    <span class="text-sm font-extrabold text-[#2B5424]">{{ c.codigo }}</span>
                   </td>
 
                   <!-- Institución -->
-                  <td class="border-b border-slate-100 px-3 py-4 text-center align-middle">
-                    <p class="m-0 truncate text-sm font-bold text-slate-800" [attr.title]="c.institucion">{{ c.institucion }}</p>
+                  <td>
+                    <p class="m-0 truncate text-sm font-bold text-slate-900" [attr.title]="c.institucion">{{ c.institucion }}</p>
                     <p *ngIf="c.zona" class="mb-0 mt-0.5 text-xs text-slate-500">Zona {{ c.zona }}</p>
                   </td>
 
                   <!-- Cupos -->
-                  <td class="border-b border-slate-100 px-3 py-4 text-center align-middle">
-                    <span class="inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold"
-                          style="background: #eef3ec; color: #2B5424;">
+                  <td class="center">
+                    <span class="inline-block whitespace-nowrap rounded-full bg-[#eaf2e8] border border-[#2B5424]/20 px-3 py-1 text-xs font-bold text-[#2B5424] tabular-nums">
                       {{ c.cupos || 0 }} cupos
                     </span>
                   </td>
 
                   <!-- Supervisor -->
-                  <td class="border-b border-slate-100 px-3 py-4 text-center align-middle">
-                    <span *ngIf="c.supervisor && c.supervisor !== 'Sin asignar'" class="block truncate text-xs font-semibold text-slate-800">
+                  <td>
+                    <span *ngIf="c.supervisor && c.supervisor !== 'Sin asignar'" class="block truncate text-xs font-semibold text-slate-800" [attr.title]="c.supervisor">
                       {{ c.supervisor }}
                     </span>
                     <span *ngIf="!c.supervisor || c.supervisor === 'Sin asignar'" class="text-xs italic text-slate-400">
@@ -215,33 +678,39 @@
                   </td>
 
                   <!-- Fecha de inicio -->
-                  <td class="border-b border-slate-100 px-3 py-4 text-center align-middle">
-                    <p class="m-0 text-xs font-semibold text-slate-700">{{ formatearFechaDiaMes(c.fechaInicio) }}</p>
+                  <td class="center tabular-nums">
+                    <p class="m-0 text-xs font-semibold text-slate-800">{{ formatearFechaDiaMes(c.fechaInicio) }}</p>
                     <p class="mb-0 mt-0.5 text-[11px] text-slate-500">{{ formatearFechaAnio(c.fechaInicio) }}</p>
                   </td>
 
                   <!-- Fecha final -->
-                  <td class="border-b border-slate-100 px-3 py-4 text-center align-middle">
-                    <p class="m-0 text-xs font-semibold text-slate-700">{{ formatearFechaDiaMes(c.fechaFin) }}</p>
+                  <td class="center tabular-nums">
+                    <p class="m-0 text-xs font-semibold text-slate-800">{{ formatearFechaDiaMes(c.fechaFin) }}</p>
                     <p class="mb-0 mt-0.5 text-[11px] text-slate-500">{{ formatearFechaAnio(c.fechaFin) }}</p>
                   </td>
 
                   <!-- Estado -->
-                  <td class="border-b border-slate-100 px-3 py-4 text-center align-middle">
+                  <td class="center">
                     <span *ngIf="c.estado === 'Activo'"
-                          class="inline-block rounded-full border px-3 py-1 text-[11px] font-bold uppercase"
-                          style="background: #eaf3e6; border-color: #b9d3b0; color: #2B5424;">Activo</span>
+                          class="ct-status-pill border border-[#2B5424]/25 bg-[#eaf2e8] text-[#2B5424]">
+                      <span class="ct-status-dot"></span>Activo
+                    </span>
                     <span *ngIf="c.estado === 'Inactivo'"
-                          class="inline-block rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold uppercase text-rose-700">Inactivo</span>
+                          class="ct-status-pill border border-rose-200 bg-rose-50 text-rose-700">
+                      <span class="ct-status-dot"></span>Inactivo
+                    </span>
                     <span *ngIf="c.estado === 'Finalizado'"
-                          class="inline-block rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase text-slate-600">Finalizado</span>
+                          class="ct-status-pill border border-slate-200 bg-slate-100 text-slate-600">
+                      <span class="ct-status-dot"></span>Finalizado
+                    </span>
                   </td>
                 </tr>
 
                 <!-- Catálogo vacío -->
                 <tr *ngIf="contratos.length === 0 && !errorCargaContratos">
                   <td colspan="7" class="px-4 py-12 text-center">
-                    <p class="m-0 text-sm font-bold" style="color: #2B5424;">No hay contratos registrados</p>
+                    <span class="material-symbols-outlined text-4xl text-slate-300">description</span>
+                    <p class="m-0 mt-2 text-sm font-bold text-slate-900">No hay contratos registrados</p>
                     <p class="mx-auto mb-0 mt-1 max-w-sm text-xs text-slate-500">Actualmente no existen contratos PAE registrados en el sistema SIRAE.</p>
                   </td>
                 </tr>
@@ -249,10 +718,11 @@
                 <!-- Búsqueda sin coincidencias -->
                 <tr *ngIf="contratos.length > 0 && contratosFiltrados.length === 0">
                   <td colspan="7" class="px-4 py-10 text-center">
-                    <p class="m-0 text-sm font-bold" style="color: #2B5424;">No se encontraron resultados</p>
+                    <span class="material-symbols-outlined text-4xl text-slate-300">search_off</span>
+                    <p class="m-0 mt-2 text-sm font-bold text-slate-900">No se encontraron resultados</p>
                     <p class="mb-0 mt-1 text-xs text-slate-500">No se encontraron contratos que coincidan con «<strong>{{ filtroBusquedaContratos }}</strong>».</p>
                     <button type="button" (click)="limpiarBusquedaContratos()"
-                            class="mt-3 cursor-pointer rounded-lg border border-[#2B5424] bg-white px-4 py-1.5 text-xs font-bold text-[#2B5424] shadow-sm transition hover:bg-[#eef3ec]">
+                            class="mt-3 cursor-pointer rounded-lg border border-[#2B5424] bg-white px-4 py-1.5 text-xs font-bold text-[#2B5424] shadow-2xs transition hover:bg-[#eef3ec]">
                       Limpiar búsqueda
                     </button>
                   </td>
@@ -264,15 +734,15 @@
         </div>
 
         <!-- Pie: conteo y paginación -->
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-4" style="border-color: #e6eee3;">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#eef2ec] pt-4">
           <span class="text-xs text-slate-500">
-            Mostrando <strong style="color: #2B5424;">{{ inicioRango }}</strong> – <strong style="color: #2B5424;">{{ finRango }}</strong>
-            de <strong style="color: #2B5424;">{{ contratosFiltrados.length }}</strong> contratos
+            Mostrando <strong class="text-[#2B5424]">{{ inicioRango }}</strong> – <strong class="text-[#2B5424]">{{ finRango }}</strong>
+            de <strong class="text-[#2B5424]">{{ contratosFiltrados.length }}</strong> contratos
           </span>
 
           <div class="flex items-center gap-1.5">
             <button type="button" (click)="paginaAnterior()" [disabled]="paginaActual === 1"
-                    class="h-8 rounded-lg border border-[#cfdccb] bg-white px-3 text-xs font-bold text-[#2B5424] transition hover:bg-[#eef3ec] disabled:cursor-not-allowed disabled:opacity-40">
+                    class="h-8 cursor-pointer rounded-lg border border-[#cfdccb] bg-white px-3 text-xs font-bold text-[#2B5424] transition hover:bg-[#eef3ec] disabled:cursor-not-allowed disabled:opacity-40">
               Anterior
             </button>
 
@@ -287,7 +757,7 @@
             </ng-container>
 
             <button type="button" (click)="paginaSiguiente()" [disabled]="paginaActual >= totalPaginas"
-                    class="h-8 rounded-lg border border-[#cfdccb] bg-white px-3 text-xs font-bold text-[#2B5424] transition hover:bg-[#eef3ec] disabled:cursor-not-allowed disabled:opacity-40">
+                    class="h-8 cursor-pointer rounded-lg border border-[#cfdccb] bg-white px-3 text-xs font-bold text-[#2B5424] transition hover:bg-[#eef3ec] disabled:cursor-not-allowed disabled:opacity-40">
               Siguiente
             </button>
           </div>
@@ -299,202 +769,180 @@
 
 
   <!-- ==================== MODAL: CONTRATO ==================== -->
-  <div *ngIf="modalContratoAbierto" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; z-index:1000;">
-    <div style="background:#ffffff; width:540px; max-width:92%; border-radius:16px; box-shadow:0 10px 25px rgba(0,0,0,0.15); display:flex; flex-direction:column; max-height:90vh; overflow:hidden;">
+  <div *ngIf="modalContratoAbierto" class="ct-modal-overlay">
+    <div class="ct-modal" role="dialog" aria-modal="true">
 
-      <!-- Cabecera verde -->
-      <div style="display:flex; justify-content:space-between; align-items:center; background:#2B5424; padding:16px 24px;">
+      <div class="ct-modal-head">
         <div>
-          <p style="margin:0; font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#F5B81F;">Contratos PAE</p>
-          <h3 style="font-size:16px; font-weight:700; color:#ffffff; margin:2px 0 0;">{{ modoEdicionContrato ? 'EDITAR CONTRATO' : 'NUEVO CONTRATO' }}</h3>
+          <p class="m-0 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F5B81F]">Contratos PAE</p>
+          <h3 class="m-0 mt-0.5 text-base font-bold text-white">{{ modoEdicionContrato ? 'Editar contrato' : 'Nuevo contrato' }}</h3>
         </div>
-        <button type="button" (click)="cerrarModalContrato()" style="background:rgba(255,255,255,0.15); border:none; width:28px; height:28px; border-radius:50%; font-size:14px; cursor:pointer; color:#ffffff;">✕</button>
+        <button type="button" (click)="cerrarModalContrato()" class="ct-modal-close" aria-label="Cerrar">✕</button>
       </div>
 
-      <!-- Formulario -->
-      <div style="display:flex; flex-direction:column; gap:14px; padding:20px 24px; overflow-y:auto;">
-        <div>
-          <label style="font-size:12px; font-weight:600; color:#2B5424; display:block; margin-bottom:6px;">N° Contrato *</label>
-          <input type="text" [(ngModel)]="contratoActual.codigo" placeholder="Ej. COR-2026-001"
-                 style="width:100%; padding:10px 14px; border:1px solid #cfdccb; border-radius:8px; font-size:13px; outline:none; box-sizing:border-box;"
-                 onfocus="this.style.borderColor='#2B5424'; this.style.boxShadow='0 0 0 3px rgba(43,84,36,0.15)'"
-                 onblur="this.style.borderColor='#cfdccb'; this.style.boxShadow='none'">
-        </div>
-        <div>
-          <label style="font-size:12px; font-weight:600; color:#2B5424; display:block; margin-bottom:6px;">Institución Educativa *</label>
-
-          <!-- Selector de institución -->
-          <div (click)="abrirModalSeleccionarInstitucion()"
-               style="width: 100%; min-height: 38px; padding: 8px 12px; border: 1px solid #cfdccb; border-radius: 8px; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; transition: border-color 0.15s ease;"
-               onmouseover="this.style.borderColor='#2B5424'"
-               onmouseout="this.style.borderColor='#cfdccb'"
-               title="Haz clic para seleccionar la institución">
-
-            <span *ngIf="contratoActual.institucion" style="font-size: 13px; font-weight: 600; color: #2B5424; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;">
-              {{ contratoActual.institucion }}
-            </span>
-            <span *ngIf="!contratoActual.institucion" style="font-size: 12px; color: #94a3b8; flex: 1;">
-              Seleccione la institución...
-            </span>
-
-            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-              <button *ngIf="contratoActual.institucion" type="button" (click)="deseleccionarInstitucion($event)" style="background: none; border: none; font-size: 13px; color: #94a3b8; cursor: pointer; padding: 0 3px; line-height: 1;" title="Quitar selección">✕</button>
-              <span style="font-size: 11px; color: #2B5424; line-height: 1;">▾</span>
-            </div>
+      <div class="ct-modal-body">
+        <div class="ct-form-surface">
+          <div>
+            <label class="ct-label">N° Contrato *</label>
+            <input type="text" [(ngModel)]="contratoActual.codigo" placeholder="Ej. COR-2026-001" class="ct-input">
           </div>
 
-          <!-- Si la institución no está en la lista (por compatibilidad previa), permitir escribirla -->
-          <div *ngIf="instituciones.length === 0" style="margin-top:6px;">
-            <input type="text" [(ngModel)]="contratoActual.institucion" placeholder="O escribe el nombre de la institución..." style="width:100%; padding:8px 12px; border:1px dashed #cfdccb; border-radius:6px; font-size:12px; outline:none; box-sizing:border-box;">
-          </div>
+          <div>
+            <label class="ct-label">Institución Educativa *</label>
 
-          <!-- Previsualización de sedes vinculadas a la institución seleccionada -->
-          <div *ngIf="contratoActual.institucion" style="margin-top:10px; background:#f3f7f1; border:1px solid #dbe6d7; border-radius:8px; padding:10px 12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="font-size:11px; font-weight:700; color:#2B5424;">SEDES VINCULADAS ({{ sedesDeInstitucionSeleccionada.length }})</span>
+            <div (click)="abrirModalSeleccionarInstitucion()" class="ct-select-trigger" title="Haz clic para seleccionar la institución">
+              <span *ngIf="contratoActual.institucion" class="text-[13px] font-semibold text-[#2B5424] truncate flex-1">
+                {{ contratoActual.institucion }}
+              </span>
+              <span *ngIf="!contratoActual.institucion" class="text-xs text-slate-400 flex-1">
+                Seleccione la institución...
+              </span>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button *ngIf="contratoActual.institucion" type="button" (click)="deseleccionarInstitucion($event)"
+                        class="bg-transparent border-0 text-xs text-slate-400 hover:text-slate-700 cursor-pointer p-0.5" title="Quitar selección">✕</button>
+                <span class="text-xs text-[#2B5424]">▾</span>
+              </div>
             </div>
-            <div *ngIf="sedesDeInstitucionSeleccionada.length > 0" style="display:flex; flex-wrap:wrap; gap:6px;">
-              <span *ngFor="let s of sedesDeInstitucionSeleccionada" style="background:#2B5424; color:#ffffff; font-size:11px; font-weight:600; padding:2px 8px; border-radius:4px;">
-                {{ s.nombre_sede }}
+
+            <div *ngIf="instituciones.length === 0" class="mt-1.5">
+              <input type="text" [(ngModel)]="contratoActual.institucion" placeholder="O escribe el nombre de la institución..."
+                     class="ct-input" style="border-style: dashed; font-size: 12px;">
+            </div>
+
+            <div *ngIf="contratoActual.institucion" class="mt-2.5 rounded-xl bg-[#f3f7f1] border border-[#dbe6d7] p-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#2B5424]">Sedes vinculadas ({{ sedesDeInstitucionSeleccionada.length }})</span>
+              </div>
+              <div *ngIf="sedesDeInstitucionSeleccionada.length > 0" class="flex flex-wrap gap-1.5">
+                <span *ngFor="let s of sedesDeInstitucionSeleccionada"
+                      class="rounded-md bg-[#2B5424] text-white text-[11px] font-semibold px-2.5 py-0.5">
+                  {{ s.nombre_sede }}
+                </span>
+              </div>
+              <span *ngIf="sedesDeInstitucionSeleccionada.length === 0" class="text-[11px] text-slate-400 italic">
+                No hay sedes registradas.
               </span>
             </div>
-            <span *ngIf="sedesDeInstitucionSeleccionada.length === 0" style="font-size:11px; color:#94a3b8; font-style:italic;">
-              No hay sedes registradas.
-            </span>
           </div>
-        </div>
-        <div>
-          <label style="font-size:12px; font-weight:600; color:#2B5424; display:block; margin-bottom:6px;">Zona</label>
-          <app-custom-select
-            [options]="opcionesZona"
-            [(ngModel)]="contratoActual.zona"
-            placeholder="Seleccionar zona..."
-            size="sm"
-          ></app-custom-select>
-        </div>
-        <div style="display:flex; gap:12px;">
-          <div style="flex:1;">
-            <label style="font-size:12px; font-weight:600; color:#2B5424; display:block; margin-bottom:6px;">Fecha Inicio</label>
-            <input type="date" [(ngModel)]="contratoActual.fechaInicio"
-                   style="width:100%; padding:10px 14px; border:1px solid #cfdccb; border-radius:8px; font-size:13px; outline:none; box-sizing:border-box;"
-                   onfocus="this.style.borderColor='#2B5424'; this.style.boxShadow='0 0 0 3px rgba(43,84,36,0.15)'"
-                   onblur="this.style.borderColor='#cfdccb'; this.style.boxShadow='none'">
+
+          <div>
+            <label class="ct-label">Zona</label>
+            <app-custom-select
+              [options]="opcionesZona"
+              [(ngModel)]="contratoActual.zona"
+              placeholder="Seleccionar zona..."
+              size="sm"
+            ></app-custom-select>
           </div>
-          <div style="flex:1;">
-            <label style="font-size:12px; font-weight:600; color:#2B5424; display:block; margin-bottom:6px;">Fecha Fin</label>
-            <input type="date" [(ngModel)]="contratoActual.fechaFin"
-                   style="width:100%; padding:10px 14px; border:1px solid #cfdccb; border-radius:8px; font-size:13px; outline:none; box-sizing:border-box;"
-                   onfocus="this.style.borderColor='#2B5424'; this.style.boxShadow='0 0 0 3px rgba(43,84,36,0.15)'"
-                   onblur="this.style.borderColor='#cfdccb'; this.style.boxShadow='none'">
-          </div>
-        </div>
-        <div>
-          <label style="font-size:12px; font-weight:600; color:#2B5424; display:block; margin-bottom:6px;">Estado</label>
-          <label style="position: relative; display: inline-flex; cursor: pointer; align-items: center; margin-top: 4px;">
-            <input type="checkbox" [checked]="contratoActual.estado === 'Activo'" (change)="contratoActual.estado = $event.target.checked ? 'Activo' : 'Inactivo'" style="opacity: 0; width: 0; height: 0; position: absolute;">
-            <div [style.background-color]="contratoActual.estado === 'Activo' ? '#2B5424' : '#e2e8f0'"
-                 style="width: 36px; height: 20px; border-radius: 9999px; position: relative; transition: background-color 0.2s;">
-              <div [style.left]="contratoActual.estado === 'Activo' ? '18px' : '2px'"
-                   [style.background-color]="contratoActual.estado === 'Activo' ? '#F5B81F' : '#ffffff'"
-                   style="width: 16px; height: 16px; border-radius: 50%; position: absolute; top: 2px; transition: left 0.2s, background-color 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.15);"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="ct-label">Fecha Inicio</label>
+              <input type="date" [(ngModel)]="contratoActual.fechaInicio" class="ct-input">
             </div>
-            <span style="margin-left: 12px; font-size: 13px; font-weight: 600; color: #2B5424;">{{ contratoActual.estado }}</span>
-          </label>
+            <div>
+              <label class="ct-label">Fecha Fin</label>
+              <input type="date" [(ngModel)]="contratoActual.fechaFin" class="ct-input">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between rounded-xl bg-white border border-[#dbe6d7] px-3.5 py-2.5">
+            <span class="text-xs font-bold text-[#2B5424]">Estado del contrato: {{ contratoActual.estado }}</span>
+            <label class="relative inline-flex cursor-pointer items-center m-0">
+              <input type="checkbox" [checked]="contratoActual.estado === 'Activo'" (change)="contratoActual.estado = $event.target.checked ? 'Activo' : 'Inactivo'" class="sr-only">
+              <div [style.background-color]="contratoActual.estado === 'Activo' ? '#2B5424' : '#cbd5e1'"
+                   style="width: 38px; height: 22px; border-radius: 9999px; position: relative; transition: background-color 0.2s;">
+                <div [style.left]="contratoActual.estado === 'Activo' ? '18px' : '2px'"
+                     [style.background-color]="contratoActual.estado === 'Activo' ? '#F5B81F' : '#ffffff'"
+                     style="width: 18px; height: 18px; border-radius: 50%; position: absolute; top: 2px; transition: left 0.2s, background-color 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.18);"></div>
+              </div>
+            </label>
+          </div>
         </div>
       </div>
 
-      <!-- Pie del modal -->
-      <div style="display:flex; justify-content:flex-end; gap:12px; border-top:1px solid #e6eee3; padding:16px 24px;">
-        <button type="button" (click)="cerrarModalContrato()" style="background:#ffffff; border:1px solid #cfdccb; color:#2B5424; padding:9px 18px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">Cancelar</button>
-        <button type="button" (click)="guardarContrato()"
-                style="background:#2B5424; color:#ffffff; border:none; padding:9px 18px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(43,84,36,0.3);"
-                onmouseover="this.style.background='#1f3f1a'"
-                onmouseout="this.style.background='#2B5424'">Guardar Registro</button>
+      <div class="ct-modal-foot">
+        <button type="button" (click)="cerrarModalContrato()" class="ct-btn-cancel">Cancelar</button>
+        <button type="button" (click)="guardarContrato()" class="ct-btn-save">Guardar Registro</button>
       </div>
     </div>
   </div>
 
 
   <!-- ==================== MODAL EMERGENTE: SELECCIONAR INSTITUCIÓN ==================== -->
-  <div *ngIf="modalSeleccionarInstitucionAbierto" (click)="cerrarModalSeleccionarInstitucion()"
-       style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 20px; box-sizing: border-box;">
+  <div *ngIf="modalSeleccionarInstitucionAbierto" (click)="cerrarModalSeleccionarInstitucion()" class="ct-modal-overlay" style="z-index: 2000;">
 
-    <div (click)="$event.stopPropagation()"
-         style="background: #ffffff; width: 560px; max-width: 95%; max-height: 85vh; border-radius: 16px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15); display: flex; flex-direction: column; overflow: hidden; font-family: inherit;">
+    <div (click)="$event.stopPropagation()" class="ct-modal" style="width: 580px; max-height: 85vh;" role="dialog" aria-modal="true">
 
-      <!-- Cabecera verde -->
-      <div style="padding: 16px 20px; background: #2B5424; display: flex; justify-content: space-between; align-items: center;">
+      <div class="ct-modal-head">
         <div>
-          <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #ffffff;">Seleccionar institución educativa</h3>
-          <p style="margin: 3px 0 0; font-size: 12px; color: rgba(255,255,255,0.8);">Elige una institución para vincularla a este contrato.</p>
+          <h3 class="m-0 text-base font-bold text-white">Seleccionar institución educativa</h3>
+          <p class="m-0 mt-0.5 text-xs text-white/80">Elige una institución para vincularla a este contrato.</p>
         </div>
-        <button type="button" (click)="cerrarModalSeleccionarInstitucion()" style="background: rgba(255,255,255,0.15); border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; color: #ffffff; cursor: pointer;">✕</button>
+        <button type="button" (click)="cerrarModalSeleccionarInstitucion()" class="ct-modal-close" aria-label="Cerrar">✕</button>
       </div>
 
-      <!-- Buscador -->
-      <div style="padding: 12px 20px; border-bottom: 1px solid #e6eee3; background: #f3f7f1;">
-        <div style="display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid #cfdccb; border-radius: 8px; padding: 8px 12px;">
-          <input type="text" [(ngModel)]="busquedaInstitucionModal" placeholder="Buscar por nombre o NIT..."
-                 style="border: none; background: transparent; outline: none; font-size: 13px; width: 100%; color: #0f172a; font-family: inherit;">
-          <span *ngIf="busquedaInstitucionModal" (click)="busquedaInstitucionModal = ''" style="cursor: pointer; color: #94a3b8; font-size: 14px;">✕</span>
+      <div class="px-5 py-3 border-b border-[#e6eee3] bg-[#FAF9F5]">
+        <div class="ct-search-wrap" style="max-width: 100%;">
+          <span class="material-symbols-outlined ct-search-icon" aria-hidden="true">search</span>
+          <input type="text" [(ngModel)]="busquedaInstitucionModal" placeholder="Buscar por nombre o NIT..." class="ct-search-input">
+          <button *ngIf="busquedaInstitucionModal" type="button" (click)="busquedaInstitucionModal = ''" class="ct-search-clear">✕</button>
         </div>
       </div>
 
-      <!-- Lista de instituciones -->
-      <div style="padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex: 1; max-height: 50vh;">
+      <div class="p-4 overflow-y-auto flex flex-col gap-2 flex-1 max-h-[50vh]">
         <div *ngFor="let inst of institucionesFiltradasModal"
              (click)="marcarInstitucion(inst)"
              (dblclick)="seleccionarInstitucionDesdeModal(inst)"
-             style="padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.15s; background: #ffffff;"
+             class="p-3.5 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition"
              [style.border-color]="(institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? '#2B5424' : '#e2e8f0'"
              [style.background]="(institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? '#f3f7f1' : '#ffffff'">
-          <div>
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span style="font-weight: 700; font-size: 13px; color: #2B5424;">{{ inst.nombre_institucion }}</span>
-              <span style="font-size: 11px; font-weight: 600; color: #2B5424; background: #e6eee3; padding: 2px 6px; border-radius: 4px;">NIT: {{ inst.nit }}</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-[13px] text-[#2B5424]">{{ inst.nombre_institucion }}</span>
+              <span class="text-[11px] font-semibold text-[#2B5424] bg-[#eaf2e8] px-2 py-0.5 rounded-md">NIT: {{ inst.nit }}</span>
               <span *ngIf="institucionTieneContrato(inst).tieneContrato"
-                    style="font-size: 11px; font-weight: 700; color: #b45309; background: #fef3c7; border: 1px solid #fde68a; padding: 2px 6px; border-radius: 4px;">
-                ⚠️ Ya tiene contrato ({{ institucionTieneContrato(inst).contratoExistente?.codigo || 'Registrado' }})
+                    class="text-[11px] font-bold text-[#92400E] bg-[#FFF8E6] border border-[#F3DFA2] px-2 py-0.5 rounded-md">
+                Ya tiene contrato ({{ institucionTieneContrato(inst).contratoExistente?.codigo || 'Registrado' }})
               </span>
             </div>
-            <div style="font-size: 11px; color: #64748b; margin-top: 3px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <div class="text-[11.5px] text-slate-500 mt-1 flex gap-3 flex-wrap">
               <span *ngIf="inst.representante_legal">Rep: {{ inst.representante_legal }}</span>
               <span *ngIf="inst.telefono">Tel: {{ inst.telefono }}</span>
-              <span style="color: #b7860a; font-weight: 700;">{{ obtenerSedesDeInst(inst).length }} sedes</span>
+              <span class="text-[#B45309] font-bold">{{ obtenerSedesDeInst(inst).length }} sedes</span>
             </div>
           </div>
 
           <button type="button" (click)="seleccionarInstitucionDesdeModal(inst); $event.stopPropagation()"
                   [disabled]="institucionTieneContrato(inst).tieneContrato"
-                  style="border-radius: 8px; font-size: 12px; padding: 7px 16px; transition: all 0.15s; white-space: nowrap;"
+                  class="rounded-lg text-xs px-4 py-1.5 transition whitespace-nowrap shrink-0"
                   [style.cursor]="institucionTieneContrato(inst).tieneContrato ? 'not-allowed' : 'pointer'"
                   [style.opacity]="institucionTieneContrato(inst).tieneContrato ? '0.6' : '1'"
                   [style.background]="institucionTieneContrato(inst).tieneContrato ? '#f1f5f9' : ((institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? '#F5B81F' : '#ffffff')"
-                  [style.color]="institucionTieneContrato(inst).tieneContrato ? '#64748b' : ((institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? '#1f3f1a' : '#2B5424')"
-                  [style.font-weight]="(institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? '800' : '600'"
-                  [style.border]="(institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? '1px solid #F5B81F' : '1px solid #cfdccb'">
-            {{ institucionTieneContrato(inst).tieneContrato ? 'Con contrato' : ((institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? 'Seleccionada ✓' : 'Seleccionar') }}
+                  [style.color]="institucionTieneContrato(inst).tieneContrato ? '#64748b' : ((institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? '#ffffff' : '#2B5424')"
+                  [style.font-weight]="(institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? '700' : '600'"
+                  [style.border]="(institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? '1px solid #d9a21b' : '1px solid #cfdccb'">
+            {{ institucionTieneContrato(inst).tieneContrato ? 'Con contrato' : ((institucionTemporalSeleccionada?.nombre_institucion === inst.nombre_institucion || contratoActual.institucion === inst.nombre_institucion) ? 'Seleccionada' : 'Seleccionar') }}
           </button>
         </div>
 
-        <div *ngIf="institucionesFiltradasModal.length === 0" style="padding: 24px; text-align: center; color: #94a3b8; font-size: 12px;">
+        <div *ngIf="institucionesFiltradasModal.length === 0" class="py-6 text-center text-slate-400 text-xs">
           No se encontraron instituciones con ese criterio.
         </div>
       </div>
 
-      <!-- Pie del modal -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e6eee3; padding: 14px 20px; background: #ffffff;">
-        <span style="font-size: 12px; color: #64748b;">
+      <div class="ct-modal-foot" style="justify-content: space-between;">
+        <span class="text-xs text-slate-500">
           {{ institucionesFiltradasModal.length }} instituciones disponibles
         </span>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" (click)="cerrarModalSeleccionarInstitucion()"
-                  style="background: #ffffff; border: 1px solid #cfdccb; color: #2B5424; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">
+        <div class="flex gap-2">
+          <button type="button" (click)="cerrarModalSeleccionarInstitucion()" class="ct-btn-cancel" style="height: 36px; font-size: 12px;">
             Cancelar
           </button>
           <button type="button" (click)="confirmarSeleccionInstitucion()"
                   [disabled]="!institucionTemporalSeleccionada && !contratoActual.institucion"
-                  style="background: #2B5424; border: none; color: #ffffff; font-weight: 700; padding: 8px 18px; border-radius: 8px; font-size: 12px; cursor: pointer; box-shadow: 0 2px 6px rgba(43, 84, 36, 0.3);"
+                  class="ct-btn-save" style="height: 36px; font-size: 12px;"
                   [style.opacity]="(institucionTemporalSeleccionada || contratoActual.institucion) ? '1' : '0.5'"
                   [style.cursor]="(institucionTemporalSeleccionada || contratoActual.institucion) ? 'pointer' : 'not-allowed'">
             Guardar
