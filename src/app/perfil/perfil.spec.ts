@@ -308,4 +308,90 @@ describe('PerfilComponent - Módulo de Edición de Datos Propios del Perfil (Aut
     expect(compiled.textContent).toContain('Administrador');
     expect(compiled.textContent).not.toContain('Usuario Institucional');
   });
+
+  describe('Validación de Buenas Prácticas de Seguridad en Cambio de Contraseña', () => {
+    it('exige exactamente 8 caracteres (con maxlength=8 en inputs) y combinación de mayúsculas, minúsculas y números', () => {
+      const cambiarSpy = vi.spyOn(authService, 'cambiarContrasena');
+
+      const tabSeguridad = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+        .find(btn => btn.textContent?.includes('Seguridad'));
+      expect(tabSeguridad).toBeTruthy();
+      tabSeguridad!.click();
+      fixture.detectChanges();
+      const inputNueva = fixture.nativeElement.querySelector('input[name="p_nueva"]') as HTMLInputElement;
+      const inputConfirmar = fixture.nativeElement.querySelector('input[name="p_confirmar"]') as HTMLInputElement;
+      expect(inputNueva).not.toBeNull();
+      expect(inputConfirmar).not.toBeNull();
+      expect(inputNueva.getAttribute('maxlength')).toBe('8');
+      expect(inputConfirmar.getAttribute('maxlength')).toBe('8');
+
+      component.passwordForm = { actual: 'Actual20', nueva: 'Ab12', confirmar: 'Ab12' };
+      component.cambiarPassword();
+      expect(component.passwordError).toContain('exactamente 8 caracteres');
+
+      component.passwordForm = { actual: 'Actual20', nueva: 'Montes9Ab', confirmar: 'Montes9Ab' };
+      component.cambiarPassword();
+      expect(component.passwordError).toContain('exactamente 8 caracteres');
+
+      component.passwordForm = { actual: 'Actual20', nueva: 'minuscu1', confirmar: 'minuscu1' };
+      component.cambiarPassword();
+      expect(component.passwordError).toContain('mayúscula');
+
+      component.passwordForm = { actual: 'Actual20', nueva: 'MAYUSCU1', confirmar: 'MAYUSCU1' };
+      component.cambiarPassword();
+      expect(component.passwordError).toContain('minúscula');
+
+      component.passwordForm = { actual: 'Actual20', nueva: 'SinNumer', confirmar: 'SinNumer' };
+      component.cambiarPassword();
+      expect(component.passwordError).toContain('número');
+
+      expect(cambiarSpy).not.toHaveBeenCalled();
+    });
+
+    it('rechaza palabras comunes, secuencias obvias y datos personales del usuario', () => {
+      const cambiarSpy = vi.spyOn(authService, 'cambiarContrasena');
+
+      // Nombre o apellido del mockUsuario ('Carlos', 'Ruiz')
+      component.passwordForm = { actual: 'Actual20', nueva: 'Carlos26', confirmar: 'Carlos26' };
+      component.cambiarPassword();
+      expect(component.passwordError).toContain('nombre, apellido, correo o documento');
+
+      component.passwordForm = { actual: 'Actual20', nueva: 'RuizSeg9', confirmar: 'RuizSeg9' };
+      component.cambiarPassword();
+      expect(component.passwordError).toContain('nombre, apellido, correo o documento');
+
+      // Palabras comunes / secuencias
+      component.passwordForm = { actual: 'Actual20', nueva: 'Clav1234', confirmar: 'Clav1234' };
+      component.cambiarPassword();
+      expect(component.passwordError).toContain('secuencias');
+
+      component.passwordForm = { actual: 'Actual20', nueva: 'Sirae209', confirmar: 'Sirae209' };
+      component.cambiarPassword();
+      expect(component.passwordError).toContain('palabras genéricas');
+
+      expect(cambiarSpy).not.toHaveBeenCalled();
+    });
+
+    it('rechaza una contraseña igual a la actual y permite una contraseña segura de 8 caracteres', () => {
+      const cambiarSpy = vi.spyOn(authService, 'cambiarContrasena').mockReturnValue(of({ mensaje: 'Contraseña actualizada correctamente.' }));
+
+      component.passwordForm = { actual: 'TorreV26', nueva: 'TorreV26', confirmar: 'TorreV26' };
+      component.cambiarPassword();
+      expect(component.passwordError).toContain('diferente a la contraseña actual');
+      expect(cambiarSpy).not.toHaveBeenCalled();
+
+      component.passwordForm = { actual: 'TorreV26', nueva: 'Montes9A', confirmar: 'Montes9A' };
+      expect(component.reglaCombinacionCompleta).toBe(true);
+      expect(component.reglaSinDatosComunes).toBe(true);
+      expect(component.fuerzaPassword.etiqueta).toBe('Segura');
+
+      component.cambiarPassword();
+      expect(component.passwordError).toBe('');
+      expect(cambiarSpy).toHaveBeenCalledWith({
+        password_actual: 'TorreV26',
+        nueva_password: 'Montes9A',
+        confirmar_password: 'Montes9A',
+      });
+    });
+  });
 });

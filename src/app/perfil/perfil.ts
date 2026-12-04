@@ -409,18 +409,190 @@ export class PerfilComponent implements OnInit, OnDestroy {
   // ==========================================
   // CAMBIO DE CONTRASEÑA EN PERFIL
   // ==========================================
+  private normalizarTexto(texto: string): string {
+    return String(texto || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  private obtenerDatosPersonalesProhibidos(): { tokens: string[]; exactos: string[] } {
+    const u = this.usuario || this.authService.obtenerUsuario();
+    const tokens = new Set<string>();
+    const exactos = new Set<string>();
+
+    if (!u) return { tokens: [], exactos: [] };
+
+    const agregarPartes = (valor?: string | null) => {
+      if (!valor) return;
+      for (const parte of this.normalizarTexto(valor).split(/[\s._-]+/)) {
+        const limpia = parte.replace(/[^a-z0-9]/g, '');
+        if (limpia.length >= 4) tokens.add(limpia);
+        else if (limpia.length === 3) exactos.add(limpia);
+      }
+    };
+
+    agregarPartes(u.nombre);
+    agregarPartes(u.apellido);
+    if (u.correo) {
+      agregarPartes(u.correo.split('@')[0]);
+    }
+    const doc = this.normalizarTexto(u.numero_documento || '').replace(/[^a-z0-9]/g, '');
+    if (doc.length >= 4) {
+      tokens.add(doc);
+    }
+
+    return { tokens: Array.from(tokens), exactos: Array.from(exactos) };
+  }
+
+  private detectarPalabraComunODatoPersonal(password: string): string | null {
+    if (!password) return null;
+
+    const norm = this.normalizarTexto(password);
+    const compact = norm.replace(/[^a-z0-9]/g, '');
+    const soloLetras = norm.replace(/[^a-z]/g, '');
+
+    if (/(.)\1{3,}/.test(norm)) {
+      return 'Evita repetir el mismo carácter cuatro o más veces seguidas.';
+    }
+
+    const { tokens, exactos } = this.obtenerDatosPersonalesProhibidos();
+    if (tokens.some(t => compact.includes(t)) || exactos.some(e => soloLetras === e)) {
+      return 'Evita incluir tu nombre, apellido, correo o documento en la contraseña.';
+    }
+
+    const secuenciasYComunes = [
+      '1234', '2345', '3456', '4567', '5678', '6789', '7890',
+      '0987', '9876', '8765', '7654', '6543', '5432', '4321',
+      'abcd', 'bcde', 'cdef', 'qwerty', 'asdf', 'zxcv',
+      'password', 'contrasena'
+    ];
+    if (secuenciasYComunes.some(seq => compact.includes(seq))) {
+      return 'Evita usar secuencias numéricas, de teclado o palabras comunes como "contraseña" o "password".';
+    }
+
+    const palabrasDebilesExactas = [
+      'admin', 'administrador', 'supervisor', 'sirae', 'clave',
+      'usuario', 'acceso', 'welcome', 'letmein', 'prueba',
+      'test', 'colombia', 'pae', 'institucion', 'colegio', 'escuela'
+    ];
+    if (palabrasDebilesExactas.includes(soloLetras)) {
+      return 'Evita palabras genéricas o relacionadas con el sistema sin mayor combinación.';
+    }
+
+    return null;
+  }
+
+  get reglaLongitud(): boolean {
+    return this.passwordForm.nueva.length === 8;
+  }
+
+  get reglaMayuscula(): boolean {
+    return /[A-ZÁÉÍÓÚÑÜ]/.test(this.passwordForm.nueva);
+  }
+
+  get reglaMinuscula(): boolean {
+    return /[a-záéíóúñü]/.test(this.passwordForm.nueva);
+  }
+
+  get reglaNumero(): boolean {
+    return /\d/.test(this.passwordForm.nueva);
+  }
+
+  get motivoDatosComunes(): string | null {
+    return this.passwordForm.nueva ? this.detectarPalabraComunODatoPersonal(this.passwordForm.nueva) : null;
+  }
+
+  get reglaSinDatosComunes(): boolean {
+    return this.passwordForm.nueva.length > 0 && this.motivoDatosComunes === null;
+  }
+
+  get reglaDiferenteActual(): boolean {
+    return !this.passwordForm.actual || !this.passwordForm.nueva || this.passwordForm.nueva !== this.passwordForm.actual;
+  }
+
+  get reglaCombinacionCompleta(): boolean {
+    return this.reglaLongitud && this.reglaMayuscula && this.reglaMinuscula && this.reglaNumero;
+  }
+
+  get passwordCoincide(): boolean {
+    return Boolean(this.passwordForm.confirmar) && this.passwordForm.nueva === this.passwordForm.confirmar;
+  }
+
+  get requisitosPassword(): Array<{ etiqueta: string; cumplido: boolean }> {
+    return [
+      { etiqueta: '8 caracteres exactos', cumplido: this.reglaLongitud },
+      { etiqueta: 'Una mayúscula', cumplido: this.reglaMayuscula },
+      { etiqueta: 'Una minúscula', cumplido: this.reglaMinuscula },
+      { etiqueta: 'Un número', cumplido: this.reglaNumero },
+      { etiqueta: 'Sin datos personales ni palabras comunes', cumplido: this.reglaSinDatosComunes },
+    ];
+  }
+
+  get fuerzaPassword(): { porcentaje: number; etiqueta: string; colorBarra: string; colorTexto: string } {
+    if (!this.passwordForm.nueva) {
+      return { porcentaje: 0, etiqueta: '', colorBarra: 'bg-slate-200', colorTexto: 'text-slate-400' };
+    }
+    const puntaje = [
+      this.reglaLongitud,
+      this.reglaMayuscula,
+      this.reglaMinuscula,
+      this.reglaNumero,
+      this.reglaSinDatosComunes && this.reglaDiferenteActual,
+    ].filter(Boolean).length;
+
+    if (puntaje <= 2 || !this.reglaSinDatosComunes) {
+      return { porcentaje: 35, etiqueta: 'Débil', colorBarra: 'bg-red-500', colorTexto: 'text-red-600' };
+    }
+    if (puntaje < 5) {
+      return { porcentaje: 70, etiqueta: 'Media', colorBarra: 'bg-[#F5B81F]', colorTexto: 'text-[#B45309]' };
+    }
+    return { porcentaje: 100, etiqueta: 'Segura', colorBarra: 'bg-[#16a34a]', colorTexto: 'text-[#16a34a]' };
+  }
+
+  get erroresPasswordNueva(): string | null {
+    if (!this.passwordForm.actual || !this.passwordForm.nueva || !this.passwordForm.confirmar) {
+      return 'Por favor completa todos los campos requeridos.';
+    }
+    if (!this.reglaLongitud) {
+      return 'La nueva contraseña debe tener exactamente 8 caracteres.';
+    }
+    if (!this.reglaMayuscula) {
+      return 'La nueva contraseña debe incluir al menos una letra mayúscula.';
+    }
+    if (!this.reglaMinuscula) {
+      return 'La nueva contraseña debe incluir al menos una letra minúscula.';
+    }
+    if (!this.reglaNumero) {
+      return 'La nueva contraseña debe incluir al menos un número.';
+    }
+    const motivoComun = this.motivoDatosComunes;
+    if (motivoComun) {
+      return motivoComun;
+    }
+    if (this.passwordForm.nueva === this.passwordForm.actual) {
+      return 'La nueva contraseña debe ser diferente a la contraseña actual.';
+    }
+    if (this.passwordForm.nueva !== this.passwordForm.confirmar) {
+      return 'Las nuevas contraseñas no coinciden.';
+    }
+    return null;
+  }
+
+  limpiarAlertasPassword(): void {
+    if (this.passwordError) this.passwordError = '';
+    if (this.passwordMensaje) this.passwordMensaje = '';
+  }
+
   cambiarPassword(): void {
     this.passwordError = '';
     this.passwordMensaje = '';
 
-    if (!this.passwordForm.actual || !this.passwordForm.nueva || !this.passwordForm.confirmar) {
-      this.passwordError = 'Por favor completa todos los campos requeridos.';
-      void this.sweetAlert.warning('Campos incompletos', this.passwordError);
-      return;
-    }
-    if (this.passwordForm.nueva !== this.passwordForm.confirmar) {
-      this.passwordError = 'Las nuevas contraseñas no coinciden.';
-      void this.sweetAlert.warning('Contraseñas no coinciden', this.passwordError);
+    const errorValidacion = this.erroresPasswordNueva;
+    if (errorValidacion) {
+      this.passwordError = errorValidacion;
+      void this.sweetAlert.warning('Revisa tu nueva contraseña', errorValidacion);
       return;
     }
 
