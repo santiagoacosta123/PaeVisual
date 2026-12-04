@@ -813,10 +813,19 @@
     font-weight: 700;
     line-height: 1.35;
   }
+  .saas-notif-dropdown .saas-notif-meta-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
   .saas-notif-dropdown .saas-notif-time {
     flex-shrink: 0;
     color: #94a3b8 !important;
     font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
   }
   .saas-notif-dropdown .saas-notif-msg {
     margin: 0 !important;
@@ -831,15 +840,15 @@
     overflow-wrap: anywhere;
   }
 
-  /* Punto de "no leída" con el color del acento */
+  /* Punto de "no leída" alineado junto a la fecha con el color del acento */
   .saas-notif-dropdown .saas-unread-dot {
-    position: absolute;
-    top: 14px;
-    right: 14px;
+    position: static;
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--acento) !important;
+    flex-shrink: 0;
+    margin: 0;
   }
 
   /* Toast flotante (esquina inferior derecha) */
@@ -1569,8 +1578,15 @@
   <div style="position:relative;" class="dropdown-container">
     <!-- Botón Campana con Badge numérico circular rojo -->
     <button type="button" (click)="toggleNotificaciones()" class="saas-notif-bell-btn"
+      [class.abierta]="mostrarNotificaciones"
       [attr.aria-label]="'Notificaciones' + (notificacionesNoLeidas > 0 ? ' (' + notificacionesNoLeidas + ' sin leer)' : '')">
-      <span class="material-symbols-outlined saas-bell-icon">notifications</span>
+      <svg class="saas-bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="saas-bell-wave saas-bell-wave-left" d="M3.8 5.2a8.2 8.2 0 0 0-1.2 4.3" />
+        <path class="saas-bell-wave saas-bell-wave-right" d="M20.2 5.2a8.2 8.2 0 0 1 1.2 4.3" />
+        <path class="saas-bell-body" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+        <path class="saas-bell-clapper" d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+      </svg>
       <span *ngIf="notificacionesNoLeidas > 0" class="saas-notif-badge">
         {{ notificacionesNoLeidas > 99 ? '99+' : notificacionesNoLeidas }}
       </span>
@@ -1617,20 +1633,20 @@
           [style.--acento]="obtenerIconoNotificacion(noti).color"
           (click)="abrirNotificacion(noti, $event)">
 
-          <!-- Contenido: Título + tiempo arriba; barrita vertical de color + mensaje debajo -->
+          <!-- Contenido: Título + tiempo/estado arriba; barrita vertical de color + mensaje debajo -->
           <div class="saas-notif-body">
             <div class="saas-notif-header-row">
               <span class="saas-notif-title">{{ (noti.titulo || '').replace('🔔', '').replace('📦', '').replace('✅', '').replace('⚠️', '').replace('❌', '').replace('📢', '').replace('🚚', '').replace('📍', '').replace('🕒', '').replace('⚡', '').replace('🔴', '').replace('🟠', '').replace('🟡', '').replace('🟢', '').replace('📋', '').replace('📝', '').replace('🧾', '').trim() }}</span>
-              <span class="saas-notif-time">{{ tiempoRelativo(noti.fecha_creacion || noti.fecha_hora) }}</span>
+              <div class="saas-notif-meta-right">
+                <span class="saas-notif-time">{{ tiempoRelativo(noti.fecha_creacion || noti.fecha_hora) }}</span>
+                <span *ngIf="!noti.leida" class="saas-unread-dot" title="No leída"></span>
+              </div>
             </div>
             <div class="saas-notif-msg-wrap">
               <span class="saas-notif-accent-bar" [style.background]="obtenerIconoNotificacion(noti).color"></span>
               <p class="saas-notif-msg">{{ noti.mensaje }}</p>
             </div>
           </div>
-
-          <!-- Punto amarillo de estado (Unread Dot) -->
-          <div *ngIf="!noti.leida" class="saas-unread-dot" title="No leída"></div>
         </div>
       </div>
 

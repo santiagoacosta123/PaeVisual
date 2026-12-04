@@ -1176,7 +1176,37 @@
    SAAS NOTIFICATION CENTER — Bell, Dropdown, Tabs, Rows, Toast
    ============================================================ */
 
-/* ---- Bell button ---- */
+/* ---- Bell button (animación únicamente al pasar el mouse) ---- */
+@keyframes saasBellHoverChime {
+  0%, 100% { transform: rotate(0deg); }
+  16% { transform: rotate(16deg); }
+  32% { transform: rotate(-14deg); }
+  48% { transform: rotate(10deg); }
+  64% { transform: rotate(-7deg); }
+  80% { transform: rotate(3deg); }
+}
+
+@keyframes saasBellClapperHover {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-1.5px); }
+  36% { transform: translateX(1.5px); }
+  52% { transform: translateX(-1px); }
+  68% { transform: translateX(0.7px); }
+  84% { transform: translateX(-0.3px); }
+}
+
+@keyframes saasBellHoverRipple {
+  0%   { opacity: 0.75; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.38); }
+}
+
+@keyframes saasBellWavePop {
+  0%   { opacity: 0; transform: scale(0.7); }
+  30%  { opacity: 1; transform: scale(1.06); }
+  75%  { opacity: 0.85; transform: scale(1.12); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
 .saas-notif-bell-btn {
   position: relative;
   width: 38px;
@@ -1188,16 +1218,84 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
   flex-shrink: 0;
 }
-.saas-notif-bell-btn:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+
+.saas-notif-bell-btn::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid #F5B81F;
+  opacity: 0;
+  transform: scale(1);
+  pointer-events: none;
 }
+
+.saas-notif-bell-btn:hover,
+.saas-notif-bell-btn:focus-visible {
+  background: #fffbeb;
+  border-color: #F5B81F;
+  transform: translateY(-1px) scale(1.06);
+  box-shadow: 0 6px 16px -4px rgba(245, 184, 31, 0.32);
+}
+
+.saas-notif-bell-btn:hover::before,
+.saas-notif-bell-btn:focus-visible::before {
+  animation: saasBellHoverRipple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.saas-notif-bell-btn:active {
+  transform: scale(0.94);
+}
+
+.saas-notif-bell-btn.abierta {
+  background: #fffbeb;
+  border-color: #F5B81F;
+  box-shadow: 0 0 0 3px rgba(245, 184, 31, 0.18);
+}
+
 .saas-bell-icon {
-  font-size: 20px;
+  width: 19px;
+  height: 19px;
   color: #475569;
+  transform-origin: 50% 3px;
+  transition: color 0.2s ease;
+  display: block;
+}
+
+.saas-bell-clapper {
+  transform-origin: 12px 17px;
+}
+
+.saas-bell-wave {
+  opacity: 0;
+  stroke: #F5B81F;
+  transform-origin: center;
+}
+
+.saas-notif-bell-btn.abierta .saas-bell-icon {
+  color: #b45309;
+}
+
+.saas-notif-bell-btn:hover .saas-bell-icon,
+.saas-notif-bell-btn:focus-visible .saas-bell-icon {
+  color: #b45309;
+  animation: saasBellHoverChime 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.saas-notif-bell-btn:hover .saas-bell-clapper,
+.saas-notif-bell-btn:focus-visible .saas-bell-clapper {
+  animation: saasBellClapperHover 0.65s ease-in-out both;
+}
+
+.saas-notif-bell-btn:hover .saas-bell-wave,
+.saas-notif-bell-btn:focus-visible .saas-bell-wave {
+  animation: saasBellWavePop 0.65s ease-out both;
 }
 
 /* ---- Numeric badge ---- */
@@ -1219,6 +1317,25 @@
   border: 2px solid #fff;
   line-height: 1;
   pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.saas-notif-bell-btn:hover .saas-notif-badge,
+.saas-notif-bell-btn:focus-visible .saas-notif-badge {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saas-notif-bell-btn:hover::before,
+  .saas-notif-bell-btn:focus-visible::before,
+  .saas-notif-bell-btn:hover .saas-bell-icon,
+  .saas-notif-bell-btn:focus-visible .saas-bell-icon,
+  .saas-notif-bell-btn:hover .saas-bell-clapper,
+  .saas-notif-bell-btn:focus-visible .saas-bell-clapper,
+  .saas-notif-bell-btn:hover .saas-bell-wave,
+  .saas-notif-bell-btn:focus-visible .saas-bell-wave {
+    animation: none !important;
+  }
 }
 
 /* ---- Dropdown panel ---- */
