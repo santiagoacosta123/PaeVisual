@@ -1,581 +1,780 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+  .perfil-container,
+  .perfil-container *:not(.material-symbols-outlined) {
+    font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+  }
+</style>
+
 <div class="perfil-container p-4 sm:p-6 lg:p-8 w-full max-w-7xl mx-auto space-y-6">
 
   <!-- ================= HERO SOLO SUPER ADMINISTRADOR: BANNER VERDE ================= -->
-  <div *ngIf="esSuperAdmin"
-    class="bg-gradient-to-br from-[#2b5424] to-[#1d3f1b] rounded-3xl shadow-md border border-[#1d3f1b] p-6 sm:p-8 relative overflow-hidden">
-    <!-- Brillo sutil en esquina superior -->
-    <div
-      class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-white/5 blur-2xl pointer-events-none">
-    </div>
+  <section *ngIf="esSuperAdmin"
+    class="bg-gradient-to-br from-[#2b5424] to-[#1d3f1b] rounded-2xl shadow-md border border-[#1d3f1b] p-6 sm:p-7 relative overflow-hidden">
+    <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
 
-    <div class="flex flex-col lg:flex-row items-center lg:items-start justify-between gap-6 relative z-10">
+    <div class="flex flex-col lg:flex-row items-center justify-between gap-6 relative z-10">
 
-      <!-- Avatar con Foto o Iniciales y botón de cambio rápido -->
-      <div class="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
-        <div class="relative group shrink-0">
-          <div
-            class="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-[#F5B81F] to-[#F5B81F] shadow-md">
-            <div
-              class="w-full h-full rounded-full bg-[#fdf3d7] flex items-center justify-center text-[#8a5a00] text-3xl sm:text-4xl font-extrabold overflow-hidden border-2 border-white">
+      <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 text-center sm:text-left">
+        <div class="relative shrink-0">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-[#F5B81F] shadow-md">
+            <div class="w-full h-full rounded-full bg-[#fdf3d7] flex items-center justify-center text-[#92400E] text-3xl font-black overflow-hidden border-2 border-white">
               <img *ngIf="usuario?.foto_perfil" [src]="usuario?.foto_perfil" alt="Foto de perfil"
                 class="w-full h-full object-cover" />
-              <span *ngIf="!usuario?.foto_perfil">
-                {{ iniciales }}
-              </span>
+              <span *ngIf="!usuario?.foto_perfil">{{ iniciales }}</span>
             </div>
           </div>
 
-          <!-- Botón circular flotante de cámara para subir foto -->
           <label
-            class="absolute bottom-1 right-1 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F5B81F] hover:bg-[#d4a01b] text-white flex items-center justify-center shadow-lg cursor-pointer transition-transform duration-150 hover:scale-110 border-2 border-white"
+            class="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-[#F5B81F] hover:bg-[#e0a91b] text-white flex items-center justify-center shadow-lg cursor-pointer transition-transform duration-150 hover:scale-105 border-2 border-white"
             title="Cambiar foto de perfil">
-            <input type="file" accept="image/png, image/jpeg, image/webp" (change)="onFotoSeleccionada($event)"
-              class="hidden" />
-            <span class="material-symbols-outlined text-base sm:text-lg">photo_camera</span>
+            <input type="file" accept="image/png, image/jpeg, image/webp" (change)="onFotoSeleccionada($event)" class="hidden" />
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
           </label>
         </div>
 
-        <!-- Información Principal del Usuario -->
         <div class="space-y-1.5">
-          <!-- Etiqueta amarilla pequeña -->
-          <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#F5B81F]">
-            Mi perfil
+          <p class="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-[#F5B81F]">
+            Mi perfil · SIRAE PAE
           </p>
 
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 class="m-0 text-2xl sm:text-3xl font-black text-white tracking-tight">
             {{ (usuario?.nombre ? usuario?.nombre + ' ' + (usuario?.apellido || '') : '') || rolDisplay }}
           </h1>
 
-          <p class="text-sm font-medium text-white/80 flex items-center justify-center sm:justify-start gap-1.5">
-            <span class="material-symbols-outlined text-base text-white/70">mail</span>
+          <p class="m-0 text-sm font-medium text-white/85 flex items-center justify-center sm:justify-start gap-2">
+            <svg class="w-4 h-4 text-white/75 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
             <span>{{ usuario?.correo }}</span>
           </p>
 
-          <!-- Badges del Usuario: Rol, Estado y Biometría -->
-          <div class="flex flex-wrap items-center gap-2 justify-center sm:justify-start pt-1">
-            <!-- Rol Institucional: Super Administrador en dorado -->
-            <span
-              class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-[#F5B81F] text-white border border-[#F5B81F] shadow-2xs">
-              <span class="material-symbols-outlined text-sm">shield_person</span>
+          <div class="flex flex-wrap items-center gap-2 justify-center sm:justify-start pt-1.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F5B81F] text-white">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
               {{ rolDisplay }}
             </span>
 
-            <!-- Estado de la cuenta -->
-            <span
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white border border-white/25">
-              <span class="w-2 h-2 rounded-full bg-[#2B5424]"></span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/12 text-white border border-white/25">
+              <span class="w-2 h-2 rounded-full" [ngClass]="usuario?.is_active ? 'bg-emerald-400' : 'bg-rose-400'"></span>
               {{ usuario?.is_active ? 'Cuenta Activa' : 'Inactivo' }}
             </span>
 
-            <!-- Institución Educativa -->
             <span *ngIf="usuario?.institucion_nombre || usuario?.institucion"
-              class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/25">
-              <span class="material-symbols-outlined text-sm text-white/70">apartment</span>
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/12 text-white border border-white/25">
+              <svg class="w-3.5 h-3.5 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/>
+                <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+                <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+                <path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>
+              </svg>
               {{ usuario?.institucion_nombre || usuario?.institucion }}
             </span>
           </div>
         </div>
       </div>
 
-      <!-- Acciones de Foto de Perfil en la esquina superior derecha -->
-      <div class="flex items-center gap-2.5 shrink-0 self-center lg:self-start">
+      <div class="flex items-center gap-2.5 shrink-0">
         <label
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-[#F5B81F] hover:bg-[#d4a01b] text-white shadow-md transition cursor-pointer">
-          <input type="file" accept="image/png, image/jpeg, image/webp" (change)="onFotoSeleccionada($event)"
-            class="hidden" />
-          <span class="material-symbols-outlined text-base text-white">photo_camera</span>
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#F5B81F] hover:bg-[#e0a91b] text-white shadow-sm transition cursor-pointer">
+          <input type="file" accept="image/png, image/jpeg, image/webp" (change)="onFotoSeleccionada($event)" class="hidden" />
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
           <span>Cambiar Foto</span>
         </label>
 
         <button *ngIf="usuario?.foto_perfil" type="button" (click)="eliminarFotoPerfil()"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-white/10 hover:bg-red-500/80 border border-white/30 transition cursor-pointer">
-          <span class="material-symbols-outlined text-sm">delete</span>
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-white/10 hover:bg-red-500/85 border border-white/30 transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>
           <span>Quitar Foto</span>
         </button>
       </div>
 
     </div>
-  </div>
+  </section>
 
-  <!-- ================= HERO PARA LOS DEMÁS ROLES: TARJETA BLANCA ORIGINAL ================= -->
-  <div *ngIf="!esSuperAdmin"
-    class="bg-white rounded-3xl shadow-xs border border-slate-200/80 p-6 sm:p-8 relative overflow-hidden">
-    <!-- Acento sutil en esquina superior -->
-    <div
-      class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-gradient-to-br from-[#fdf3d7]/40 to-slate-100/60 blur-2xl pointer-events-none">
-    </div>
+  <!-- ================= HERO PARA LOS DEMÁS ROLES: TARJETA BLANCA SIRAE ================= -->
+  <section *ngIf="!esSuperAdmin"
+    class="bg-white rounded-2xl shadow-xs border border-slate-200/90 border-l-[5px] border-l-[#F5B81F] p-6 sm:p-7">
 
-    <div class="flex flex-col lg:flex-row items-center lg:items-start justify-between gap-6 relative z-10">
+    <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
 
-      <!-- Avatar con Foto o Iniciales y botón de cambio rápido -->
-      <div class="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
-        <div class="relative group shrink-0">
-          <div
-            class="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-[#F5B81F] to-[#F5B81F] shadow-md">
-            <div
-              class="w-full h-full rounded-full bg-[#fdf3d7] flex items-center justify-center text-[#8a5a00] text-3xl sm:text-4xl font-extrabold overflow-hidden border-2 border-white">
+      <!-- Avatar + Datos -->
+      <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 text-center sm:text-left min-w-0">
+        <div class="relative shrink-0">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-[#F5B81F] ring-4 ring-[#FFF8E6] shadow-xs">
+            <div class="w-full h-full rounded-full bg-[#fdf3d7] flex items-center justify-center text-[#92400E] text-3xl font-black overflow-hidden border-2 border-white">
               <img *ngIf="usuario?.foto_perfil" [src]="usuario?.foto_perfil" alt="Foto de perfil"
                 class="w-full h-full object-cover" />
-              <span *ngIf="!usuario?.foto_perfil">
-                {{ iniciales }}
-              </span>
+              <span *ngIf="!usuario?.foto_perfil">{{ iniciales }}</span>
             </div>
           </div>
 
-          <!-- Botón circular flotante de cámara para subir foto -->
           <label
-            class="absolute bottom-1 right-1 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F5B81F] hover:bg-[#d4a01b] text-white flex items-center justify-center shadow-lg cursor-pointer transition-transform duration-150 hover:scale-110 border-2 border-white"
+            class="absolute bottom-0 right-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F5B81F] hover:bg-[#e0a91b] text-white flex items-center justify-center shadow-md cursor-pointer transition-transform duration-150 hover:scale-105 border-2 border-white"
             title="Cambiar foto de perfil">
-            <input type="file" accept="image/png, image/jpeg, image/webp" (change)="onFotoSeleccionada($event)"
-              class="hidden" />
-            <span class="material-symbols-outlined text-base sm:text-lg">photo_camera</span>
+            <input type="file" accept="image/png, image/jpeg, image/webp" (change)="onFotoSeleccionada($event)" class="hidden" />
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
           </label>
         </div>
 
-        <!-- Información Principal del Usuario -->
-        <div class="space-y-2">
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <div class="space-y-1.5 min-w-0">
+          <p class="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B45309]">
+            Mi perfil · SIRAE PAE
+          </p>
+
+          <h1 class="m-0 text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
             {{ (usuario?.nombre ? usuario?.nombre + ' ' + (usuario?.apellido || '') : '') || rolDisplay }}
           </h1>
 
-          <p class="text-sm font-medium text-slate-500 flex items-center justify-center sm:justify-start gap-1.5">
-            <span class="material-symbols-outlined text-base text-slate-400">mail</span>
-            <span>{{ usuario?.correo }}</span>
+          <p class="m-0 text-sm font-medium text-slate-500 flex items-center justify-center sm:justify-start gap-2">
+            <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <span class="truncate">{{ usuario?.correo }}</span>
           </p>
 
-          <!-- Badges del Usuario: Rol, Estado y Biometría -->
-          <div class="flex flex-wrap items-center gap-2 justify-center sm:justify-start pt-1">
-            <!-- Rol Institucional en dorado -->
-            <span
-              class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-[#fff4d6] text-[#8a5a00] border border-[#fde68a] shadow-2xs">
-              <span class="material-symbols-outlined text-sm">shield_person</span>
+          <div class="flex flex-wrap items-center gap-2 justify-center sm:justify-start pt-1.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FFF8E6] text-[#92400E] border border-[#F3DFA2]">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
               {{ rolDisplay }}
             </span>
 
-            <!-- Estado de la cuenta -->
             <span
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#eaf2e8] text-[#2B5424] border border-[#2B5424]/30">
-              <span class="w-2 h-2 rounded-full bg-[#2B5424]"></span>
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+              [ngClass]="usuario?.is_active
+                ? 'bg-[#eaf2e8] text-[#2B5424] border border-[#2B5424]/25'
+                : 'bg-red-50 text-red-700 border border-red-200'">
+              <span class="w-2 h-2 rounded-full" [ngClass]="usuario?.is_active ? 'bg-[#2B5424]' : 'bg-red-600'"></span>
               {{ usuario?.is_active ? 'Cuenta Activa' : 'Inactivo' }}
             </span>
 
-            <!-- Institución Educativa -->
             <span *ngIf="usuario?.institucion_nombre || usuario?.institucion"
-              class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-              <span class="material-symbols-outlined text-sm text-slate-400">apartment</span>
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FAF9F5] text-slate-700 border border-slate-200">
+              <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/>
+                <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+                <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+                <path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>
+              </svg>
               {{ usuario?.institucion_nombre || usuario?.institucion }}
             </span>
           </div>
         </div>
       </div>
 
-      <!-- Acciones de Foto de Perfil en la esquina superior derecha -->
-      <div class="flex items-center gap-2.5 shrink-0 self-center lg:self-start">
+      <!-- Acciones de foto -->
+      <div class="flex items-center gap-2.5 shrink-0">
         <label
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition cursor-pointer">
-          <input type="file" accept="image/png, image/jpeg, image/webp" (change)="onFotoSeleccionada($event)"
-            class="hidden" />
-          <span class="material-symbols-outlined text-base text-[#F5B81F]">photo_camera</span>
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#F5B81F] hover:bg-[#e0a91b] text-white shadow-xs transition cursor-pointer">
+          <input type="file" accept="image/png, image/jpeg, image/webp" (change)="onFotoSeleccionada($event)" class="hidden" />
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
           <span>Cambiar Foto</span>
         </label>
 
         <button *ngIf="usuario?.foto_perfil" type="button" (click)="eliminarFotoPerfil()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition cursor-pointer">
-          <span class="material-symbols-outlined text-sm">delete</span>
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>
           <span>Quitar Foto</span>
         </button>
       </div>
 
     </div>
-  </div>
+  </section>
 
-  <!-- ================= BARRA DE PESTAÑAS ELEGANTE ================= -->
-  <div class="bg-slate-100/90 p-1.5 rounded-2xl inline-flex flex-wrap gap-2 border border-slate-200/80 shadow-2xs">
-    <!-- Pestaña 1: Información Personal -->
-    <button type="button" (click)="tabActiva = 'info'"
-      class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm transition-all cursor-pointer" [ngClass]="tabActiva === 'info' 
-        ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-bold' 
-        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-semibold'">
-      <span class="material-symbols-outlined text-lg"
-        [ngClass]="tabActiva === 'info' ? 'text-[#F5B81F]' : 'text-slate-400'">badge</span>
-      <span>Información Personal</span>
-    </button>
+  <!-- ================= TARJETA PRINCIPAL UNIFICADA (PESTAÑAS + CONTENIDO) ================= -->
+  <section class="bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden">
 
-    <!-- Pestaña 2: Reconocimiento Facial (Con icono definitivo) -->
-    <button type="button" (click)="tabActiva = 'facial'"
-      class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm transition-all cursor-pointer" [ngClass]="tabActiva === 'facial' 
-        ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-bold' 
-        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-semibold'">
-      <img src="icono-facial.png" alt="Icono Facial" class="w-5 h-5 object-contain shrink-0" />
-      <span>Reconocimiento Facial</span>
-      <span *ngIf="tieneBiometria"
-        class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#eaf2e8] text-[#2B5424]">
-        Activo
-      </span>
-    </button>
+    <!-- BARRA DE PESTAÑAS INTEGRADA -->
+    <div class="bg-[#FAF9F5] border-b border-slate-200/90 px-4 sm:px-7 pt-3 flex flex-wrap gap-1.5">
+      <button type="button" (click)="tabActiva = 'info'"
+        class="inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-t-xl text-xs sm:text-sm transition-all cursor-pointer border-b-[3px] -mb-px"
+        [ngClass]="tabActiva === 'info'
+          ? 'bg-white text-slate-900 border-[#F5B81F] font-bold shadow-2xs'
+          : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 font-semibold'">
+        <svg class="w-4 h-4 shrink-0" [ngClass]="tabActiva === 'info' ? 'text-[#F5B81F]' : 'text-slate-400'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/>
+          <circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>
+        </svg>
+        <span>Información Personal</span>
+      </button>
 
-    <!-- Pestaña 3: Seguridad y Contraseña -->
-    <button type="button" (click)="tabActiva = 'seguridad'"
-      class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm transition-all cursor-pointer" [ngClass]="tabActiva === 'seguridad' 
-        ? 'bg-white text-slate-900 shadow-xs border border-slate-200/80 font-bold' 
-        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-semibold'">
-      <span class="material-symbols-outlined text-lg"
-        [ngClass]="tabActiva === 'seguridad' ? 'text-[#F5B81F]' : 'text-slate-400'">lock</span>
-      <span>Seguridad</span>
-    </button>
-  </div>
+      <button type="button" (click)="tabActiva = 'facial'"
+        class="inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-t-xl text-xs sm:text-sm transition-all cursor-pointer border-b-[3px] -mb-px"
+        [ngClass]="tabActiva === 'facial'
+          ? 'bg-white text-slate-900 border-[#F5B81F] font-bold shadow-2xs'
+          : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 font-semibold'">
+        <img src="icono-facial.png" alt="Icono Facial" class="w-4 h-4 object-contain shrink-0" />
+        <span>Reconocimiento Facial</span>
+        <span *ngIf="tieneBiometria"
+          class="ml-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#eaf2e8] text-[#2B5424] border border-[#2B5424]/20">
+          Activo
+        </span>
+      </button>
 
-  <!-- ================= SECCIÓN 1: INFORMACIÓN PERSONAL ================= -->
-  <div *ngIf="tabActiva === 'info'"
-    class="bg-white rounded-3xl shadow-xs border border-slate-200/80 p-6 sm:p-8 space-y-6">
-    <div class="flex items-center justify-between pb-4 border-b border-slate-100 flex-wrap gap-4">
-      <div>
-        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
-          <span class="material-symbols-outlined text-[#F5B81F]">person</span>
-          <span>Datos del Perfil</span>
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-          Información general de tu cuenta. Los campos con candado son protegidos institucionalmente.
-        </p>
-      </div>
-
-      <!-- Botón amarillo con TEXTO BLANCO -->
-      <button *ngIf="!modoEdicion" type="button" (click)="activarEdicion()"
-        class="btn-editar-personal inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#F5B81F] hover:bg-[#d4a01b] text-white shadow-xs transition cursor-pointer">
-        <span class="material-symbols-outlined text-base">edit</span>
-        <span>Modificar datos</span>
+      <button type="button" (click)="tabActiva = 'seguridad'"
+        class="inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-t-xl text-xs sm:text-sm transition-all cursor-pointer border-b-[3px] -mb-px"
+        [ngClass]="tabActiva === 'seguridad'
+          ? 'bg-white text-slate-900 border-[#F5B81F] font-bold shadow-2xs'
+          : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 font-semibold'">
+        <svg class="w-4 h-4 shrink-0" [ngClass]="tabActiva === 'seguridad' ? 'text-[#F5B81F]' : 'text-slate-400'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span>Seguridad</span>
       </button>
     </div>
 
-    <!-- MODO VISTA: Cuadrícula organizada a 3 columnas para aprovechar el ancho -->
-    <div *ngIf="!modoEdicion" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 space-y-1">
-        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Nombre</span>
-        <p class="text-base font-semibold text-slate-800">{{ usuario?.nombre || '-' }}</p>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 space-y-1">
-        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Apellido</span>
-        <p class="text-base font-semibold text-slate-800">{{ usuario?.apellido || '-' }}</p>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 space-y-1">
-        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
-          <span>Correo Institucional</span>
-          <span class="material-symbols-outlined text-xs text-slate-400">lock</span>
-        </span>
-        <p class="text-sm font-semibold text-slate-700 truncate" [title]="usuario?.correo">{{ usuario?.correo }}</p>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 space-y-1">
-        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
-          <span>Rol en el Sistema</span>
-          <span class="material-symbols-outlined text-xs text-slate-400">lock</span>
-        </span>
-        <p class="text-sm font-semibold text-slate-800">{{ rolDisplay }}</p>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 space-y-1">
-        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
-          <span>Documento de Identidad</span>
-          <span class="material-symbols-outlined text-xs text-slate-400">lock</span>
-        </span>
-        <p class="text-sm font-semibold text-slate-700">{{ usuario?.numero_documento || 'No registrado' }}</p>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 space-y-1">
-        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
-          <span>Institución / Sede</span>
-          <span class="material-symbols-outlined text-xs text-slate-400">lock</span>
-        </span>
-        <p class="text-sm font-semibold text-slate-700">
-          {{ usuario?.institucion_nombre || usuario?.institucion || (esSupervisor ? 'Múltiples Instituciones Asignadas
-          (PAE)' : (esSuperAdmin ? 'Ámbito central' : 'Institución Educativa Asignada')) }}
-          <span *ngIf="usuario?.sede_nombre" class="text-xs text-slate-500 block">Sede: {{ usuario?.sede_nombre
-            }}</span>
-        </p>
-      </div>
-
-      <!-- Contrato PAE Asignado y Sedes Vinculadas -->
-      <div class="p-4 rounded-2xl bg-[#fdf3d7] border border-[#F5B81F]/30 space-y-1.5 sm:col-span-2 lg:col-span-3">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-extrabold text-[#7a5a0b] uppercase tracking-wider flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm text-[#7a5a0b]">description</span>
-            <span>Contrato PAE Oficial y Cobertura de Sedes</span>
-          </span>
-          <span
-            class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#fff4d6] text-[#8a5a00] border border-[#fde68a]">
-            CTR-PAE-2026-ANT-01
-          </span>
-        </div>
-        <div class="pt-1 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-black text-slate-900 m-0">Institución Educativa Asignada</p>
-            <p class="text-xs text-slate-500 m-0">Modalidad Ración Preparada en Sitio (RPS) · 20 días hábiles de
-              cobertura</p>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span
-              class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-800 border border-slate-200 shadow-2xs">
-              <span class="material-symbols-outlined text-xs text-[#F5B81F]">apartment</span>
-              <span>Sede Principal (150 cupos)</span>
-            </span>
-            <span
-              class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 shadow-2xs">
-              <span class="material-symbols-outlined text-xs text-slate-400">school</span>
-              <span>Sede Norte (80 cupos)</span>
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODO EDICIÓN: Formulario Reactivo -->
-    <form *ngIf="modoEdicion" [formGroup]="perfilForm" (ngSubmit)="guardarCambios()" class="space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+    <!-- ================= SECCIÓN 1: INFORMACIÓN PERSONAL ================= -->
+    <div *ngIf="tabActiva === 'info'" class="p-6 sm:p-7 space-y-6">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 flex-wrap gap-4">
         <div>
-          <label for="nombre" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-            Nombre <span class="text-red-500">*</span>
-          </label>
-          <input id="nombre" type="text" formControlName="nombre" placeholder="Tu nombre"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F5B81F] focus:border-[#F5B81F] text-sm"
-            [ngClass]="{'border-red-400 bg-red-50/30': nombreControl?.touched && nombreControl?.invalid}" />
-          <div *ngIf="nombreControl?.touched && nombreControl?.invalid" class="mt-1.5 text-xs text-red-600 font-medium">
-            <span *ngIf="nombreControl?.errors?.['required']">El nombre es obligatorio.</span>
-            <span *ngIf="nombreControl?.errors?.['minlength']">Debe tener al menos 2 letras.</span>
-          </div>
-        </div>
-
-        <div>
-          <label for="apellido" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-            Apellido <span class="text-red-500">*</span>
-          </label>
-          <input id="apellido" type="text" formControlName="apellido" placeholder="Tu apellido"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F5B81F] focus:border-[#F5B81F] text-sm"
-            [ngClass]="{'border-red-400 bg-red-50/30': apellidoControl?.touched && apellidoControl?.invalid}" />
-          <div *ngIf="apellidoControl?.touched && apellidoControl?.invalid"
-            class="mt-1.5 text-xs text-red-600 font-medium">
-            <span *ngIf="apellidoControl?.errors?.['required']">El apellido es obligatorio.</span>
-            <span *ngIf="apellidoControl?.errors?.['minlength']">Debe tener al menos 2 letras.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Campos bloqueados -->
-      <div class="pt-4 border-t border-slate-100">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-3">
-          Información Institucional Protegida
-        </span>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-            <span class="text-xs text-slate-600">{{ usuario?.correo }}</span>
-            <span class="material-symbols-outlined text-slate-400 text-sm">lock</span>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-            <span class="text-xs text-slate-600">{{ rolDisplay }}</span>
-            <span class="material-symbols-outlined text-slate-400 text-sm">lock</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Botones de Acción (Amarillo con texto blanco) -->
-      <div class="flex items-center justify-end gap-3 pt-2">
-        <button type="button" (click)="cancelarEdicion()"
-          class="px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
-          Cancelar
-        </button>
-        <button type="submit" [disabled]="perfilForm.invalid || guardando"
-          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold bg-[#F5B81F] hover:bg-[#d4a01b] disabled:opacity-50 text-white shadow-sm transition cursor-pointer">
-          <span class="material-symbols-outlined text-base">save</span>
-          <span>{{ guardando ? 'Guardando cambios...' : 'Guardar cambios' }}</span>
-        </button>
-      </div>
-    </form>
-  </div>
-
-  <!-- ================= SECCIÓN 2: RECONOCIMIENTO FACIAL REORGANIZADO ================= -->
-  <div *ngIf="tabActiva === 'facial'"
-    class="bg-white rounded-3xl shadow-xs border border-slate-200/80 p-6 sm:p-8 space-y-6">
-
-    <!-- Encabezado con Icono Definitivo -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
-      <div class="flex items-center gap-4">
-        <div
-          class="w-14 h-14 rounded-2xl p-1.5 bg-[#eaf2e8] border border-[#2B5424]/30 shadow-2xs shrink-0 flex items-center justify-center">
-          <img src="icono-facial.png" alt="Icono Reconocimiento Facial" class="w-full h-full object-contain" />
-        </div>
-        <div>
-          <h2 class="text-xl font-bold text-slate-900">
-            Acceso Biométrico por Reconocimiento Facial
-          </h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Datos del Perfil</h2>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Inicia sesión al instante escaneando tu rostro con tu cámara web, de forma segura y sin contraseña.
+            Información general de tu cuenta. Los campos marcados como protegidos son administrados institucionalmente.
           </p>
         </div>
-      </div>
 
-      <!-- Badge de Estado Biométrico -->
-      <span
-        class="self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
-        [ngClass]="tieneBiometria ? 'bg-[#eaf2e8] text-[#2B5424] border border-[#2B5424]/30' : 'bg-[#fdf3d7] text-[#7a5a0b] border border-[#F5B81F]/40'">
-        <span class="w-2 h-2 rounded-full" [ngClass]="tieneBiometria ? 'bg-[#2B5424]' : 'bg-[#F5B81F]'"></span>
-        <span>{{ tieneBiometria ? 'Biometría Activa y Vinculada' : 'Biometría No Configurada' }}</span>
-      </span>
-    </div>
-
-    <!-- Tarjeta Principal de Estado y Acciones -->
-    <div
-      class="p-6 rounded-2xl border border-slate-200/80 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-6">
-      <div class="space-y-1.5 max-w-2xl">
-        <h3 class="text-base font-bold text-slate-900">
-          {{ tieneBiometria ? 'Tu rostro está registrado y activo' : 'Aún no has configurado tu reconocimiento facial'
-          }}
-        </h3>
-        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          {{ tieneBiometria
-          ? 'Puedes acceder directamente al sistema desde la pantalla de inicio de sesión presionando "Reconocimiento
-          Facial". Si cambiaste de aspecto físico o deseas mejorar el escaneo, puedes actualizar tu registro
-          biométrico.'
-          : 'Configura tu rostro en pocos segundos. Tu modelo facial se analiza y almacena de forma encriptada y segura
-          para verificar tu identidad cuando lo necesites.' }}
-        </p>
-      </div>
-
-      <!-- Botones de Acción (Amarillo con texto blanco) -->
-      <div class="flex items-center gap-3 shrink-0 flex-wrap">
-        <button *ngIf="tieneBiometria" type="button" (click)="confirmarEliminarBiometria()"
-          class="px-4 py-2.5 rounded-xl font-semibold text-xs border border-slate-300 hover:border-red-300 text-slate-600 hover:text-red-700 hover:bg-red-50 transition cursor-pointer inline-flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-base">link_off</span>
-          <span>Desvincular Rostro</span>
-        </button>
-
-        <button type="button" (click)="abrirModalFacial()"
-          class="px-6 py-2.5 rounded-xl font-bold text-sm bg-[#F5B81F] hover:bg-[#d4a01b] text-white shadow-sm transition cursor-pointer inline-flex items-center gap-2">
-          <span class="material-symbols-outlined text-lg">photo_camera</span>
-          <span>{{ tieneBiometria ? 'Actualizar Rostro' : 'Registrar mi Rostro' }}</span>
+        <button *ngIf="!modoEdicion" type="button" (click)="activarEdicion()"
+          class="btn-editar-personal inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#F5B81F] hover:bg-[#e0a91b] text-white shadow-xs transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>
+          </svg>
+          <span>Modificar datos</span>
         </button>
       </div>
-    </div>
 
-  </div>
+      <!-- MODO VISTA -->
+      <div *ngIf="!modoEdicion" class="space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-white border border-slate-200/90 space-y-1">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Nombre</span>
+            <p class="text-base font-bold text-slate-900">{{ usuario?.nombre || '-' }}</p>
+          </div>
 
-  <!-- ================= SECCIÓN 3: SEGURIDAD Y CONTRASEÑA ELEGANTE ================= -->
-  <div *ngIf="tabActiva === 'seguridad'"
-    class="bg-white rounded-3xl shadow-xs border border-slate-200/80 p-6 sm:p-8 space-y-6">
-    <div class="pb-4 border-b border-slate-100">
-      <h2 class="text-xl font-bold text-slate-900">
-        Actualizar Contraseña de Acceso
-      </h2>
-      <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-        Mantén tu cuenta protegida renovando periódicamente tu clave de acceso institucional.
-      </p>
-    </div>
+          <div class="p-4 rounded-xl bg-white border border-slate-200/90 space-y-1">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Apellido</span>
+            <p class="text-base font-bold text-slate-900">{{ usuario?.apellido || '-' }}</p>
+          </div>
 
-    <!-- Cuadrícula de 2 columnas: Formulario a la izquierda y Recomendaciones a la derecha -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="p-4 rounded-xl bg-[#FAF9F5] border border-slate-200/80 space-y-1">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
+              <span>Correo Institucional</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 normal-case tracking-normal">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Protegido
+              </span>
+            </span>
+            <p class="text-sm font-semibold text-slate-800 truncate" [title]="usuario?.correo">{{ usuario?.correo }}</p>
+          </div>
 
-      <!-- Columna Izquierda: Formulario (7 columnas) -->
-      <form (ngSubmit)="cambiarPassword()" class="lg:col-span-7 space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Contraseña Actual <span class="text-red-500">*</span>
-          </label>
-          <div class="relative">
-            <input [(ngModel)]="passwordForm.actual" name="p_actual"
-              [type]="mostrarPasswordActual ? 'text' : 'password'" placeholder="Ingresa tu contraseña actual"
-              class="w-full px-4 pr-10 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F5B81F] text-sm" />
-            <button type="button" (click)="mostrarPasswordActual = !mostrarPasswordActual"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition cursor-pointer">
-              <span class="material-symbols-outlined text-lg">{{ mostrarPasswordActual ? 'visibility_off' : 'visibility'
-                }}</span>
-            </button>
+          <div class="p-4 rounded-xl bg-[#FAF9F5] border border-slate-200/80 space-y-1">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
+              <span>Rol en el Sistema</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 normal-case tracking-normal">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Protegido
+              </span>
+            </span>
+            <p class="text-sm font-bold text-slate-900">{{ rolDisplay }}</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#FAF9F5] border border-slate-200/80 space-y-1">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
+              <span>Documento de Identidad</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 normal-case tracking-normal">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Protegido
+              </span>
+            </span>
+            <p class="text-sm font-semibold text-slate-800 tabular-nums">{{ usuario?.numero_documento || 'No registrado' }}</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#FAF9F5] border border-slate-200/80 space-y-1">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
+              <span>Institución / Sede</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 normal-case tracking-normal">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Protegido
+              </span>
+            </span>
+            <p class="text-sm font-semibold text-slate-800">
+              {{ usuario?.institucion_nombre || usuario?.institucion || (esSupervisor ? 'Múltiples Instituciones Asignadas (PAE)' : (esSuperAdmin ? 'Ámbito central' : 'Institución Educativa Asignada')) }}
+              <span *ngIf="usuario?.sede_nombre" class="text-xs text-slate-500 block mt-0.5">Sede: {{ usuario?.sede_nombre }}</span>
+            </p>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Nueva Contraseña <span class="text-red-500">*</span>
-          </label>
-          <div class="relative">
-            <input [(ngModel)]="passwordForm.nueva" name="p_nueva" [type]="mostrarPasswordNueva ? 'text' : 'password'"
-              placeholder="Mínimo 6 caracteres"
-              class="w-full px-4 pr-10 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F5B81F] text-sm" />
-            <button type="button" (click)="mostrarPasswordNueva = !mostrarPasswordNueva"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition cursor-pointer">
-              <span class="material-symbols-outlined text-lg">{{ mostrarPasswordNueva ? 'visibility_off' : 'visibility'
-                }}</span>
-            </button>
+        <!-- Contrato PAE Asignado y Sedes Vinculadas -->
+        <div class="p-5 rounded-xl bg-[#FAF9F5] border border-slate-200/90 border-l-4 border-l-[#F5B81F] space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-[11px] font-bold text-[#92400E] uppercase tracking-wider flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+                <path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>
+              </svg>
+              <span>Contrato PAE Oficial y Cobertura de Sedes</span>
+            </span>
+            <span class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF8E6] text-[#92400E] border border-[#F3DFA2]">
+              CTR-PAE-2026-ANT-01
+            </span>
+          </div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-extrabold text-slate-900 m-0">Institución Educativa Asignada</p>
+              <p class="text-xs text-slate-500 m-0 mt-0.5">Modalidad Ración Preparada en Sitio (RPS) · 20 días hábiles de cobertura</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 border border-[#F3DFA2]">
+                <svg class="w-3.5 h-3.5 text-[#F5B81F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span>Sede Principal (150 cupos)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200">
+                <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+                <span>Sede Norte (80 cupos)</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODO EDICIÓN -->
+      <form *ngIf="modoEdicion" [formGroup]="perfilForm" (ngSubmit)="guardarCambios()" class="space-y-5">
+        <div class="p-5 rounded-2xl bg-[#FAF9F5] border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label for="nombre" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Nombre <span class="text-red-500">*</span>
+            </label>
+            <input id="nombre" type="text" formControlName="nombre" placeholder="Tu nombre"
+              class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F5B81F]/30 focus:border-[#F5B81F] text-sm font-medium text-slate-900"
+              [ngClass]="{'border-red-400 bg-red-50/30': nombreControl?.touched && nombreControl?.invalid}" />
+            <div *ngIf="nombreControl?.touched && nombreControl?.invalid" class="mt-1.5 text-xs text-red-600 font-medium">
+              <span *ngIf="nombreControl?.errors?.['required']">El nombre es obligatorio.</span>
+              <span *ngIf="nombreControl?.errors?.['minlength']">Debe tener al menos 2 letras.</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="apellido" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Apellido <span class="text-red-500">*</span>
+            </label>
+            <input id="apellido" type="text" formControlName="apellido" placeholder="Tu apellido"
+              class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F5B81F]/30 focus:border-[#F5B81F] text-sm font-medium text-slate-900"
+              [ngClass]="{'border-red-400 bg-red-50/30': apellidoControl?.touched && apellidoControl?.invalid}" />
+            <div *ngIf="apellidoControl?.touched && apellidoControl?.invalid" class="mt-1.5 text-xs text-red-600 font-medium">
+              <span *ngIf="apellidoControl?.errors?.['required']">El apellido es obligatorio.</span>
+              <span *ngIf="apellidoControl?.errors?.['minlength']">Debe tener al menos 2 letras.</span>
+            </div>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Confirmar Nueva Contraseña <span class="text-red-500">*</span>
-          </label>
-          <div class="relative">
-            <input [(ngModel)]="passwordForm.confirmar" name="p_confirmar"
-              [type]="mostrarPasswordConfirmar ? 'text' : 'password'" placeholder="Repite la nueva contraseña"
-              class="w-full px-4 pr-10 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F5B81F] text-sm" />
-            <button type="button" (click)="mostrarPasswordConfirmar = !mostrarPasswordConfirmar"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition cursor-pointer">
-              <span class="material-symbols-outlined text-lg">{{ mostrarPasswordConfirmar ? 'visibility_off' :
-                'visibility' }}</span>
-            </button>
+        <div class="pt-1">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-3">
+            Información Institucional Protegida
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-600">{{ usuario?.correo }}</span>
+              <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-600">{{ rolDisplay }}</span>
+              <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
           </div>
         </div>
 
-        <!-- Mensajes de Error y Éxito -->
-        <div *ngIf="passwordError"
-          class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
-          <span class="material-symbols-outlined text-base">error</span>
-          <span>{{ passwordError }}</span>
-        </div>
-
-        <div *ngIf="passwordMensaje"
-          class="p-3 rounded-xl bg-[#eaf2e8] border border-[#2B5424]/30 text-[#2B5424] text-xs font-semibold flex items-center gap-2">
-          <span class="material-symbols-outlined text-base">verified</span>
-          <span>{{ passwordMensaje }}</span>
-        </div>
-
-        <!-- Botón Amarillo con TEXTO BLANCO -->
-        <div class="pt-3">
-          <button type="submit" [disabled]="passwordProcesando"
-            class="inline-flex items-center gap-2 px-7 py-3 rounded-xl text-sm font-bold bg-[#F5B81F] hover:bg-[#d4a01b] disabled:opacity-50 text-white shadow-sm transition cursor-pointer">
-            <span class="material-symbols-outlined text-base">lock</span>
-            <span>{{ passwordProcesando ? 'Actualizando contraseña...' : 'Cambiar Contraseña' }}</span>
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <button type="button" (click)="cancelarEdicion()"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="perfilForm.invalid || guardando"
+            class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold bg-[#F5B81F] hover:bg-[#e0a91b] disabled:opacity-50 text-white shadow-xs transition cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+              <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>
+            </svg>
+            <span>{{ guardando ? 'Guardando cambios...' : 'Guardar cambios' }}</span>
           </button>
         </div>
       </form>
+    </div>
 
-      <!-- Columna Derecha: Tarjeta de Buenas Prácticas (5 columnas) -->
-      <div class="lg:col-span-5 p-6 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
-        <div class="flex items-center gap-2 text-slate-900 font-bold text-sm">
-          <span class="material-symbols-outlined text-[#F5B81F]">shield</span>
-          <span>Buenas Prácticas de Seguridad</span>
+    <!-- ================= SECCIÓN 2: RECONOCIMIENTO FACIAL ================= -->
+    <div *ngIf="tabActiva === 'facial'" class="p-6 sm:p-7 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+        <div class="flex items-center gap-4">
+          <div class="w-13 h-13 rounded-2xl p-2 bg-[#eaf2e8] border border-[#2B5424]/25 shrink-0 flex items-center justify-center">
+            <img src="icono-facial.png" alt="Icono Reconocimiento Facial" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              Acceso Biométrico por Reconocimiento Facial
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Inicia sesión al instante escaneando tu rostro con tu cámara web, de forma segura y sin contraseña.
+            </p>
+          </div>
         </div>
 
-        <ul class="text-xs text-slate-600 space-y-3 leading-relaxed">
-          <li class="flex items-start gap-2">
-            <span class="material-symbols-outlined text-[#2B5424] text-base shrink-0">check_circle</span>
-            <span>Utiliza al menos 8 caracteres combinando mayúsculas, minúsculas y números.</span>
-          </li>
-          <li class="flex items-start gap-2">
-            <span class="material-symbols-outlined text-[#2B5424] text-base shrink-0">check_circle</span>
-            <span>Evita emplear palabras comunes o datos personales obvios.</span>
-          </li>
-          <li class="flex items-start gap-2">
-            <span class="material-symbols-outlined text-[#2B5424] text-base shrink-0">check_circle</span>
-            <span>Tu clave institucional de {{ rolDisplay }} es estrictamente confidencial.</span>
-          </li>
-          <li class="flex items-start gap-2">
-            <span class="material-symbols-outlined text-[#2B5424] text-base shrink-0">check_circle</span>
-            <span>Activa el Reconocimiento Facial para un acceso más ágil y seguro sin digitar tu contraseña.</span>
-          </li>
-        </ul>
+        <span
+          class="self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
+          [ngClass]="tieneBiometria ? 'bg-[#eaf2e8] text-[#2B5424] border border-[#2B5424]/25' : 'bg-[#FFF8E6] text-[#92400E] border border-[#F3DFA2]'">
+          <span class="w-2 h-2 rounded-full" [ngClass]="tieneBiometria ? 'bg-[#2B5424]' : 'bg-[#F5B81F]'"></span>
+          <span>{{ tieneBiometria ? 'Biometría Activa y Vinculada' : 'Biometría No Configurada' }}</span>
+        </span>
       </div>
 
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 p-6 rounded-2xl border border-slate-200/90 bg-[#FAF9F5] flex flex-col justify-between gap-6">
+          <div class="space-y-2">
+            <h3 class="text-base font-bold text-slate-900">
+              {{ tieneBiometria ? 'Tu rostro está registrado y activo' : 'Aún no has configurado tu reconocimiento facial' }}
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              {{ tieneBiometria
+              ? 'Puedes acceder directamente al sistema desde la pantalla de inicio de sesión presionando "Reconocimiento Facial". Si cambiaste de aspecto físico o deseas mejorar el escaneo, puedes actualizar tu registro biométrico.'
+              : 'Configura tu rostro en pocos segundos. Tu modelo facial se analiza y almacena de forma encriptada y segura para verificar tu identidad cuando lo necesites.' }}
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3 flex-wrap pt-2 border-t border-slate-200/70">
+            <button type="button" (click)="abrirModalFacial()"
+              class="px-6 py-2.5 rounded-xl font-bold text-sm bg-[#F5B81F] hover:bg-[#e0a91b] text-white shadow-xs transition cursor-pointer inline-flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>
+              </svg>
+              <span>{{ tieneBiometria ? 'Actualizar Rostro' : 'Registrar mi Rostro' }}</span>
+            </button>
+
+            <button *ngIf="tieneBiometria" type="button" (click)="confirmarEliminarBiometria()"
+              class="px-4 py-2.5 rounded-xl font-semibold text-xs border border-slate-300 bg-white hover:border-red-300 text-slate-600 hover:text-red-700 hover:bg-red-50 transition cursor-pointer inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"/>
+                <path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"/>
+                <line x1="8" x2="8" y1="2" y2="5"/><line x1="2" x2="5" y1="8" y2="8"/>
+                <line x1="16" x2="16" y1="19" y2="22"/><line x1="19" x2="22" y1="16" y2="16"/>
+              </svg>
+              <span>Desvincular Rostro</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-6 rounded-2xl border border-[#F3DFA2] bg-[#FFFBEF] space-y-4">
+          <div class="flex items-center gap-2 text-[#92400E] font-bold text-sm">
+            <svg class="w-4 h-4 text-[#F5B81F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>¿Cómo funciona el registro?</span>
+          </div>
+
+          <ul class="text-xs text-slate-700 space-y-3 leading-relaxed">
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-[#F5B81F] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>Ubícate en un lugar iluminado mirando de frente a la cámara web.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-[#F5B81F] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>Tu patrón biométrico se procesa y cifra automáticamente sin guardar contraseñas.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-[#2B5424] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>Inicia sesión al instante en SIRAE usando solo tu rostro.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
-  </div>
+
+    <!-- ================= SECCIÓN 3: SEGURIDAD Y CONTRASEÑA ================= -->
+    <div *ngIf="tabActiva === 'seguridad'" class="p-6 sm:p-7 space-y-6">
+      <div class="pb-4 border-b border-slate-100">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+          Actualizar Contraseña de Acceso
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+          Mantén tu cuenta protegida renovando periódicamente tu clave de acceso institucional.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <form (ngSubmit)="cambiarPassword()" class="lg:col-span-7 p-5 rounded-2xl bg-[#FAF9F5] border border-slate-200/80 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Contraseña Actual <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+              <input [(ngModel)]="passwordForm.actual" (ngModelChange)="limpiarAlertasPassword()" name="p_actual"
+                [type]="mostrarPasswordActual ? 'text' : 'password'" placeholder="Ingresa tu contraseña actual"
+                class="perfil-password-input w-full px-4 pr-10 py-2.5 rounded-xl bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F5B81F]/30 focus:border-[#F5B81F] text-sm" />
+              <button type="button" (click)="mostrarPasswordActual = !mostrarPasswordActual"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                <svg *ngIf="!mostrarPasswordActual" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg *ngIf="mostrarPasswordActual" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+                  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+                  <path d="m2 2 20 20"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Nueva Contraseña <span class="text-red-500">*</span>
+              </label>
+              <div class="flex items-center gap-2 text-[11px] font-bold">
+                <span class="tabular-nums" [ngClass]="reglaLongitud ? 'text-[#16a34a]' : 'text-slate-400'">
+                  {{ passwordForm.nueva.length }}/8
+                </span>
+                <span *ngIf="passwordForm.nueva" [ngClass]="fuerzaPassword.colorTexto">
+                  · {{ fuerzaPassword.etiqueta }}
+                </span>
+              </div>
+            </div>
+            <div class="relative">
+              <input [(ngModel)]="passwordForm.nueva" (ngModelChange)="limpiarAlertasPassword()" name="p_nueva"
+                maxlength="8"
+                [type]="mostrarPasswordNueva ? 'text' : 'password'"
+                placeholder="Exactamente 8 caracteres"
+                class="perfil-password-input w-full px-4 pr-10 py-2.5 rounded-xl bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F5B81F]/30 focus:border-[#F5B81F] text-sm" />
+              <button type="button" (click)="mostrarPasswordNueva = !mostrarPasswordNueva"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                <svg *ngIf="!mostrarPasswordNueva" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg *ngIf="mostrarPasswordNueva" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+                  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+                  <path d="m2 2 20 20"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Barra de fortaleza y verificación en vivo de requisitos -->
+            <div class="mt-2.5 space-y-2">
+              <div *ngIf="passwordForm.nueva" class="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300"
+                  [ngClass]="fuerzaPassword.colorBarra"
+                  [style.width.%]="fuerzaPassword.porcentaje">
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                <span *ngFor="let req of requisitosPassword"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors"
+                  [ngClass]="req.cumplido
+                    ? 'bg-[#eaf2e8] text-[#16a34a] border-[#16a34a]/30'
+                    : (passwordForm.nueva
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : 'bg-white text-slate-500 border-slate-200')">
+                  <svg *ngIf="req.cumplido" class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                  <span *ngIf="!req.cumplido" class="w-1.5 h-1.5 rounded-full shrink-0"
+                    [ngClass]="passwordForm.nueva ? 'bg-amber-500' : 'bg-slate-300'"></span>
+                  <span>{{ req.etiqueta }}</span>
+                </span>
+              </div>
+
+              <p *ngIf="motivoDatosComunes" class="text-[11px] font-semibold text-amber-700 m-0">
+                {{ motivoDatosComunes }}
+              </p>
+              <p *ngIf="passwordForm.nueva && passwordForm.actual && !reglaDiferenteActual" class="text-[11px] font-semibold text-red-600 m-0">
+                La nueva contraseña debe ser diferente a tu contraseña actual.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Confirmar Nueva Contraseña <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+              <input [(ngModel)]="passwordForm.confirmar" (ngModelChange)="limpiarAlertasPassword()" name="p_confirmar"
+                maxlength="8"
+                [type]="mostrarPasswordConfirmar ? 'text' : 'password'" placeholder="Repite la nueva contraseña"
+                class="perfil-password-input w-full px-4 pr-10 py-2.5 rounded-xl bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#F5B81F]/30 focus:border-[#F5B81F] text-sm" />
+              <button type="button" (click)="mostrarPasswordConfirmar = !mostrarPasswordConfirmar"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                <svg *ngIf="!mostrarPasswordConfirmar" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg *ngIf="mostrarPasswordConfirmar" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+                  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+                  <path d="m2 2 20 20"/>
+                </svg>
+              </button>
+            </div>
+            <p *ngIf="passwordForm.confirmar" class="mt-1.5 text-[11px] font-semibold m-0 flex items-center gap-1"
+              [ngClass]="passwordCoincide ? 'text-[#16a34a]' : 'text-red-600'">
+              <span>{{ passwordCoincide ? 'Las contraseñas coinciden.' : 'Las contraseñas no coinciden.' }}</span>
+            </p>
+          </div>
+
+          <div *ngIf="passwordError"
+            class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+            <span>{{ passwordError }}</span>
+          </div>
+
+          <div *ngIf="passwordMensaje"
+            class="p-3 rounded-xl bg-[#eaf2e8] border border-[#2B5424]/30 text-[#2B5424] text-xs font-semibold flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>{{ passwordMensaje }}</span>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" [disabled]="passwordProcesando"
+              class="inline-flex items-center justify-center px-7 py-2.5 rounded-xl text-sm font-bold bg-[#F5B81F] hover:bg-[#e0a91b] disabled:opacity-50 text-white shadow-xs transition cursor-pointer">
+              <span>{{ passwordProcesando ? 'Actualizando contraseña...' : 'Cambiar Contraseña' }}</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="lg:col-span-5 p-6 rounded-2xl bg-[#FFFBEF] border border-[#F3DFA2] space-y-4">
+          <div class="flex items-center gap-2 text-[#92400E] font-bold text-sm">
+            <svg class="w-4 h-4 text-[#F5B81F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>Buenas Prácticas de Seguridad</span>
+          </div>
+
+          <ul class="text-xs text-slate-700 space-y-3 leading-relaxed">
+            <li class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 shrink-0 mt-0.5 transition-colors"
+                  [ngClass]="reglaCombinacionCompleta ? 'text-[#16a34a]' : (passwordForm.nueva ? 'text-amber-500' : 'text-[#2B5424]')"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span>Utiliza exactamente 8 caracteres combinando mayúsculas, minúsculas y números.</span>
+              </div>
+              <span *ngIf="passwordForm.nueva"
+                class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold"
+                [ngClass]="reglaCombinacionCompleta ? 'bg-[#eaf2e8] text-[#16a34a]' : 'bg-amber-100 text-amber-800'">
+                {{ reglaCombinacionCompleta ? 'Cumplido' : 'Pendiente' }}
+              </span>
+            </li>
+
+            <li class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 shrink-0 mt-0.5 transition-colors"
+                  [ngClass]="reglaSinDatosComunes ? 'text-[#16a34a]' : (passwordForm.nueva ? 'text-amber-500' : 'text-[#2B5424]')"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span>Evita emplear palabras comunes o datos personales obvios.</span>
+              </div>
+              <span *ngIf="passwordForm.nueva"
+                class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold"
+                [ngClass]="reglaSinDatosComunes ? 'bg-[#eaf2e8] text-[#16a34a]' : 'bg-red-100 text-red-700'">
+                {{ reglaSinDatosComunes ? 'Cumplido' : 'Revisar' }}
+              </span>
+            </li>
+
+            <li class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 shrink-0 mt-0.5 transition-colors"
+                  [ngClass]="(passwordForm.nueva && !reglaDiferenteActual) ? 'text-red-500' : 'text-[#2B5424]'"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span>Tu clave institucional de {{ rolDisplay }} es estrictamente confidencial.</span>
+              </div>
+              <span *ngIf="passwordForm.nueva && !reglaDiferenteActual"
+                class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">
+                Igual a la actual
+              </span>
+            </li>
+
+            <li class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-[#2B5424] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span>
+                  Activa el Reconocimiento Facial para un acceso más ágil y seguro sin digitar tu contraseña.
+                  <button *ngIf="!tieneBiometria" type="button" (click)="tabActiva = 'facial'"
+                    class="ml-1 font-bold text-[#92400E] underline hover:text-[#B45309] cursor-pointer bg-transparent border-0 p-0">
+                    Configurar ahora
+                  </button>
+                </span>
+              </div>
+              <span *ngIf="tieneBiometria" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#eaf2e8] text-[#16a34a]">
+                Activo
+              </span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
 
   <!-- ================= VISOR DE CÁMARA PARA REGISTRO FACIAL ================= -->
   <div *ngIf="mostrarModalFacial"
@@ -583,17 +782,10 @@
     <div
       class="bg-white rounded-3xl p-6 sm:p-8 w-full max-w-[480px] sm:max-w-[520px] text-center shadow-2xl relative border border-slate-200 flex flex-col items-center overflow-hidden">
 
-      <!-- ENCABEZADO -->
       <div class="mb-4">
-        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900" *ngIf="pasoFacial === 1">
-          Registro Facial
-        </h3>
-        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900" *ngIf="pasoFacial === 2">
-          Verificando Rostro
-        </h3>
-        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900" *ngIf="pasoFacial === 3">
-          ¡Rostro Registrado!
-        </h3>
+        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900" *ngIf="pasoFacial === 1">Registro Facial</h3>
+        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900" *ngIf="pasoFacial === 2">Verificando Rostro</h3>
+        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900" *ngIf="pasoFacial === 3">¡Rostro Registrado!</h3>
 
         <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm mx-auto" *ngIf="pasoFacial === 1">
           Ubica tu rostro dentro del óvalo para vincular tu biometría a tu cuenta.
@@ -606,33 +798,23 @@
         </p>
       </div>
 
-      <!-- VISOR DE CÁMARA (Pasos 1 y 2) -->
       <div *ngIf="pasoFacial === 1 || pasoFacial === 2"
         class="w-full max-w-[420px] h-[280px] sm:h-[310px] rounded-3xl overflow-hidden relative shadow-lg bg-slate-950 flex items-center justify-center transition-all duration-300"
         [ngClass]="pasoFacial === 2 ? 'border-3 border-[#F5B81F] shadow-[0_0_20px_rgba(245,184,31,0.35)]' : 'border-3 border-slate-300'">
         <video id="videoWebcamPerfil" autoplay playsinline class="w-full h-full object-cover -scale-x-100"></video>
 
-        <!-- 4 Esquinas blancas -->
-        <div
-          class="absolute top-4 left-4 w-7 h-7 border-t-3 border-l-3 rounded-tl-xl pointer-events-none transition-colors"
+        <div class="absolute top-4 left-4 w-7 h-7 border-t-3 border-l-3 rounded-tl-xl pointer-events-none transition-colors"
           [ngClass]="pasoFacial === 2 ? 'border-[#F5B81F]' : 'border-white'"></div>
-        <div
-          class="absolute top-4 right-4 w-7 h-7 border-t-3 border-r-3 rounded-tr-xl pointer-events-none transition-colors"
+        <div class="absolute top-4 right-4 w-7 h-7 border-t-3 border-r-3 rounded-tr-xl pointer-events-none transition-colors"
           [ngClass]="pasoFacial === 2 ? 'border-[#F5B81F]' : 'border-white'"></div>
-        <div
-          class="absolute bottom-4 left-4 w-7 h-7 border-b-3 border-l-3 rounded-bl-xl pointer-events-none transition-colors"
+        <div class="absolute bottom-4 left-4 w-7 h-7 border-b-3 border-l-3 rounded-bl-xl pointer-events-none transition-colors"
           [ngClass]="pasoFacial === 2 ? 'border-[#F5B81F]' : 'border-white'"></div>
-        <div
-          class="absolute bottom-4 right-4 w-7 h-7 border-b-3 border-r-3 rounded-br-xl pointer-events-none transition-colors"
+        <div class="absolute bottom-4 right-4 w-7 h-7 border-b-3 border-r-3 rounded-br-xl pointer-events-none transition-colors"
           [ngClass]="pasoFacial === 2 ? 'border-[#F5B81F]' : 'border-white'"></div>
 
-        <!-- ÓVALO FACIAL BIOMÉTRICO (Paso 1) -->
-        <div *ngIf="pasoFacial === 1"
-          class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <div
-            class="w-44 h-56 sm:w-48 sm:h-64 rounded-[50%] border-2 border-dashed border-white/90 flex flex-col items-center justify-between py-3 shadow-[0_0_20px_rgba(255,255,255,0.2)]">
-            <span
-              class="text-[10px] sm:text-xs text-white font-bold bg-black/60 px-3 py-1 rounded-full backdrop-blur-xs">
+        <div *ngIf="pasoFacial === 1" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+          <div class="w-44 h-56 sm:w-48 sm:h-64 rounded-[50%] border-2 border-dashed border-white/90 flex flex-col items-center justify-between py-3 shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+            <span class="text-[10px] sm:text-xs text-white font-bold bg-black/60 px-3 py-1 rounded-full backdrop-blur-xs">
               Alinea tu rostro aquí
             </span>
             <span class="text-[9px] text-white/80 bg-black/50 px-2 py-0.5 rounded-full font-semibold">
@@ -641,22 +823,20 @@
           </div>
         </div>
 
-        <!-- Línea láser de escaneo animada en amarillo SIRAE (Paso 2) -->
         <div *ngIf="pasoFacial === 2"
           class="animate-laser-scan h-1 bg-gradient-to-r from-transparent via-[#F5B81F] to-transparent shadow-[0_0_14px_#F5B81F] pointer-events-none z-10">
         </div>
       </div>
 
-      <!-- RETRATO CIRCULAR Y CONFIRMACIÓN (Paso 3) -->
       <div *ngIf="pasoFacial === 3" class="w-full flex flex-col items-center my-2">
         <div class="relative mb-3">
-          <div
-            class="w-40 h-40 sm:w-48 sm:h-48 rounded-full border-4 border-[#2B5424] shadow-xl overflow-hidden bg-slate-100 flex items-center justify-center">
+          <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full border-4 border-[#2B5424] shadow-xl overflow-hidden bg-slate-100 flex items-center justify-center">
             <img [src]="fotoCapturada" alt="Rostro verificado" class="w-full h-full object-cover" />
           </div>
-          <div
-            class="absolute bottom-1 right-3 w-10 h-10 rounded-full bg-[#2B5424] text-white flex items-center justify-center shadow-md border-2 border-white">
-            <span class="material-symbols-outlined text-2xl font-bold">check</span>
+          <div class="absolute bottom-1 right-3 w-10 h-10 rounded-full bg-[#2B5424] text-white flex items-center justify-center shadow-md border-2 border-white">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
           </div>
         </div>
 
@@ -670,64 +850,64 @@
         </div>
       </div>
 
-      <!-- STEPPER DE 3 PASOS -->
       <div class="flex items-center justify-between w-full max-w-[340px] sm:max-w-[380px] mt-4 mb-5 text-center">
-        <!-- Paso 1: Encuadre -->
         <div class="flex flex-col items-center">
           <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors"
             [ngClass]="pasoFacial >= 2 ? 'bg-[#2B5424] text-white' : 'bg-slate-900 text-white'">
-            <span *ngIf="pasoFacial >= 2" class="material-symbols-outlined text-base font-bold">check</span>
+            <svg *ngIf="pasoFacial >= 2" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
             <span *ngIf="pasoFacial === 1">1</span>
           </div>
-          <span class="text-xs font-bold mt-1"
-            [ngClass]="pasoFacial >= 1 ? 'text-slate-900' : 'text-slate-400'">Encuadre</span>
+          <span class="text-xs font-bold mt-1" [ngClass]="pasoFacial >= 1 ? 'text-slate-900' : 'text-slate-400'">Encuadre</span>
         </div>
 
-        <!-- Línea conectora 1-2 -->
         <div class="flex-1 h-[2px] mx-2 transition-colors"
           [ngClass]="pasoFacial === 2 ? 'bg-[#F5B81F]' : (pasoFacial === 3 ? 'bg-[#2B5424]' : 'bg-slate-200')"></div>
 
-        <!-- Paso 2: Verificación -->
         <div class="flex flex-col items-center">
           <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors"
             [ngClass]="pasoFacial === 3 ? 'bg-[#2B5424] text-white' : (pasoFacial === 2 ? 'bg-[#F5B81F] text-white animate-pulse' : 'bg-slate-200 text-slate-500')">
-            <span *ngIf="pasoFacial === 3" class="material-symbols-outlined text-base font-bold">check</span>
+            <svg *ngIf="pasoFacial === 3" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
             <span *ngIf="pasoFacial < 3">2</span>
           </div>
-          <span class="text-xs font-bold mt-1"
-            [ngClass]="pasoFacial >= 2 ? 'text-slate-900' : 'text-slate-400'">Verificación</span>
+          <span class="text-xs font-bold mt-1" [ngClass]="pasoFacial >= 2 ? 'text-slate-900' : 'text-slate-400'">Verificación</span>
         </div>
 
-        <!-- Línea conectora 2-3 -->
         <div class="flex-1 h-[2px] mx-2 transition-colors"
           [ngClass]="pasoFacial === 3 ? 'bg-[#2B5424]' : 'bg-slate-200'"></div>
 
-        <!-- Paso 3: Acceso -->
         <div class="flex flex-col items-center">
           <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors"
             [ngClass]="pasoFacial === 3 ? 'bg-[#2B5424] text-white' : 'bg-slate-200 text-slate-500'">
-            <span *ngIf="pasoFacial === 3" class="material-symbols-outlined text-base font-bold">check</span>
+            <svg *ngIf="pasoFacial === 3" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
             <span *ngIf="pasoFacial < 3">3</span>
           </div>
-          <span class="text-xs font-bold mt-1"
-            [ngClass]="pasoFacial === 3 ? 'text-slate-900' : 'text-slate-400'">Completado</span>
+          <span class="text-xs font-bold mt-1" [ngClass]="pasoFacial === 3 ? 'text-slate-900' : 'text-slate-400'">Completado</span>
         </div>
       </div>
 
-      <!-- ALERTA DE ERROR SI NO DETECTA ROSTRO -->
       <div *ngIf="mensajeFacial && pasoFacial === 1"
         class="w-full max-w-[420px] mb-3 bg-red-50 text-red-700 border border-red-200 px-4 py-2.5 rounded-2xl text-xs font-semibold text-center flex items-center justify-center gap-2">
-        <span class="material-symbols-outlined text-base">info</span>
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+        </svg>
         <span>{{ mensajeFacial }}</span>
       </div>
 
-      <!-- BOTONES DE ACCIÓN DEL ESCÁNER (Amarillo con texto blanco) -->
       <div class="w-full max-w-[420px] flex flex-col items-center gap-2.5">
-        <!-- Paso 1 -->
         <ng-container *ngIf="pasoFacial === 1">
           <button type="button" (click)="capturarYRegistrarRostro()"
-            class="w-full h-[50px] bg-[#F5B81F] hover:bg-[#d4a01b] text-white font-bold text-base rounded-full flex items-center justify-center gap-2 shadow-md transition duration-200 cursor-pointer">
-            <span class="material-symbols-outlined text-xl">photo_camera</span>
+            class="w-full h-[50px] bg-[#F5B81F] hover:bg-[#e0a91b] text-white font-bold text-base rounded-full flex items-center justify-center gap-2 shadow-md transition duration-200 cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>
+            </svg>
             <span>Iniciar escaneo</span>
           </button>
 
@@ -737,26 +917,26 @@
           </button>
         </ng-container>
 
-        <!-- Paso 2 -->
         <ng-container *ngIf="pasoFacial === 2">
           <div
-            class="w-full h-[50px] bg-[#fdf3d7] border border-[#F5B81F] text-[#8a5a00] font-bold text-sm sm:text-base rounded-full flex items-center justify-center gap-2 shadow-xs animate-pulse">
+            class="w-full h-[50px] bg-[#fdf3d7] border border-[#F5B81F] text-[#92400E] font-bold text-sm sm:text-base rounded-full flex items-center justify-center gap-2 shadow-xs animate-pulse">
             <span class="w-2.5 h-2.5 rounded-full bg-[#F5B81F] animate-ping"></span>
             <span>Analizando tu rostro...</span>
           </div>
 
           <button type="button" (click)="cerrarModalFacial()"
             class="text-xs text-slate-500 hover:text-slate-800 font-medium mt-1 cursor-pointer transition">
-            âÅâ¢ Cancelar
+            ✕ Cancelar
           </button>
         </ng-container>
 
-        <!-- Paso 3 -->
         <ng-container *ngIf="pasoFacial === 3">
           <button type="button" (click)="cerrarModalFacial()"
-            class="w-full h-[52px] bg-[#F5B81F] hover:bg-[#d4a01b] text-white font-bold text-base rounded-full flex items-center justify-center gap-2 shadow-lg transition duration-200 cursor-pointer">
+            class="w-full h-[52px] bg-[#F5B81F] hover:bg-[#e0a91b] text-white font-bold text-base rounded-full flex items-center justify-center gap-2 shadow-lg transition duration-200 cursor-pointer">
             <span>Continuar</span>
-            <span class="material-symbols-outlined text-xl">arrow_forward</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
           </button>
         </ng-container>
       </div>
@@ -765,4 +945,3 @@
   </div>
 
 </div>
-

@@ -31,3 +31,9 @@
   right: 0;
   animation: laserScan 2s infinite ease-in-out;
 }
+
+/* Oculta el icono nativo de Edge/IE para evitar doble icono de ojo */
+.perfil-password-input::-ms-reveal,
+.perfil-password-input::-ms-clear {
+  display: none;
+}

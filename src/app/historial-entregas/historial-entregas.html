@@ -1607,11 +1607,13 @@
 
           <tbody>
             <tr *ngIf="cargando && facturas.length === 0">
-              <td colspan="6">
-                <div class="he-empty-state">
-                  <span class="material-symbols-outlined animate-spin he-empty-icon" style="color: #F5B81F;">progress_activity</span>
-                  <span style="font-weight: 700; color: #0f172a;">Sincronizando facturas con el servidor...</span>
-                </div>
+              <td colspan="6" style="padding: 16px;">
+                <app-sirae-loader
+                  [sinTarjeta]="true"
+                  [compacto]="true"
+                  titulo="Sincronizando facturas con el servidor..."
+                  subtitulo="Consultando remisiones y soportes de entrega">
+                </app-sirae-loader>
               </td>
             </tr>
 
@@ -1877,11 +1879,13 @@
 
           <tbody>
             <tr *ngIf="cargando && entregas.length === 0">
-              <td colspan="6">
-                <div class="he-empty-state">
-                  <span class="material-symbols-outlined animate-spin he-empty-icon" style="color: #F5B81F;">progress_activity</span>
-                  <span style="font-weight: 700; color: #0f172a;">Sincronizando entregas con el servidor...</span>
-                </div>
+              <td colspan="6" style="padding: 16px;">
+                <app-sirae-loader
+                  [sinTarjeta]="true"
+                  [compacto]="true"
+                  titulo="Sincronizando entregas con el servidor..."
+                  subtitulo="Cargando historial y recepción de alimentos">
+                </app-sirae-loader>
               </td>
             </tr>
 

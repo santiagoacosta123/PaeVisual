@@ -8,6 +8,7 @@ import { catchError, timeout } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SweetAlertService } from '../sweet-alert.service';
 import { AuthService } from '../services/auth.service';
+import { SiraeLoaderComponent } from '../shared';
 import {
   Entrega,
   EntregaPayload,
@@ -50,7 +51,7 @@ type FiltroEstado = 'TODAS' | 'POR_RECIBIR' | 'RECIBIDA' | 'CON_NOVEDAD';
 @Component({
   selector: 'app-historial-entregas',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SiraeLoaderComponent],
   styleUrl: './historial-entregas.css',
   templateUrl: './historial-entregas.html',
 })
