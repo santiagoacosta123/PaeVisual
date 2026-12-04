@@ -111,6 +111,19 @@ export class LayoutComponent implements OnInit, OnDestroy {
     return 'Sede Central';
   }
 
+  /** Elimina el prefijo redundante "Institución educativa" cuando ya se muestra la etiqueta superior. */
+  formatearNombreInstitucion(nombre?: string | null): string {
+    const texto = String(nombre || '').trim();
+    if (!texto) return '';
+    if (/^instituci[oó]n\s+educativa\s+asignada$/i.test(texto)) {
+      return texto;
+    }
+    const sinPrefijo = texto
+      .replace(/^\s*instituci[oó]n\s+educativa(?:\s*[-–:]\s*|\s+)/i, '')
+      .trim();
+    return sinPrefijo || texto;
+  }
+
   get iniciales(): string {
     const nom = this.perfil?.nombre?.trim();
     if (!nom) return 'SA';
