@@ -171,4 +171,11 @@ describe('LayoutComponent', () => {
     expect(component.notificacionesNoLeidas).toBe(0);
     expect(component.notificacionesLeidas).toBe(2);
   });
+
+  it('elimina el prefijo duplicado "Institución educativa" dejando solo el nombre', () => {
+    expect(component.formatearNombreInstitucion('Institucion educativa Carlos M. Simmonds')).toBe('Carlos M. Simmonds');
+    expect(component.formatearNombreInstitucion('Institución Educativa - Comercial del Norte')).toBe('Comercial del Norte');
+    expect(component.formatearNombreInstitucion('Colegio Técnico Central')).toBe('Colegio Técnico Central');
+    expect(component.formatearNombreInstitucion('Institución Educativa Asignada')).toBe('Institución Educativa Asignada');
+  });
 });

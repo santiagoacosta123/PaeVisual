@@ -1035,7 +1035,7 @@
           <div *ngIf="institucionActiva as institucion; else sinInstitucionSupervisor" class="svh-meta-group">
             <div class="svh-meta-item">
               <span class="svh-meta-label">Institución educativa</span>
-              <span class="svh-meta-value" [attr.title]="institucion.nombre_institucion">{{ institucion.nombre_institucion }}</span>
+              <span class="svh-meta-value" [attr.title]="institucion.nombre_institucion">{{ formatearNombreInstitucion(institucion.nombre_institucion) }}</span>
             </div>
 
             <div class="svh-meta-item">
@@ -1270,7 +1270,7 @@
           <div *ngIf="institucionUsuario" class="svh-meta-group">
             <div class="svh-meta-item">
               <span class="svh-meta-label">Institución educativa</span>
-              <span class="svh-meta-value" [attr.title]="institucionUsuario">{{ institucionUsuario }}</span>
+              <span class="svh-meta-value" [attr.title]="institucionUsuario">{{ formatearNombreInstitucion(institucionUsuario) }}</span>
             </div>
 
             <div class="svh-meta-item">
