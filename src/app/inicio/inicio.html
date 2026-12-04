@@ -1,16 +1,16 @@
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
 
-.sirae-dash,
-.sirae-dash *:not(.material-symbols-outlined) {
-  font-family: 'Roboto', system-ui, -apple-system, sans-serif !important;
-}
-.sirae-dash {
-  -webkit-font-smoothing: antialiased;
-}
+  .sirae-dash,
+  .sirae-dash *:not(.material-symbols-outlined) {
+    font-family: 'Roboto', system-ui, -apple-system, sans-serif !important;
+  }
+  .sirae-dash {
+    -webkit-font-smoothing: antialiased;
+  }
 </style>
 
-<div class="sirae-dash flex flex-col gap-5 relative">
+<div class="sirae-dash flex flex-col gap-5 relative text-[#1E293B]">
 
   <!-- =========================================================================
        CASO 1: SUPER ADMINISTRADOR (DASHBOARD ANALÍTICO Y OPERATIVO PAE)
@@ -18,237 +18,258 @@
   <ng-container *ngIf="esSuperAdministrador">
 
     <!-- 1. TARJETA PRINCIPAL DE BIENVENIDA + SELECTOR 8 / 20 DÍAS -->
-    <div class="w-full rounded-2xl px-6 py-5 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4 border border-[#1d3f1b]"
+    <section class="w-full rounded-2xl px-6 py-5 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4 border border-[#1d3f1b] relative overflow-hidden"
       style="background: linear-gradient(135deg, #2b5526 0%, #1d3f1b 100%);">
+      <div class="absolute -right-14 -top-14 w-48 h-48 rounded-full bg-white/5 pointer-events-none"></div>
 
-      <div>
-        <p class="m-0 text-[11px] font-bold uppercase tracking-[0.14em]" style="color: #F5B81F;">
+      <div class="relative z-10">
+        <p class="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-[#F5B81F]">
           Gestión central · SIRAE PAE
         </p>
-        <h1 class="m-0 mt-1 text-[24px] sm:text-[26px] font-bold tracking-tight text-white leading-tight">
-          ¡Bienvenido, <span style="color: #F5B81F;">Super Administrador</span>!
+        <h1 class="m-0 mt-1 text-[23px] sm:text-[26px] font-black tracking-tight text-white leading-tight">
+          ¡Bienvenido, <span class="text-[#F5B81F]">Super Administrador</span>!
         </h1>
-        <p class="m-0 mt-1 text-[13.5px] font-normal text-white/90 leading-relaxed">
+        <p class="m-0 mt-1 text-[13.5px] font-normal text-white/85 leading-relaxed">
           Centro de operaciones y control general del programa PAE.
         </p>
       </div>
 
       <!-- Selector de rango de días -->
-      <div class="inline-flex items-center gap-1 rounded-full bg-white p-1 shadow-md self-start md:self-center shrink-0">
+      <div class="relative z-10 inline-flex items-center gap-1 rounded-xl bg-white/12 border border-white/20 p-1 self-start md:self-center shrink-0">
         <button type="button"
           (click)="cambiarRangoDias(8)"
-          class="h-8 px-4 rounded-full border-0 text-[12.5px] font-bold cursor-pointer transition-all"
-          [ngClass]="rangoDias === 8 ? 'bg-[#F5B81F] text-white shadow-xs' : 'bg-transparent text-slate-500 hover:text-slate-900'">
+          class="h-8 px-4 rounded-lg border-0 text-[12.5px] font-bold cursor-pointer transition-all"
+          [ngClass]="rangoDias === 8 ? 'bg-[#F5B81F] text-white shadow-xs' : 'bg-transparent text-white/80 hover:text-white hover:bg-white/10'">
           8 días
         </button>
         <button type="button"
           (click)="cambiarRangoDias(20)"
-          class="h-8 px-4 rounded-full border-0 text-[12.5px] font-bold cursor-pointer transition-all"
-          [ngClass]="rangoDias === 20 ? 'bg-[#F5B81F] text-white shadow-xs' : 'bg-transparent text-slate-500 hover:text-slate-900'">
+          class="h-8 px-4 rounded-lg border-0 text-[12.5px] font-bold cursor-pointer transition-all"
+          [ngClass]="rangoDias === 20 ? 'bg-[#F5B81F] text-white shadow-xs' : 'bg-transparent text-white/80 hover:text-white hover:bg-white/10'">
           20 días
         </button>
       </div>
-    </div>
+    </section>
 
-    <!-- 2. FILA DE 3 TARJETAS KPI -->
+    <!-- 2. FILA DE 3 TARJETAS KPI (Limpia, sin cambio brusco de fondo) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
       <a routerLink="/contratos" aria-label="Ir a Contratos"
-        class="group block no-underline rounded-2xl p-4 shadow-xs bg-white border border-slate-200/80 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-[#2b5526] hover:border-[#2b5526] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16a34a]">
+        class="group block no-underline rounded-2xl p-5 shadow-xs bg-white border border-slate-200/90 border-l-4 border-l-[#2B5424] cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[#2B5424]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B5424]">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 transition-colors duration-200 group-hover:bg-white/15">
-            <span class="material-symbols-outlined text-[19px] text-slate-600 transition-colors duration-200 group-hover:text-white">description</span>
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf2e8] text-[#2B5424]">
+            <span class="material-symbols-outlined text-[20px]">description</span>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#eaf2e8] text-[#14532d]">
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eaf2e8] text-[#2B5424] border border-[#2B5424]/20">
             {{ metricas.contratosVigentes }} vigentes
           </span>
         </div>
-        <div class="mt-3 text-[12px] font-medium text-slate-500 transition-colors duration-200 group-hover:text-white/85">
+        <div class="mt-3.5 text-[12px] font-semibold text-slate-500">
           Contratos en Ciclo ({{ rangoDias }} días)
         </div>
         <div class="mt-1 flex items-end justify-between">
-          <span class="text-[28px] font-bold leading-none tracking-tight text-slate-900 transition-colors duration-200 group-hover:text-white">{{ metricas.totalContratos }}</span>
-          <span class="material-symbols-outlined text-[18px] text-slate-400 transition-all duration-200 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5">arrow_outward</span>
+          <span class="text-[30px] font-black leading-none tracking-tight text-slate-900 tabular-nums">{{ metricas.totalContratos }}</span>
+          <span class="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#2B5424] group-hover:translate-x-0.5 transition-transform">
+            Ver contratos
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </span>
         </div>
       </a>
 
       <a (click)="irAFacturas()" (keydown.enter)="irAFacturas()" role="link" tabindex="0" aria-label="Ir a Facturas"
-        class="group block no-underline rounded-2xl p-4 shadow-xs bg-white border border-slate-200/80 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-[#2b5526] hover:border-[#2b5526] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16a34a]">
+        class="group block no-underline rounded-2xl p-5 shadow-xs bg-white border border-slate-200/90 border-l-4 border-l-[#F5B81F] cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[#F5B81F]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F5B81F]">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 transition-colors duration-200 group-hover:bg-white/15">
-            <span class="material-symbols-outlined text-[19px] text-slate-600 transition-colors duration-200 group-hover:text-white">receipt_long</span>
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF8E6] text-[#B45309]">
+            <span class="material-symbols-outlined text-[20px]">receipt_long</span>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#fdf3d7] text-[#8A4B08]">
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FFF8E6] text-[#92400E] border border-[#F3DFA2]">
             {{ rangoDias === 8 ? 'Últimos 8 días' : 'Ciclo 20 días' }}
           </span>
         </div>
-        <div class="mt-3 text-[12px] font-medium text-slate-500 transition-colors duration-200 group-hover:text-white/85">
+        <div class="mt-3.5 text-[12px] font-semibold text-slate-500">
           Facturas Radicadas ({{ rangoDias }} días)
         </div>
         <div class="mt-1 flex items-end justify-between">
-          <span class="text-[28px] font-bold leading-none tracking-tight text-slate-900 transition-colors duration-200 group-hover:text-white">{{ metricas.totalFacturas }}</span>
-          <span class="material-symbols-outlined text-[18px] text-slate-400 transition-all duration-200 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5">arrow_outward</span>
+          <span class="text-[30px] font-black leading-none tracking-tight text-slate-900 tabular-nums">{{ metricas.totalFacturas }}</span>
+          <span class="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#B45309] group-hover:translate-x-0.5 transition-transform">
+            Ver facturas
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </span>
         </div>
       </a>
 
       <a routerLink="/banco-datos" aria-label="Ir a Banco de Datos"
-        class="group block no-underline rounded-2xl p-4 shadow-xs bg-white border border-slate-200/80 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-[#2b5526] hover:border-[#2b5526] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16a34a]">
+        class="group block no-underline rounded-2xl p-5 shadow-xs bg-white border border-slate-200/90 border-l-4 border-l-slate-400 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B5424]">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 transition-colors duration-200 group-hover:bg-white/15">
-            <span class="material-symbols-outlined text-[19px] text-slate-600 transition-colors duration-200 group-hover:text-white">school</span>
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FAF9F5] border border-slate-200 text-slate-700">
+            <span class="material-symbols-outlined text-[20px]">school</span>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 transition-colors duration-200 group-hover:bg-white/20 group-hover:text-white">
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FAF9F5] border border-slate-200 text-slate-700">
             {{ metricas.totalInstituciones }} Instituciones
           </span>
         </div>
-        <div class="mt-3 text-[12px] font-medium text-slate-500 transition-colors duration-200 group-hover:text-white/85">
+        <div class="mt-3.5 text-[12px] font-semibold text-slate-500">
           Sedes Atendidas ({{ rangoDias }} días)
         </div>
         <div class="mt-1 flex items-end justify-between">
-          <span class="text-[28px] font-bold leading-none tracking-tight text-slate-900 transition-colors duration-200 group-hover:text-white">{{ metricas.totalSedes }}</span>
-          <span class="material-symbols-outlined text-[18px] text-slate-400 transition-all duration-200 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5">arrow_outward</span>
+          <span class="text-[30px] font-black leading-none tracking-tight text-slate-900 tabular-nums">{{ metricas.totalSedes }}</span>
+          <span class="inline-flex items-center gap-1 text-[11.5px] font-bold text-slate-700 group-hover:translate-x-0.5 transition-transform">
+            Explorar red
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </span>
         </div>
       </a>
 
     </div>
 
-    <!-- 3. FILA ANALÍTICA 1: FACTURAS POR MES + ESTADO DE CONTRATOS -->
-    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.65fr)_minmax(340px,1fr)] gap-5 items-stretch">
+    <!-- 3. FILA ANALÍTICA 1 (GRILLA 7 + 5 ALINEADA) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
 
-      <section class="flex flex-col rounded-2xl bg-white border border-slate-200/80 shadow-xs p-5">
-        <div class="flex items-start justify-between gap-3 flex-wrap pb-3 border-b border-slate-100">
+      <!-- Facturas ingresadas por mes -->
+      <section class="xl:col-span-7 flex flex-col rounded-2xl bg-white border border-slate-200/90 shadow-xs p-5">
+        <div class="flex items-start justify-between gap-3 flex-wrap pb-3.5 border-b border-slate-100">
           <div>
-            <h3 class="m-0 text-[16px] font-bold text-slate-900">Facturas Ingresadas por Mes</h3>
+            <h3 class="m-0 text-[16px] font-extrabold text-slate-900">Facturas Ingresadas por Mes</h3>
             <p class="m-0 mt-0.5 text-xs text-slate-500">Total de facturas radicadas y despachadas mes a mes en {{ filtroPeriodo }}</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eaf2e8] text-[#14532d]">
-            {{ rangoDias === 8 ? 'Ciclo 8 días (45 facturas)' : 'Ciclo 20 días (177 facturas)' }}
+          <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#eaf2e8] text-[#2B5424] border border-[#2B5424]/20">
+            {{ rangoDias === 8 ? 'Ciclo 8 días · 45 facturas' : 'Ciclo 20 días · 177 facturas' }}
           </span>
         </div>
 
-        <div class="relative mt-4 flex-1" style="min-height: 240px; height: 240px;">
-          <canvas #chartFacturasCanvas></canvas>
+        <div class="mt-4 rounded-xl bg-[#FAF9F5] border border-slate-100 p-3 flex-1 flex flex-col justify-center">
+          <div class="relative w-full h-[230px]">
+            <canvas #chartFacturasCanvas></canvas>
+          </div>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 flex-wrap gap-2">
+        <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 flex-wrap gap-2">
           <div class="flex items-center gap-4 flex-wrap">
             <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #16a34a;"></span>
+              <span class="w-2.5 h-2.5 rounded-full inline-block bg-[#16a34a]"></span>
               <span class="font-bold text-slate-800">Mes en Curso (Noviembre)</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #facc15;"></span>
+              <span class="w-2.5 h-2.5 rounded-full inline-block bg-[#facc15]"></span>
               <span class="font-medium text-slate-600">Meses Anteriores</span>
             </span>
           </div>
-          <span class="text-slate-600 font-bold">Total: {{ metricas.totalFacturas }} facturas</span>
+          <span class="text-slate-900 font-bold tabular-nums">Total: {{ metricas.totalFacturas }} facturas</span>
         </div>
       </section>
 
-      <section class="flex flex-col rounded-2xl bg-white border border-slate-200/80 shadow-xs p-5">
-        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+      <!-- Estado de contratos PAE -->
+      <section class="xl:col-span-5 flex flex-col rounded-2xl bg-white border border-slate-200/90 shadow-xs p-5">
+        <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
           <div>
-            <h3 class="m-0 text-[16px] font-bold text-slate-900">Estado de Contratos PAE</h3>
-            <p class="m-0 mt-0.5 text-xs text-slate-500">Distribución por estado (Ciclo {{ rangoDias }} días)</p>
+            <h3 class="m-0 text-[16px] font-extrabold text-slate-900">Estado de Contratos PAE</h3>
+            <p class="m-0 mt-0.5 text-xs text-slate-500">Distribución vigente en ciclo de {{ rangoDias }} días</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Dinámico</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FAF9F5] border border-slate-200 text-slate-700">
+            {{ metricas.totalContratos }} total
+          </span>
         </div>
 
-        <div class="relative mt-4 flex-1" style="min-height: 195px; height: 195px;">
-          <canvas #chartContratosCanvas></canvas>
+        <div class="mt-4 rounded-xl bg-[#FAF9F5] border border-slate-100 p-4 flex-1 flex items-center justify-center">
+          <div class="relative w-full h-[185px]">
+            <canvas #chartContratosCanvas></canvas>
+          </div>
         </div>
 
-        <div class="mt-4 grid grid-cols-1 gap-1.5 text-xs text-slate-700">
-          <div class="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
-            <span class="inline-flex items-center gap-2 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #16a34a;"></span>
-              Vigentes / Activos
+        <div class="mt-3.5 grid grid-cols-3 gap-2 text-xs">
+          <div class="flex flex-col gap-0.5 rounded-xl bg-[#eaf2e8]/60 border border-[#2B5424]/15 px-3 py-2">
+            <span class="inline-flex items-center gap-1.5 font-bold text-[#2B5424] text-[11px]">
+              <span class="w-2 h-2 rounded-full bg-[#16a34a]"></span>Vigentes
             </span>
-            <span class="text-[11px] font-bold text-[#14532d]">En ejecución</span>
+            <span class="text-[11px] text-slate-600">En ejecución</span>
           </div>
-          <div class="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
-            <span class="inline-flex items-center gap-2 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #facc15;"></span>
-              Próximos a Vencer
+          <div class="flex flex-col gap-0.5 rounded-xl bg-[#FFF8E6] border border-[#F3DFA2] px-3 py-2">
+            <span class="inline-flex items-center gap-1.5 font-bold text-[#92400E] text-[11px]">
+              <span class="w-2 h-2 rounded-full bg-[#facc15]"></span>Por vencer
             </span>
-            <span class="text-[11px] font-bold text-[#8A4B08]">Preventivo</span>
+            <span class="text-[11px] text-slate-600">Preventivo</span>
           </div>
-          <div class="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
-            <span class="inline-flex items-center gap-2 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #dc2626;"></span>
-              Finalizados
+          <div class="flex flex-col gap-0.5 rounded-xl bg-rose-50/80 border border-rose-200/80 px-3 py-2">
+            <span class="inline-flex items-center gap-1.5 font-bold text-rose-700 text-[11px]">
+              <span class="w-2 h-2 rounded-full bg-[#dc2626]"></span>Cerrados
             </span>
-            <span class="text-[11px] font-bold text-rose-700">Cerrados</span>
+            <span class="text-[11px] text-slate-600">Finalizados</span>
           </div>
         </div>
       </section>
 
     </div>
 
-    <!-- 4. FILA ANALÍTICA 2: LOTES PRÓXIMOS A VENCER + COBERTURA DE SEDES -->
-    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.45fr)_minmax(340px,1fr)] gap-5 items-stretch">
+    <!-- 4. FILA ANALÍTICA 2 (GRILLA 7 + 5 ALINEADA CON LA FILA SUPERIOR) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
 
-      <section class="flex flex-col rounded-2xl bg-white border border-slate-200/80 shadow-xs p-5">
-        <div class="flex items-start justify-between gap-3 flex-wrap pb-3 border-b border-slate-100">
+      <!-- Lotes próximos a vencer -->
+      <section class="xl:col-span-7 flex flex-col rounded-2xl bg-white border border-slate-200/90 shadow-xs p-5">
+        <div class="flex items-start justify-between gap-3 flex-wrap pb-3.5 border-b border-slate-100">
           <div>
-            <h3 class="m-0 text-[16px] font-bold text-slate-900">Lotes Próximos a Vencer</h3>
-            <p class="m-0 mt-0.5 text-xs text-slate-500">Semáforo de caducidad de insumos alimentarios en bodegas y sedes</p>
+            <h3 class="m-0 text-[16px] font-extrabold text-slate-900">Lotes Próximos a Vencer</h3>
+            <p class="m-0 mt-0.5 text-xs text-slate-500">Semáforo de caducidad de insumos en bodegas y sedes</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700">
+          <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700">
             {{ metricas.lotesEnRiesgo }} en alerta (&lt; {{ rangoDias }} días)
           </span>
         </div>
 
-        <div class="relative mt-4 flex-1" style="min-height: 210px; height: 210px;">
-          <canvas #chartLotesCanvas></canvas>
+        <div class="mt-4 rounded-xl bg-[#FAF9F5] border border-slate-100 p-3 flex-1 flex flex-col justify-center">
+          <div class="relative w-full h-[210px]">
+            <canvas #chartLotesCanvas></canvas>
+          </div>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-slate-700">
-          <div class="flex items-center justify-between rounded-xl bg-rose-50/70 border border-rose-100 px-2.5 py-1.5">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #dc2626;"></span>&lt; 7 d
+        <div class="mt-3.5 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-slate-700">
+          <div class="flex items-center justify-between rounded-xl bg-rose-50/70 border border-rose-200/70 px-3 py-2">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-rose-800">
+              <span class="w-2 h-2 rounded-full bg-[#dc2626]"></span>Vencido / &lt;7d
             </span>
-            <strong>{{ resumenLotes.criticos }}</strong>
+            <strong class="tabular-nums text-rose-900">{{ resumenLotes.criticos }}</strong>
           </div>
-          <div class="flex items-center justify-between rounded-xl bg-amber-50/70 border border-amber-100 px-2.5 py-1.5">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #facc15;"></span>8-15 d
+          <div class="flex items-center justify-between rounded-xl bg-[#FFF8E6] border border-[#F3DFA2] px-3 py-2">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-[#92400E]">
+              <span class="w-2 h-2 rounded-full bg-[#facc15]"></span>Próx. (8-15d)
             </span>
-            <strong>{{ resumenLotes.alerta }}</strong>
+            <strong class="tabular-nums text-[#78350F]">{{ resumenLotes.alerta }}</strong>
           </div>
-          <div class="flex items-center justify-between rounded-xl bg-lime-50/70 border border-lime-100 px-2.5 py-1.5">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #84cc16;"></span>16-30 d
+          <div class="flex items-center justify-between rounded-xl bg-lime-50/80 border border-lime-200/80 px-3 py-2">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-lime-800">
+              <span class="w-2 h-2 rounded-full bg-[#84cc16]"></span>16-30 d
             </span>
-            <strong>{{ resumenLotes.proximos }}</strong>
+            <strong class="tabular-nums text-lime-900">{{ resumenLotes.proximos }}</strong>
           </div>
-          <div class="flex items-center justify-between rounded-xl bg-emerald-50/70 border border-emerald-100 px-2.5 py-1.5">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #16a34a;"></span>&gt; 30 d
+          <div class="flex items-center justify-between rounded-xl bg-[#eaf2e8] border border-[#2B5424]/20 px-3 py-2">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-[#2B5424]">
+              <span class="w-2 h-2 rounded-full bg-[#16a34a]"></span>Vigente (&gt;30d)
             </span>
-            <strong>{{ resumenLotes.optimos }}</strong>
+            <strong class="tabular-nums text-[#1d3f1b]">{{ resumenLotes.optimos }}</strong>
           </div>
         </div>
       </section>
 
-      <section class="flex flex-col rounded-2xl bg-white border border-slate-200/80 shadow-xs p-5">
-        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+      <!-- Cobertura de sedes -->
+      <section class="xl:col-span-5 flex flex-col rounded-2xl bg-white border border-slate-200/90 shadow-xs p-5">
+        <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
           <div>
-            <h3 class="m-0 text-[16px] font-bold text-slate-900">Cobertura de Sedes</h3>
+            <h3 class="m-0 text-[16px] font-extrabold text-slate-900">Cobertura de Sedes</h3>
             <p class="m-0 mt-0.5 text-xs text-slate-500">Top instituciones con más sedes activas PAE</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eaf2e8] text-[#14532d]">
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eaf2e8] text-[#2B5424] border border-[#2B5424]/20">
             {{ metricas.totalSedes }} Sedes
           </span>
         </div>
 
-        <div class="relative mt-4 flex-1" style="min-height: 210px; height: 210px;">
-          <canvas #chartSedesCanvas></canvas>
+        <div class="mt-4 rounded-xl bg-[#FAF9F5] border border-slate-100 p-3 flex-1 flex flex-col justify-center">
+          <div class="relative w-full h-[210px]">
+            <canvas #chartSedesCanvas></canvas>
+          </div>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+        <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
           <span>Red de cobertura municipal</span>
-          <a routerLink="/banco-datos" class="text-[#2b5526] hover:text-[#1d3f1b] font-bold no-underline flex items-center gap-1">
+          <a routerLink="/banco-datos" class="text-[#2b5526] hover:text-[#1d3f1b] font-bold no-underline inline-flex items-center gap-1">
             Ver detalle
             <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
           </a>
@@ -261,16 +282,16 @@
 
 
   <!-- =========================================================================
-       CASO 2: ADMINISTRADOR INSTITUCIONAL (GRÁFICAS ARRIBA, ESTILO SUPERVISOR)
+       CASO 2: ADMINISTRADOR INSTITUCIONAL
        ========================================================================= -->
   <main *ngIf="!esSuperAdministrador" class="flex flex-col gap-5">
 
     <!-- 0. ENCABEZADO -->
-    <section class="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-6 py-5 shadow-xs md:flex-row md:items-center md:justify-between"
+    <section class="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white px-6 py-5 shadow-xs md:flex-row md:items-center md:justify-between"
       style="border-left: 5px solid #F5B81F;">
       <div class="min-w-0">
-        <p class="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B45309]">Panel del administrador</p>
-        <h1 class="m-0 mt-1 text-[22px] sm:text-[24px] font-bold leading-tight tracking-tight text-slate-900">{{ institucionNombre }}</h1>
+        <p class="m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B45309]">Gestión institucional · SIRAE PAE</p>
+        <h1 class="m-0 mt-1 text-[22px] sm:text-[24px] font-black leading-tight tracking-tight text-slate-900">{{ institucionNombre }}</h1>
         <p class="m-0 mt-1 text-[13px] capitalize text-slate-500">{{ fechaActual }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
@@ -279,201 +300,209 @@
         </span>
         <button type="button"
           (click)="abrirModalNuevoInsumo()"
-          class="h-9 cursor-pointer rounded-xl border-none bg-[#F5B81F] px-5 text-[13px] font-bold text-white shadow-xs transition hover:brightness-95">
+          class="h-9 cursor-pointer rounded-xl border border-[#d9a21b] bg-[#F5B81F] px-5 text-[13px] font-bold text-white shadow-xs transition hover:bg-[#e0a91b]">
           + Nuevo insumo
         </button>
       </div>
     </section>
 
-    <!-- 1. RESUMEN EJECUTIVO (4 TARJETAS CON BARRA DE PROGRESO ESTILO SUPERVISOR) -->
+    <!-- 1. RESUMEN EJECUTIVO (4 TARJETAS KPI LIMPIAS) -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
       <a routerLink="/historial-entregas"
-        class="flex cursor-pointer flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 no-underline shadow-xs transition hover:-translate-y-0.5 hover:border-[#F5B81F] hover:shadow-md">
+        class="group flex cursor-pointer flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 border-l-4 border-l-[#F5B81F] bg-white p-5 no-underline shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Despachos por recibir</span>
-          <span class="rounded-full bg-[#fdf3d7] px-2.5 py-0.5 text-[10.5px] font-bold text-[#8A4B08]">En tránsito</span>
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF8E6] text-[#B45309]">
+            <span class="material-symbols-outlined text-[19px]">local_shipping</span>
+          </div>
+          <span class="rounded-full bg-[#FFF8E6] border border-[#F3DFA2] px-2.5 py-0.5 text-[10.5px] font-bold text-[#92400E]">En tránsito</span>
         </div>
         <div>
-          <div class="text-[32px] font-bold leading-none text-slate-900 tabular-nums">{{ totalDespachosPorRecibir }}</div>
-          <div class="mt-1 text-xs font-bold text-[#B45309]">Recibir remesa →</div>
-        </div>
-        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <span class="block h-full rounded-full bg-[#F5B81F]" [style.width.%]="remesasPendientesAdmin.length > 0 ? 65 : 100"></span>
+          <span class="block text-[11.5px] font-semibold text-slate-500">Despachos por recibir</span>
+          <div class="mt-1 flex items-end justify-between">
+            <span class="text-[30px] font-black leading-none text-slate-900 tabular-nums">{{ totalDespachosPorRecibir }}</span>
+            <span class="text-xs font-bold text-[#B45309] group-hover:translate-x-0.5 transition-transform">Recibir →</span>
+          </div>
         </div>
       </a>
 
-      <div class="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <div class="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 border-l-4 border-l-[#2B5424] bg-white p-5 shadow-xs">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Raciones del día</span>
-          <span class="rounded-full bg-[#eaf2e8] px-2.5 py-0.5 text-[10.5px] font-bold text-[#2B5424]">{{ porcentajeGlobalRaciones }}% servido</span>
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eaf2e8] text-[#2B5424]">
+            <span class="material-symbols-outlined text-[19px]">restaurant</span>
+          </div>
+          <span class="rounded-full bg-[#eaf2e8] border border-[#2B5424]/20 px-2.5 py-0.5 text-[10.5px] font-bold text-[#2B5424]">{{ porcentajeGlobalRaciones }}% servido</span>
         </div>
         <div>
-          <div class="text-[32px] font-bold leading-none text-slate-900 tabular-nums">{{ totalRacionesServidas }}</div>
-          <div class="mt-1 text-xs text-slate-500">de {{ totalRacionesAsignadas }} cupos</div>
-        </div>
-        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <span class="block h-full rounded-full bg-[#16a34a]" [style.width.%]="porcentajeGlobalRaciones"></span>
+          <span class="block text-[11.5px] font-semibold text-slate-500">Raciones del día</span>
+          <div class="mt-1 flex items-baseline justify-between gap-2">
+            <span class="text-[30px] font-black leading-none text-slate-900 tabular-nums">{{ totalRacionesServidas }}</span>
+            <span class="text-xs font-medium text-slate-500">de {{ totalRacionesAsignadas }} cupos</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <span class="block h-full rounded-full bg-[#2B5424]" [style.width.%]="porcentajeGlobalRaciones"></span>
+          </div>
         </div>
       </div>
 
       <a routerLink="/ingredientes"
-        class="flex cursor-pointer flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 no-underline shadow-xs transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md">
+        class="group flex cursor-pointer flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-5 no-underline shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+        [ngClass]="insumosEnRiesgo > 0 ? 'border-l-4 border-l-rose-500' : 'border-l-4 border-l-[#2B5424]'">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Insumos en riesgo</span>
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl"
+            [ngClass]="insumosEnRiesgo > 0 ? 'bg-rose-50 text-rose-600' : 'bg-[#eaf2e8] text-[#2B5424]'">
+            <span class="material-symbols-outlined text-[19px]">inventory_2</span>
+          </div>
           <span class="rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
             [ngClass]="insumosEnRiesgo > 0 ? 'border border-rose-200 bg-rose-50 text-rose-700' : 'bg-[#eaf2e8] text-[#2B5424]'">
             {{ insumosEnRiesgo > 0 ? 'Stock crítico' : 'Normal' }}
           </span>
         </div>
         <div>
-          <div class="text-[32px] font-bold leading-none tabular-nums" [ngClass]="insumosEnRiesgo > 0 ? 'text-rose-600' : 'text-slate-900'">{{ insumosEnRiesgo }}</div>
-          <div class="mt-1 text-xs font-bold text-rose-700">Revisar stock →</div>
-        </div>
-        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <span class="block h-full rounded-full" [ngClass]="insumosEnRiesgo > 0 ? 'bg-rose-500' : 'bg-[#16a34a]'"
-            [style.width.%]="conteoInventario.total > 0 ? (insumosEnRiesgo > 0 ? (insumosEnRiesgo / conteoInventario.total) * 100 : 100) : 0"></span>
+          <span class="block text-[11.5px] font-semibold text-slate-500">Insumos en riesgo</span>
+          <div class="mt-1 flex items-end justify-between">
+            <span class="text-[30px] font-black leading-none tabular-nums" [ngClass]="insumosEnRiesgo > 0 ? 'text-rose-600' : 'text-slate-900'">{{ insumosEnRiesgo }}</span>
+            <span class="text-xs font-bold group-hover:translate-x-0.5 transition-transform"
+              [ngClass]="insumosEnRiesgo > 0 ? 'text-rose-700' : 'text-[#2B5424]'">Revisar →</span>
+          </div>
         </div>
       </a>
 
       <a routerLink="/sedes-institucion"
-        class="flex cursor-pointer flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 no-underline shadow-xs transition hover:-translate-y-0.5 hover:border-[#F5B81F] hover:shadow-md">
+        class="group flex cursor-pointer flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 border-l-4 border-l-[#F5B81F] bg-white p-5 no-underline shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Sedes operativas</span>
-          <span class="rounded-full bg-[#fdf3d7] px-2.5 py-0.5 text-[10.5px] font-bold text-[#8A4B08]">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FAF9F5] border border-slate-200 text-slate-700">
+            <span class="material-symbols-outlined text-[19px]">apartment</span>
+          </div>
+          <span class="rounded-full bg-[#FFF8E6] border border-[#F3DFA2] px-2.5 py-0.5 text-[10.5px] font-bold text-[#92400E]">
             {{ metricasAdmin.totalSedes > 0 ? ((metricasAdmin.sedesOperativas / metricasAdmin.totalSedes) * 100).toFixed(0) : 0 }}% activas
           </span>
         </div>
         <div>
-          <div class="text-[32px] font-bold leading-none text-slate-900 tabular-nums">{{ metricasAdmin.sedesOperativas }} / {{ metricasAdmin.totalSedes }}</div>
-          <div class="mt-1 text-xs font-bold text-[#B45309]">Ver sedes →</div>
-        </div>
-        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <span class="block h-full rounded-full bg-[#F5B81F]"
-            [style.width.%]="metricasAdmin.totalSedes > 0 ? (metricasAdmin.sedesOperativas / metricasAdmin.totalSedes) * 100 : 0"></span>
+          <span class="block text-[11.5px] font-semibold text-slate-500">Sedes operativas</span>
+          <div class="mt-1 flex items-end justify-between">
+            <span class="text-[30px] font-black leading-none text-slate-900 tabular-nums">{{ metricasAdmin.sedesOperativas }} / {{ metricasAdmin.totalSedes }}</span>
+            <span class="text-xs font-bold text-[#B45309] group-hover:translate-x-0.5 transition-transform">Ver sedes →</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <span class="block h-full rounded-full bg-[#F5B81F]"
+              [style.width.%]="metricasAdmin.totalSedes > 0 ? (metricasAdmin.sedesOperativas / metricasAdmin.totalSedes) * 100 : 0"></span>
+          </div>
         </div>
       </a>
 
     </div>
 
-    <!-- 2. GRÁFICAS CIRCULARES ARRIBA (VISIBLES DE INMEDIATO, ESTILO SUPERVISOR) -->
+    <!-- 2. GRÁFICAS CIRCULARES ORGANIZADAS -->
     <div class="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
 
-      <!-- Dona 1: Raciones del día -->
-      <section class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+      <!-- Dona 1: Cumplimiento de raciones -->
+      <section class="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+        <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
           <div>
-            <h3 class="m-0 text-[16px] font-bold text-slate-900">Cumplimiento de raciones del día</h3>
+            <h3 class="m-0 text-[16px] font-extrabold text-slate-900">Cumplimiento de raciones del día</h3>
             <p class="m-0 mt-0.5 text-xs text-slate-500">Raciones servidas frente a la meta programada</p>
           </div>
-          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+          <span class="rounded-full border border-slate-200 bg-[#FAF9F5] px-3 py-1 text-[11px] font-bold text-slate-700 tabular-nums">
             {{ totalRacionesAsignadas }} cupos
           </span>
         </div>
 
-        <div class="mt-5 flex flex-1 flex-col items-center justify-center gap-6 sm:flex-row">
-          <div class="relative h-[180px] w-[180px] shrink-0">
-            <canvas #chartAdminSedesCanvas></canvas>
-            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span class="text-[30px] font-bold leading-none text-slate-900 tabular-nums">{{ porcentajeGlobalRaciones }}%</span>
-              <span class="mt-1 text-[10.5px] font-bold uppercase tracking-wide text-[#15803d]">servido</span>
+        <div class="mt-4 flex flex-1 flex-col items-center justify-between gap-5 sm:flex-row">
+          <div class="rounded-2xl bg-[#FAF9F5] border border-slate-100 p-4 flex items-center justify-center shrink-0">
+            <div class="relative h-[168px] w-[168px]">
+              <canvas #chartAdminSedesCanvas></canvas>
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-[26px] font-black leading-none text-slate-900 tabular-nums">{{ porcentajeGlobalRaciones }}%</span>
+                <span class="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#2B5424]">servido</span>
+              </div>
             </div>
           </div>
 
           <div class="flex w-full flex-1 flex-col gap-2.5">
-            <div class="flex flex-col gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5">
-              <div class="flex items-center justify-between gap-4">
-                <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-700">
-                  <span class="inline-block h-2.5 w-2.5 rounded-full" style="background: #16a34a;"></span>Servidas
-                </span>
-                <span class="text-[14px] font-bold text-slate-900 tabular-nums">{{ totalRacionesServidas }}</span>
-              </div>
-              <div class="h-1 w-full overflow-hidden rounded-full bg-slate-200">
-                <span class="block h-full rounded-full bg-[#16a34a]" [style.width.%]="porcentajeGlobalRaciones"></span>
-              </div>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+              <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-700">
+                <span class="inline-block h-2.5 w-2.5 rounded-full bg-[#16a34a]"></span>Servidas
+              </span>
+              <span class="text-[14px] font-black text-slate-900 tabular-nums">{{ totalRacionesServidas }}</span>
             </div>
 
-            <div class="flex flex-col gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5">
-              <div class="flex items-center justify-between gap-4">
-                <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-700">
-                  <span class="inline-block h-2.5 w-2.5 rounded-full" style="background: #F5B81F;"></span>Pendientes
-                </span>
-                <span class="text-[14px] font-bold text-slate-900 tabular-nums">{{ racionesPendientes }}</span>
-              </div>
-              <div class="h-1 w-full overflow-hidden rounded-full bg-slate-200">
-                <span class="block h-full rounded-full bg-[#F5B81F]"
-                  [style.width.%]="totalRacionesAsignadas > 0 ? (racionesPendientes / totalRacionesAsignadas) * 100 : 0"></span>
-              </div>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+              <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-700">
+                <span class="inline-block h-2.5 w-2.5 rounded-full bg-[#F5B81F]"></span>Pendientes
+              </span>
+              <span class="text-[14px] font-black text-slate-900 tabular-nums">{{ racionesPendientes }}</span>
             </div>
 
-            <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5">
-              <span class="text-[12.5px] font-medium text-slate-500">Meta programada</span>
-              <span class="text-[14px] font-bold text-slate-900 tabular-nums">{{ totalRacionesAsignadas }}</span>
+            <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-[#FAF9F5] px-3.5 py-2.5">
+              <span class="text-[12px] font-semibold text-slate-500">Meta programada</span>
+              <span class="text-[14px] font-extrabold text-slate-900 tabular-nums">{{ totalRacionesAsignadas }}</span>
             </div>
+          </div>
+        </div>
+
+        <!-- Barra proporcional resumida -->
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100 flex">
+            <span class="h-full bg-[#16a34a]" [style.width.%]="porcentajeGlobalRaciones"></span>
+            <span class="h-full bg-[#F5B81F]" [style.width.%]="totalRacionesAsignadas > 0 ? (racionesPendientes / totalRacionesAsignadas) * 100 : 0"></span>
           </div>
         </div>
       </section>
 
       <!-- Dona 2: Estado del inventario -->
-      <section class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+      <section class="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+        <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
           <div>
-            <h3 class="m-0 text-[16px] font-bold text-slate-900">Estado del inventario</h3>
+            <h3 class="m-0 text-[16px] font-extrabold text-slate-900">Estado del inventario</h3>
             <p class="m-0 mt-0.5 text-xs text-slate-500">Insumos según su stock frente al mínimo de seguridad</p>
           </div>
-          <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+          <span class="rounded-full border border-slate-200 bg-[#FAF9F5] px-3 py-1 text-[11px] font-bold text-slate-700 tabular-nums">
             {{ conteoInventario.total }} insumos
           </span>
         </div>
 
-        <div class="mt-5 flex flex-1 flex-col items-center justify-center gap-6 sm:flex-row">
-          <div class="relative h-[180px] w-[180px] shrink-0">
-            <canvas #chartAdminStockCanvas></canvas>
-            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span class="text-[30px] font-bold leading-none text-slate-900 tabular-nums">{{ conteoInventario.total }}</span>
-              <span class="mt-1 text-[10.5px] font-bold uppercase tracking-wide text-slate-500">insumos</span>
+        <div class="mt-4 flex flex-1 flex-col items-center justify-between gap-5 sm:flex-row">
+          <div class="rounded-2xl bg-[#FAF9F5] border border-slate-100 p-4 flex items-center justify-center shrink-0">
+            <div class="relative h-[168px] w-[168px]">
+              <canvas #chartAdminStockCanvas></canvas>
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-[26px] font-black leading-none text-slate-900 tabular-nums">{{ conteoInventario.total }}</span>
+                <span class="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">insumos</span>
+              </div>
             </div>
           </div>
 
           <div class="flex w-full flex-1 flex-col gap-2.5">
-            <div class="flex flex-col gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5">
-              <div class="flex items-center justify-between gap-4">
-                <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-700">
-                  <span class="inline-block h-2.5 w-2.5 rounded-full" style="background: #16a34a;"></span>Óptimo
-                </span>
-                <span class="text-[14px] font-bold text-slate-900 tabular-nums">{{ conteoInventario.optimo }}</span>
-              </div>
-              <div class="h-1 w-full overflow-hidden rounded-full bg-slate-200">
-                <span class="block h-full rounded-full bg-[#16a34a]"
-                  [style.width.%]="conteoInventario.total > 0 ? (conteoInventario.optimo / conteoInventario.total) * 100 : 0"></span>
-              </div>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+              <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-700">
+                <span class="inline-block h-2.5 w-2.5 rounded-full bg-[#16a34a]"></span>Óptimo
+              </span>
+              <span class="text-[14px] font-black text-slate-900 tabular-nums">{{ conteoInventario.optimo }}</span>
             </div>
 
-            <div class="flex flex-col gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5">
-              <div class="flex items-center justify-between gap-4">
-                <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-700">
-                  <span class="inline-block h-2.5 w-2.5 rounded-full" style="background: #F5B81F;"></span>Reorden
-                </span>
-                <span class="text-[14px] font-bold text-slate-900 tabular-nums">{{ conteoInventario.bajo }}</span>
-              </div>
-              <div class="h-1 w-full overflow-hidden rounded-full bg-slate-200">
-                <span class="block h-full rounded-full bg-[#F5B81F]"
-                  [style.width.%]="conteoInventario.total > 0 ? (conteoInventario.bajo / conteoInventario.total) * 100 : 0"></span>
-              </div>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+              <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-700">
+                <span class="inline-block h-2.5 w-2.5 rounded-full bg-[#F5B81F]"></span>Reorden
+              </span>
+              <span class="text-[14px] font-black text-slate-900 tabular-nums">{{ conteoInventario.bajo }}</span>
             </div>
 
-            <div class="flex flex-col gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5">
-              <div class="flex items-center justify-between gap-4">
-                <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-700">
-                  <span class="inline-block h-2.5 w-2.5 rounded-full" style="background: #dc2626;"></span>Crítico
-                </span>
-                <span class="text-[14px] font-bold text-slate-900 tabular-nums">{{ conteoInventario.critico }}</span>
-              </div>
-              <div class="h-1 w-full overflow-hidden rounded-full bg-slate-200">
-                <span class="block h-full rounded-full bg-[#dc2626]"
-                  [style.width.%]="conteoInventario.total > 0 ? (conteoInventario.critico / conteoInventario.total) * 100 : 0"></span>
-              </div>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+              <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-700">
+                <span class="inline-block h-2.5 w-2.5 rounded-full bg-[#dc2626]"></span>Crítico
+              </span>
+              <span class="text-[14px] font-black text-slate-900 tabular-nums">{{ conteoInventario.critico }}</span>
             </div>
+          </div>
+        </div>
+
+        <!-- Barra proporcional resumida -->
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100 flex">
+            <span class="h-full bg-[#16a34a]" [style.width.%]="conteoInventario.total > 0 ? (conteoInventario.optimo / conteoInventario.total) * 100 : 0"></span>
+            <span class="h-full bg-[#F5B81F]" [style.width.%]="conteoInventario.total > 0 ? (conteoInventario.bajo / conteoInventario.total) * 100 : 0"></span>
+            <span class="h-full bg-[#dc2626]" [style.width.%]="conteoInventario.total > 0 ? (conteoInventario.critico / conteoInventario.total) * 100 : 0"></span>
           </div>
         </div>
       </section>
@@ -483,29 +512,28 @@
     <!-- 3. REMESAS PENDIENTES + ALERTAS DE ALMACÉN -->
     <div class="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
 
-      <section class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-7">
-        <div class="mb-4 flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+      <section class="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-7">
+        <div class="mb-4 flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
           <div>
-            <h3 class="m-0 text-[16px] font-bold leading-tight text-slate-900">Recepción y conformidad de remesas</h3>
+            <h3 class="m-0 text-[16px] font-extrabold leading-tight text-slate-900">Recepción y conformidad de remesas</h3>
             <p class="m-0 mt-0.5 text-xs text-slate-500">Despachos del operador pendientes por dar visto bueno</p>
           </div>
-          <a routerLink="/historial-entregas" class="whitespace-nowrap text-[13px] font-bold text-[#B45309] no-underline hover:text-[#8A4B08]">
-            Historial completo
+          <a routerLink="/historial-entregas" class="whitespace-nowrap text-[13px] font-bold text-[#B45309] no-underline hover:text-[#92400E]">
+            Historial completo →
           </a>
         </div>
 
         <div class="flex max-h-[340px] flex-1 flex-col gap-2.5 overflow-y-auto pr-1">
 
-          <!-- Remesas pendientes por recibir -->
           <ng-container *ngFor="let r of remesasPendientesAdmin">
             <div class="flex flex-col justify-between gap-3 rounded-xl border border-[#F3DFA2] bg-[#FFFBEF] p-3.5 sm:flex-row sm:items-center"
               style="border-left: 4px solid #F5B81F;">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[13px] font-bold text-slate-900">{{ r.numeroFactura || ('Remisión ' + (r.id || 'PAE')) }}</span>
-                  <span class="rounded-full bg-[#FBE08A] px-2 py-0.5 text-[10.5px] font-bold text-[#8A4B08]">Por recibir</span>
+                  <span class="rounded-full bg-[#FFF8E6] border border-[#F3DFA2] px-2.5 py-0.5 text-[10.5px] font-bold text-[#92400E]">Por recibir</span>
                 </div>
-                <div class="mt-1 text-xs text-slate-700">
+                <div class="mt-1 text-xs font-medium text-slate-700">
                   {{ r.cantidad }} {{ r.unidad || 'kg' }} de {{ r.ingrediente }} · Sede: {{ r.sedeNombre || 'Central' }}
                 </div>
                 <div class="mt-0.5 text-[11px] text-slate-500">
@@ -513,47 +541,46 @@
                 </div>
               </div>
               <a routerLink="/historial-entregas"
-                class="shrink-0 rounded-lg bg-[#F5B81F] px-4 py-2 text-center text-xs font-bold text-white no-underline transition hover:brightness-95">
+                class="shrink-0 rounded-xl border border-[#d9a21b] bg-[#F5B81F] px-4 py-2 text-center text-xs font-bold text-white no-underline transition hover:bg-[#e0a91b]">
                 Verificar y recibir
               </a>
             </div>
           </ng-container>
 
-          <!-- Remesas recibidas conforme -->
           <ng-container *ngFor="let rec of remesasRecibidasAdmin">
-            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5"
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#FAF9F5] p-3.5"
               style="border-left: 4px solid #2B5424;">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[13px] font-bold text-slate-800">{{ rec.numeroFactura || ('Remisión ' + (rec.id || 'PAE')) }}</span>
-                  <span class="rounded-full bg-[#eaf2e8] px-2 py-0.5 text-[10.5px] font-bold text-[#2B5424]">Recibida conforme</span>
+                  <span class="text-[13px] font-bold text-slate-900">{{ rec.numeroFactura || ('Remisión ' + (rec.id || 'PAE')) }}</span>
+                  <span class="rounded-full bg-[#eaf2e8] border border-[#2B5424]/20 px-2.5 py-0.5 text-[10.5px] font-bold text-[#2B5424]">Recibida conforme</span>
                 </div>
                 <div class="mt-1 text-xs text-slate-600">
                   {{ rec.cantidad }} {{ rec.unidad || 'kg' }} de {{ rec.ingrediente }} · {{ rec.sedeNombre || 'Sede Principal' }}
                 </div>
               </div>
-              <span class="whitespace-nowrap text-[11px] font-medium text-slate-500">
+              <span class="whitespace-nowrap text-[11px] font-semibold text-slate-500">
                 {{ (rec.fechaRecepcion | date:'dd/MM/yyyy') || 'Reciente' }}
               </span>
             </div>
           </ng-container>
 
           <div *ngIf="remesasPendientesAdmin.length === 0 && remesasRecibidasAdmin.length === 0"
-            class="my-auto rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
+            class="my-auto rounded-xl border border-dashed border-slate-200 bg-[#FAF9F5] p-6 text-center text-xs text-slate-500">
             No hay remesas registradas para este período.
           </div>
 
         </div>
       </section>
 
-      <section class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-5">
-        <div class="mb-4 flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+      <section class="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-5">
+        <div class="mb-4 flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
           <div>
-            <h3 class="m-0 text-[16px] font-bold leading-tight text-slate-900">Alertas de almacén</h3>
+            <h3 class="m-0 text-[16px] font-extrabold leading-tight text-slate-900">Alertas de almacén</h3>
             <p class="m-0 mt-0.5 text-xs text-slate-500">Insumos que requieren reorden o consumo</p>
           </div>
-          <a routerLink="/ingredientes" class="whitespace-nowrap text-[13px] font-bold text-[#B45309] no-underline hover:text-[#8A4B08]">
-            Kardex
+          <a routerLink="/ingredientes" class="whitespace-nowrap text-[13px] font-bold text-[#B45309] no-underline hover:text-[#92400E]">
+            Kardex →
           </a>
         </div>
 
@@ -561,23 +588,25 @@
 
           <ng-container *ngFor="let i of insumosAdmin">
             <div *ngIf="i.estado !== 'OPTIMO' || i.diasVencimientoProximo <= 7"
-              class="flex items-center justify-between gap-3 rounded-xl border p-3"
-              [ngClass]="i.estado === 'CRITICO' ? 'border-rose-200 bg-rose-50/60' : 'border-[#F3DFA2] bg-[#FFFBEF]'">
+              class="flex items-center justify-between gap-3 rounded-xl border p-3.5"
+              [ngClass]="i.estado === 'CRITICO' ? 'border-rose-200 bg-rose-50/70' : 'border-[#F3DFA2] bg-[#FFFBEF]'">
               <div class="min-w-0">
                 <div class="truncate text-[13px] font-bold text-slate-900">{{ i.nombre }}</div>
-                <div class="text-[11.5px] text-slate-600">
-                  Stock: <strong [ngClass]="i.estado === 'CRITICO' ? 'text-rose-700' : 'text-[#8A4B08]'">{{ i.stockActual }} {{ i.unidad }}</strong>
+                <div class="text-[11.5px] text-slate-600 mt-0.5">
+                  Stock: <strong [ngClass]="i.estado === 'CRITICO' ? 'text-rose-700' : 'text-[#92400E]'">{{ i.stockActual }} {{ i.unidad }}</strong>
                   <span *ngIf="i.stockMinimo > 0"> (mínimo {{ i.stockMinimo }})</span>
                 </div>
-                <div *ngIf="i.diasVencimientoProximo <= 7" class="text-[11.5px] font-medium text-rose-600">Caduca en {{ i.diasVencimientoProximo }} días</div>
+                <div *ngIf="i.diasVencimientoProximo <= 7" class="text-[11.5px] font-semibold text-rose-600 mt-0.5">
+                  Caduca en {{ i.diasVencimientoProximo }} días
+                </div>
               </div>
               <div class="flex shrink-0 flex-col items-end gap-1.5">
-                <span class="rounded-md px-2 py-0.5 text-[10.5px] font-bold"
-                  [ngClass]="i.estado === 'CRITICO' ? 'bg-rose-100 text-rose-800' : 'bg-[#FBE08A] text-[#8A4B08]'">
+                <span class="rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
+                  [ngClass]="i.estado === 'CRITICO' ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-[#FFF8E6] text-[#92400E] border border-[#F3DFA2]'">
                   {{ i.estado === 'CRITICO' ? 'Stock crítico' : (i.estado === 'BAJO' ? 'Reorden' : 'Próximo a vencer') }}
                 </span>
                 <button type="button" (click)="abrirModalAjuste(i)"
-                  class="cursor-pointer rounded-md border border-[#F0CF72] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#8A4B08] transition hover:bg-[#F5B81F] hover:text-white">
+                  class="cursor-pointer rounded-lg border border-[#F3DFA2] bg-white px-3 py-1 text-[11px] font-bold text-[#92400E] transition hover:bg-[#F5B81F] hover:border-[#d9a21b] hover:text-white">
                   Ajustar
                 </button>
               </div>
@@ -585,7 +614,7 @@
           </ng-container>
 
           <div *ngIf="insumosEnRiesgo === 0 && metricasAdmin.lotesPorVencer7Dias === 0"
-            class="my-auto rounded-xl border border-[#2B5424]/25 bg-[#eaf2e8] p-5 text-center text-[13px] font-medium text-[#2B5424]">
+            class="my-auto rounded-xl border border-[#2B5424]/25 bg-[#eaf2e8] p-5 text-center text-[13px] font-semibold text-[#2B5424]">
             Todo el inventario está en niveles óptimos.
           </div>
 
@@ -595,79 +624,81 @@
     </div>
 
     <!-- 4. SUPERVISIÓN DE COMEDORES POR SEDE -->
-    <section class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-      <div class="mb-4 flex flex-col justify-between gap-3 pb-3 border-b border-slate-100 lg:flex-row lg:items-center">
+    <section class="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+      <div class="mb-4 flex flex-col justify-between gap-3 pb-3.5 border-b border-slate-100 lg:flex-row lg:items-center">
         <div>
-          <h3 class="m-0 text-[16px] font-bold text-slate-900">Supervisión de comedores y raciones por sede</h3>
+          <h3 class="m-0 text-[16px] font-extrabold text-slate-900">Supervisión de comedores y raciones por sede</h3>
           <p class="m-0 mt-0.5 text-xs text-slate-500">Control diario del cumplimiento en la entrega de complementos a estudiantes</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+
+        <div class="inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-[#FAF9F5] border border-slate-200 p-1">
           <button type="button"
             (click)="seleccionarFiltroSede('TODAS')"
-            class="h-8 cursor-pointer whitespace-nowrap rounded-full border px-3.5 text-xs font-bold transition"
-            [ngClass]="sedeFiltroSeleccionada === 'TODAS' ? 'border-[#F5B81F] bg-[#F5B81F] text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'">
+            class="h-8 cursor-pointer whitespace-nowrap rounded-lg border-0 px-3.5 text-xs font-bold transition"
+            [ngClass]="sedeFiltroSeleccionada === 'TODAS' ? 'bg-[#F5B81F] text-white shadow-xs' : 'bg-transparent text-slate-600 hover:bg-white hover:text-slate-900'">
             Todas las sedes
           </button>
           <button *ngFor="let s of sedesAdmin" type="button"
             (click)="seleccionarFiltroSede(s.nombre)"
-            class="h-8 cursor-pointer whitespace-nowrap rounded-full border px-3.5 text-xs font-bold transition"
-            [ngClass]="sedeFiltroSeleccionada === s.nombre ? 'border-[#F5B81F] bg-[#F5B81F] text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'">
+            class="h-8 cursor-pointer whitespace-nowrap rounded-lg border-0 px-3.5 text-xs font-bold transition"
+            [ngClass]="sedeFiltroSeleccionada === s.nombre ? 'bg-[#F5B81F] text-white shadow-xs' : 'bg-transparent text-slate-600 hover:bg-white hover:text-slate-900'">
             {{ s.nombre }}
           </button>
         </div>
       </div>
 
-      <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
         <table class="w-full border-collapse text-left text-xs">
           <thead>
-            <tr class="border-b border-slate-200/80 bg-slate-50 text-[11.5px] font-bold text-slate-600">
+            <tr class="border-b border-slate-200 bg-[#FAF9F5] text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
               <th class="px-4 py-3">Sede educativa</th>
               <th class="px-3 py-3">Jornada y responsable</th>
-              <th class="px-3 py-3 text-center">Cumplimiento</th>
+              <th class="px-3 py-3">Cumplimiento</th>
               <th class="px-3 py-3 text-center">Raciones servidas</th>
               <th class="px-3 py-3 text-center">Estado</th>
               <th class="px-4 py-3 text-right">Acción</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
-            <tr *ngFor="let s of sedesFiltradas" class="transition-colors hover:bg-[#fdf3d7]/30">
+            <tr *ngFor="let s of sedesFiltradas" class="transition-colors hover:bg-[#FFFDF7]">
               <td class="px-4 py-3.5">
-                <div class="text-[13px] font-bold text-slate-900">{{ s.nombre }}</div>
-                <div class="text-[11px] text-slate-500">{{ s.direccion }}</div>
+                <div class="text-[13.5px] font-bold text-slate-900">{{ s.nombre }}</div>
+                <div class="text-[11.5px] text-slate-500 mt-0.5">{{ s.direccion }}</div>
               </td>
               <td class="px-3 py-3.5">
-                <span class="font-medium text-slate-700">{{ s.jornadas }}</span>
-                <div class="text-[11px] text-slate-500">Responsable: {{ s.responsableCocina }}</div>
+                <span class="font-semibold text-slate-800">{{ s.jornadas }}</span>
+                <div class="text-[11.5px] text-slate-500 mt-0.5">Responsable: {{ s.responsableCocina }}</div>
               </td>
               <td class="px-3 py-3.5">
-                <!-- Anillo de progreso circular -->
-                <div class="relative mx-auto h-[50px] w-[50px] rounded-full"
-                  [style.background]="'conic-gradient(' + (s.porcentajeCumplimiento >= 90 ? '#2B5424' : (s.porcentajeCumplimiento >= 60 ? '#F5B81F' : '#e11d48')) + ' ' + (s.porcentajeCumplimiento > 100 ? 100 : s.porcentajeCumplimiento) + '%, #e2e8f0 0)'">
-                  <div class="absolute inset-[6px] grid place-items-center rounded-full bg-white text-[11px] font-bold text-slate-800">
-                    {{ s.porcentajeCumplimiento }}%
+                <div class="flex items-center gap-2.5 min-w-[130px]">
+                  <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                    <span class="block h-full rounded-full"
+                      [ngClass]="s.porcentajeCumplimiento >= 90 ? 'bg-[#2B5424]' : (s.porcentajeCumplimiento >= 60 ? 'bg-[#F5B81F]' : 'bg-rose-600')"
+                      [style.width.%]="s.porcentajeCumplimiento > 100 ? 100 : s.porcentajeCumplimiento"></span>
                   </div>
+                  <span class="text-xs font-extrabold text-slate-900 tabular-nums w-10 text-right">{{ s.porcentajeCumplimiento }}%</span>
                 </div>
               </td>
-              <td class="whitespace-nowrap px-3 py-3.5 text-center">
-                <span class="text-sm font-bold text-slate-900">{{ s.racionesServidas }}</span>
+              <td class="whitespace-nowrap px-3 py-3.5 text-center tabular-nums">
+                <span class="text-sm font-black text-slate-900">{{ s.racionesServidas }}</span>
                 <span class="font-medium text-slate-500"> / {{ s.racionesAsignadas }}</span>
               </td>
               <td class="px-3 py-3.5 text-center">
                 <span class="inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
-                  [ngClass]="s.estadoComedor === 'OPERATIVO' ? 'border-[#2B5424]/30 bg-[#eaf2e8] text-[#2B5424]' : 'border-[#F5B81F]/30 bg-[#fdf3d7] text-[#8A4B08]'">
+                  [ngClass]="s.estadoComedor === 'OPERATIVO' ? 'border-[#2B5424]/25 bg-[#eaf2e8] text-[#2B5424]' : 'border-[#F3DFA2] bg-[#FFF8E6] text-[#92400E]'">
                   {{ s.estadoComedor === 'OPERATIVO' ? 'Comedor activo' : 'En servicio' }}
                 </span>
               </td>
               <td class="px-4 py-3.5 text-right">
                 <button type="button"
                   (click)="abrirModalRacionesSede(s)"
-                  class="cursor-pointer whitespace-nowrap rounded-lg border border-[#F0CF72] bg-[#FFF4D6] px-3 py-1.5 text-xs font-bold text-[#8A4B08] transition hover:bg-[#F5B81F] hover:text-white">
+                  class="cursor-pointer whitespace-nowrap rounded-lg border border-[#F3DFA2] bg-[#FFF8E6] px-3 py-1.5 text-xs font-bold text-[#92400E] transition hover:bg-[#F5B81F] hover:border-[#d9a21b] hover:text-white">
                   Actualizar raciones
                 </button>
               </td>
             </tr>
             <tr *ngIf="sedesFiltradas.length === 0">
-              <td colspan="6" class="py-8 text-center text-slate-400">No hay sedes para el filtro seleccionado.</td>
+              <td colspan="6" class="py-10 text-center text-slate-400">No hay sedes para el filtro seleccionado.</td>
             </tr>
           </tbody>
         </table>
@@ -678,68 +709,71 @@
          MODAL 1: AJUSTE RÁPIDO DE STOCK
          ========================================================================= -->
     <div *ngIf="modalAjusteAbierto && itemAjuste"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div class="animate-fadeIn w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-        <div class="flex items-start justify-between border-b border-slate-200 pb-3">
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
+      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+        <div class="flex items-start justify-between border-b border-slate-100 border-l-4 border-l-[#F5B81F] px-6 py-4">
           <div>
-            <h3 class="m-0 text-base font-bold text-slate-900">Ajustar stock de insumo</h3>
+            <span class="block text-[10.5px] font-bold uppercase tracking-wider text-[#B45309]">Kardex rápido</span>
+            <h3 class="m-0 mt-0.5 text-base font-black text-slate-900">Ajustar stock de insumo</h3>
             <p class="m-0 mt-0.5 text-xs text-slate-500">{{ itemAjuste.nombre }} (Lote: {{ itemAjuste.lote }})</p>
           </div>
           <button type="button" (click)="cerrarModalAjuste()"
-            class="cursor-pointer border-none bg-transparent text-xl font-bold text-slate-500 hover:text-slate-700">
+            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer border-none text-lg font-bold text-slate-500 hover:text-slate-800">
             &times;
           </button>
         </div>
 
-        <div class="mt-4 flex flex-col gap-3.5">
-          <div class="flex items-center justify-between rounded-xl border border-[#F5B81F]/30 bg-[#fdf3d7] p-3 text-xs">
-            <span class="font-medium text-slate-600">Stock actual en bodega:</span>
-            <span class="text-sm font-black text-slate-900">{{ itemAjuste.stockActual }} {{ itemAjuste.unidad }}</span>
+        <div class="p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between rounded-xl border border-[#F3DFA2] bg-[#FFFBEF] p-3.5 text-xs">
+            <span class="font-semibold text-[#92400E]">Stock actual en bodega</span>
+            <span class="text-sm font-black text-slate-900 tabular-nums">{{ itemAjuste.stockActual }} {{ itemAjuste.unidad }}</span>
           </div>
 
-          <div>
-            <label class="mb-1.5 block text-xs font-bold text-slate-600">Tipo de movimiento</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" (click)="tipoAjuste = 'ENTRADA'"
-                class="h-9 cursor-pointer rounded-lg border text-xs font-bold transition-all"
-                [ngClass]="tipoAjuste === 'ENTRADA' ? 'border-[#2B5424] bg-[#2B5424] text-white' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'">
-                + Entrada
-              </button>
-              <button type="button" (click)="tipoAjuste = 'SALIDA'"
-                class="h-9 cursor-pointer rounded-lg border text-xs font-bold transition-all"
-                [ngClass]="tipoAjuste === 'SALIDA' ? 'border-[#dc2626] bg-[#dc2626] text-white' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'">
-                − Salida
-              </button>
-              <button type="button" (click)="tipoAjuste = 'DIRECTO'"
-                class="h-9 cursor-pointer rounded-lg border text-xs font-bold transition-all"
-                [ngClass]="tipoAjuste === 'DIRECTO' ? 'border-[#F5B81F] bg-[#F5B81F] text-white' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'">
-                = Fijar total
-              </button>
+          <div class="rounded-xl bg-[#FAF9F5] border border-slate-200/80 p-4 flex flex-col gap-3.5">
+            <div>
+              <label class="mb-1.5 block text-xs font-bold text-slate-700">Tipo de movimiento</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" (click)="tipoAjuste = 'ENTRADA'"
+                  class="h-9 cursor-pointer rounded-lg border text-xs font-bold transition-all"
+                  [ngClass]="tipoAjuste === 'ENTRADA' ? 'border-[#2B5424] bg-[#2B5424] text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'">
+                  + Entrada
+                </button>
+                <button type="button" (click)="tipoAjuste = 'SALIDA'"
+                  class="h-9 cursor-pointer rounded-lg border text-xs font-bold transition-all"
+                  [ngClass]="tipoAjuste === 'SALIDA' ? 'border-[#dc2626] bg-[#dc2626] text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'">
+                  − Salida
+                </button>
+                <button type="button" (click)="tipoAjuste = 'DIRECTO'"
+                  class="h-9 cursor-pointer rounded-lg border text-xs font-bold transition-all"
+                  [ngClass]="tipoAjuste === 'DIRECTO' ? 'border-[#d9a21b] bg-[#F5B81F] text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'">
+                  = Fijar total
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-bold text-slate-600">
-              {{ tipoAjuste === 'DIRECTO' ? 'Nueva cantidad física (' + itemAjuste.unidad + ')' : 'Cantidad a ' + (tipoAjuste === 'ENTRADA' ? 'ingresar' : 'retirar') + ' (' + itemAjuste.unidad + ')' }}
-            </label>
-            <input type="number" [(ngModel)]="cantidadAjuste" min="0" placeholder="Ej. 25"
-              class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#F5B81F] focus:outline-none" />
-          </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">
+                {{ tipoAjuste === 'DIRECTO' ? 'Nueva cantidad física (' + itemAjuste.unidad + ')' : 'Cantidad a ' + (tipoAjuste === 'ENTRADA' ? 'ingresar' : 'retirar') + ' (' + itemAjuste.unidad + ')' }}
+              </label>
+              <input type="number" [(ngModel)]="cantidadAjuste" min="0" placeholder="Ej. 25"
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none" />
+            </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-bold text-slate-600">Motivo / destino (opcional)</label>
-            <input type="text" [(ngModel)]="motivoAjuste" placeholder="Ej. Despacho a Sede Principal, remesa recibida..."
-              class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-[#F5B81F] focus:outline-none" />
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Motivo / destino (opcional)</label>
+              <input type="text" [(ngModel)]="motivoAjuste" placeholder="Ej. Despacho a Sede Principal, remesa recibida..."
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none" />
+            </div>
           </div>
         </div>
 
-        <div class="mt-6 flex items-center justify-end gap-2.5 border-t border-slate-200 pt-3">
+        <div class="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-[#FAF9F5] px-6 py-3.5">
           <button type="button" (click)="cerrarModalAjuste()"
-            class="h-9 cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-4 text-xs font-bold text-slate-700 hover:bg-slate-100">
+            class="h-9 cursor-pointer rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50">
             Cancelar
           </button>
           <button type="button" (click)="guardarAjuste()"
-            class="h-9 cursor-pointer rounded-full border-none bg-[#F5B81F] px-5 text-xs font-bold text-white hover:brightness-95">
+            class="h-9 cursor-pointer rounded-xl border border-[#d9a21b] bg-[#F5B81F] px-5 text-xs font-bold text-white hover:bg-[#e0a91b]">
             Guardar ajuste
           </button>
         </div>
@@ -750,80 +784,83 @@
          MODAL 2: REGISTRAR NUEVO INSUMO
          ========================================================================= -->
     <div *ngIf="modalNuevoInsumoAbierto"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div class="animate-fadeIn w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-        <div class="flex items-start justify-between border-b border-slate-200 pb-3">
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
+      <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+        <div class="flex items-start justify-between border-b border-slate-100 border-l-4 border-l-[#F5B81F] px-6 py-4">
           <div>
-            <h3 class="m-0 text-base font-bold text-slate-900">Registrar nuevo insumo en bodega</h3>
+            <span class="block text-[10.5px] font-bold uppercase tracking-wider text-[#B45309]">Bodega institucional</span>
+            <h3 class="m-0 mt-0.5 text-base font-black text-slate-900">Registrar nuevo insumo</h3>
             <p class="m-0 mt-0.5 text-xs text-slate-500">Agrega un nuevo alimento al inventario y al kardex institucional</p>
           </div>
           <button type="button" (click)="cerrarModalNuevoInsumo()"
-            class="cursor-pointer border-none bg-transparent text-xl font-bold text-slate-500 hover:text-slate-700">
+            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer border-none text-lg font-bold text-slate-500 hover:text-slate-800">
             &times;
           </button>
         </div>
 
-        <div class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          <div class="sm:col-span-2">
-            <label class="mb-1 block text-xs font-bold text-slate-600">Nombre del alimento *</label>
-            <input type="text" [(ngModel)]="nuevoInsumoForm.nombre" placeholder="Ej. Frijol rojo Calima, atún en agua..."
-              class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#F5B81F] focus:outline-none" />
-          </div>
+        <div class="p-6">
+          <div class="rounded-xl bg-[#FAF9F5] border border-slate-200/80 p-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label class="mb-1 block text-xs font-bold text-slate-700">Nombre del alimento *</label>
+              <input type="text" [(ngModel)]="nuevoInsumoForm.nombre" placeholder="Ej. Frijol rojo Calima, atún en agua..."
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none" />
+            </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-bold text-slate-600">Categoría</label>
-            <select [(ngModel)]="nuevoInsumoForm.categoria"
-              class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 focus:border-[#F5B81F] focus:outline-none">
-              <option value="Abarrotes">Abarrotes</option>
-              <option value="Lácteos">Lácteos</option>
-              <option value="Cárnicos y Huevos">Cárnicos y Huevos</option>
-              <option value="Frutas y Verduras">Frutas y Verduras</option>
-            </select>
-          </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Categoría</label>
+              <select [(ngModel)]="nuevoInsumoForm.categoria"
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none">
+                <option value="Abarrotes">Abarrotes</option>
+                <option value="Lácteos">Lácteos</option>
+                <option value="Cárnicos y Huevos">Cárnicos y Huevos</option>
+                <option value="Frutas y Verduras">Frutas y Verduras</option>
+              </select>
+            </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-bold text-slate-600">Unidad de medida</label>
-            <select [(ngModel)]="nuevoInsumoForm.unidad"
-              class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 focus:border-[#F5B81F] focus:outline-none">
-              <option value="Kg">Kilogramos (Kg)</option>
-              <option value="Litros">Litros</option>
-              <option value="Unds">Unidades (Unds)</option>
-              <option value="Gramos">Gramos (g)</option>
-            </select>
-          </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Unidad de medida</label>
+              <select [(ngModel)]="nuevoInsumoForm.unidad"
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none">
+                <option value="Kg">Kilogramos (Kg)</option>
+                <option value="Litros">Litros</option>
+                <option value="Unds">Unidades (Unds)</option>
+                <option value="Gramos">Gramos (g)</option>
+              </select>
+            </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-bold text-slate-600">Stock inicial *</label>
-            <input type="number" [(ngModel)]="nuevoInsumoForm.stockActual" min="0" placeholder="Ej. 60"
-              class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#F5B81F] focus:outline-none" />
-          </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Stock inicial *</label>
+              <input type="number" [(ngModel)]="nuevoInsumoForm.stockActual" min="0" placeholder="Ej. 60"
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none" />
+            </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-bold text-slate-600">Stock mínimo de seguridad *</label>
-            <input type="number" [(ngModel)]="nuevoInsumoForm.stockMinimo" min="1" placeholder="Ej. 20"
-              class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#F5B81F] focus:outline-none" />
-          </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Stock mínimo de seguridad *</label>
+              <input type="number" [(ngModel)]="nuevoInsumoForm.stockMinimo" min="1" placeholder="Ej. 20"
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none" />
+            </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-bold text-slate-600">Código de lote</label>
-            <input type="text" [(ngModel)]="nuevoInsumoForm.lote" placeholder="Ej. LOT-2026-001"
-              class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-[#F5B81F] focus:outline-none" />
-          </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Código de lote</label>
+              <input type="text" [(ngModel)]="nuevoInsumoForm.lote" placeholder="Ej. LOT-2026-001"
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none" />
+            </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-bold text-slate-600">Días para vencimiento</label>
-            <input type="number" [(ngModel)]="nuevoInsumoForm.diasVencimiento" min="1" placeholder="Ej. 45"
-              class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-[#F5B81F] focus:outline-none" />
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Días para vencimiento</label>
+              <input type="number" [(ngModel)]="nuevoInsumoForm.diasVencimiento" min="1" placeholder="Ej. 45"
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none" />
+            </div>
           </div>
         </div>
 
-        <div class="mt-6 flex items-center justify-end gap-2.5 border-t border-slate-200 pt-3">
+        <div class="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-[#FAF9F5] px-6 py-3.5">
           <button type="button" (click)="cerrarModalNuevoInsumo()"
-            class="h-9 cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-4 text-xs font-bold text-slate-700 hover:bg-slate-100">
+            class="h-9 cursor-pointer rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50">
             Cancelar
           </button>
           <button type="button" (click)="guardarNuevoInsumo()"
-            class="h-9 cursor-pointer rounded-full border-none bg-[#F5B81F] px-5 text-xs font-bold text-white hover:brightness-95">
+            class="h-9 cursor-pointer rounded-xl border border-[#d9a21b] bg-[#F5B81F] px-5 text-xs font-bold text-white hover:bg-[#e0a91b]">
             Guardar insumo
           </button>
         </div>
@@ -834,49 +871,52 @@
          MODAL 3: REGISTRO DE RACIONES POR SEDE
          ========================================================================= -->
     <div *ngIf="modalRacionesSedeAbierto && sedeRacionesSeleccionada"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div class="animate-fadeIn w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-        <div class="flex items-start justify-between border-b border-slate-200 pb-3">
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
+      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+        <div class="flex items-start justify-between border-b border-slate-100 border-l-4 border-l-[#F5B81F] px-6 py-4">
           <div>
-            <h3 class="m-0 text-base font-bold text-slate-900">Actualizar raciones del día</h3>
+            <span class="block text-[10.5px] font-bold uppercase tracking-wider text-[#B45309]">Control de raciones</span>
+            <h3 class="m-0 mt-0.5 text-base font-black text-slate-900">Actualizar raciones del día</h3>
             <p class="m-0 mt-0.5 text-xs text-slate-500">{{ sedeRacionesSeleccionada.nombre }}</p>
           </div>
           <button type="button" (click)="cerrarModalRacionesSede()"
-            class="cursor-pointer border-none bg-transparent text-xl font-bold text-slate-500 hover:text-slate-700">
+            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer border-none text-lg font-bold text-slate-500 hover:text-slate-800">
             &times;
           </button>
         </div>
 
-        <div class="mt-4 flex flex-col gap-3.5">
-          <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-            <span class="font-medium text-slate-600">Meta programada de raciones:</span>
-            <span class="text-sm font-black text-slate-900">{{ sedeRacionesSeleccionada.racionesAsignadas }} raciones</span>
+        <div class="p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between rounded-xl border border-[#F3DFA2] bg-[#FFFBEF] p-3.5 text-xs">
+            <span class="font-semibold text-[#92400E]">Meta programada de raciones</span>
+            <span class="text-sm font-black text-slate-900 tabular-nums">{{ sedeRacionesSeleccionada.racionesAsignadas }} raciones</span>
           </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-bold text-slate-600">Raciones servidas hoy *</label>
-            <input type="number" [(ngModel)]="racionesServidasInput" min="0" [max]="sedeRacionesSeleccionada.racionesAsignadas * 1.5"
-              class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 focus:border-[#F5B81F] focus:outline-none" />
-          </div>
+          <div class="rounded-xl bg-[#FAF9F5] border border-slate-200/80 p-4 flex flex-col gap-3.5">
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Raciones servidas hoy *</label>
+              <input type="number" [(ngModel)]="racionesServidasInput" min="0" [max]="sedeRacionesSeleccionada.racionesAsignadas * 1.5"
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none" />
+            </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-bold text-slate-600">Estado operativo del comedor</label>
-            <select [(ngModel)]="estadoComedorInput"
-              class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 focus:border-[#F5B81F] focus:outline-none">
-              <option value="OPERATIVO">Comedor activo / abastecido</option>
-              <option value="EN_SERVICIO">En servicio / preparación</option>
-              <option value="ABASTECIDO">Servicio concluido</option>
-            </select>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Estado operativo del comedor</label>
+              <select [(ngModel)]="estadoComedorInput"
+                class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 focus:border-[#F5B81F] focus:ring-2 focus:ring-[#F5B81F]/25 focus:outline-none">
+                <option value="OPERATIVO">Comedor activo / abastecido</option>
+                <option value="EN_SERVICIO">En servicio / preparación</option>
+                <option value="ABASTECIDO">Servicio concluido</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <div class="mt-6 flex items-center justify-end gap-2.5 border-t border-slate-200 pt-3">
+        <div class="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-[#FAF9F5] px-6 py-3.5">
           <button type="button" (click)="cerrarModalRacionesSede()"
-            class="h-9 cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-4 text-xs font-bold text-slate-700 hover:bg-slate-100">
+            class="h-9 cursor-pointer rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50">
             Cancelar
           </button>
           <button type="button" (click)="guardarRacionesSede()"
-            class="h-9 cursor-pointer rounded-full border-none bg-[#F5B81F] px-5 text-xs font-bold text-white hover:brightness-95">
+            class="h-9 cursor-pointer rounded-xl border border-[#d9a21b] bg-[#F5B81F] px-5 text-xs font-bold text-white hover:bg-[#e0a91b]">
             Guardar raciones
           </button>
         </div>
