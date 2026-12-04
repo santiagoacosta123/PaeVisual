@@ -4,12 +4,8 @@
      Barra blanca flotante: solo iconos y, al pasar el mouse, se despliegan
      los nombres. El ítem activo se funde con la página (muesca curva) y
      lleva un círculo amarillo. El logo SIRAE siempre está visible.
-     Colores: gris azulado en reposo y ámbar suave (#F5B81F / #F5B81F) al
-     pasar el mouse, igual que el menú del supervisor.
      ===================================================================== */
   .adm-shell {
-    /* Color real del fondo de la página: con él se dibuja la muesca curva
-       del ítem activo (antes estaba en transparent y la muesca no se veía). */
     --adm-page-bg: #fafafa;
     --adm-rail: #ffffff;
     --adm-text: #64748b;
@@ -17,9 +13,7 @@
     --adm-accent-dark: #F5B81F;
     --adm-accent-ink: #2B1D00;
     --adm-soft: #FEF3C7;
-    /* Borde de la barra: gris suave que se nota sobre el fondo claro */
     --adm-rail-border: #dfe3e8;
-    /* Color del borde de la pestaña activa */
     --adm-tab-border: #F5B81F;
     position: relative;
     display: flex;
@@ -29,12 +23,8 @@
     font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
 
-  /* Fondo Tecnológico: La imagen y los destellos se renderizan juntos en el mismo SVG */
-  .adm-shell::before {
-    display: none;
-  }
+  .adm-shell::before { display: none; }
 
-  /* Capa de iluminación y pulso sutil de energía en los circuitos */
   .adm-shell::after {
     content: '';
     position: absolute;
@@ -49,24 +39,14 @@
   }
 
   @keyframes circuitSoftFloat {
-    0% {
-      transform: scale(1) translate3d(0, 0, 0);
-    }
-    50% {
-      transform: scale(1.03) translate3d(-14px, -10px, 0);
-    }
-    100% {
-      transform: scale(1.015) translate3d(10px, -6px, 0);
-    }
+    0%   { transform: scale(1) translate3d(0, 0, 0); }
+    50%  { transform: scale(1.03) translate3d(-14px, -10px, 0); }
+    100% { transform: scale(1.015) translate3d(10px, -6px, 0); }
   }
 
   @keyframes circuitPulseGlow {
-    0%, 100% {
-      opacity: 0.6;
-    }
-    50% {
-      opacity: 1;
-    }
+    0%, 100% { opacity: 0.6; }
+    50%      { opacity: 1; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -77,7 +57,6 @@
     }
   }
 
-  /* Contenedor de destellos interactivos idénticos a los del Login */
   .adm-destellos-bg {
     position: absolute;
     inset: 0;
@@ -99,10 +78,6 @@
     z-index: 10;
   }
 
-  /* Área principal (supervisor, super admin y administrador).
-     IMPORTANTE: z-index 40 (mayor que el del sidebar, 30) para que los modales
-     con position: fixed que se abren dentro de esta área cubran TODA la pantalla,
-     incluido el sidebar. Con 10 el modal quedaba atrapado debajo del riel. */
   .adm-shell .adm-main {
     flex: 1 1 0;
     min-width: 0;
@@ -123,7 +98,6 @@
     display: none;
   }
 
-  /* Hueco que ocupa la barra en el layout; acoplada de esquina a esquina */
   .adm-slot {
     position: relative;
     z-index: 30;
@@ -132,8 +106,6 @@
     transition: width .25s cubic-bezier(.2, .8, .2, 1);
   }
 
-  /* Barra lateral acoplada al borde izquierdo, superior e inferior (sin espacios muertos).
-     El borde derecho se deja transparente donde está la muesca curva del ítem activo. */
   .adm-rail {
     position: absolute;
     top: 0;
@@ -151,15 +123,12 @@
     box-shadow: 4px 0 20px -12px rgba(15, 23, 42, .12);
   }
 
-  /* Barra abierta (mouse encima o teclado): el hueco crece y EMPUJA el contenido,
-     así la barra nunca tapa la página y la muesca del ítem activo siempre encaja. */
   .adm-slot:hover,
   .adm-slot:has(:focus-visible) {
     width: 252px;
     transition-delay: .1s;
   }
 
-  /* Fila superior: solo el logo, alineada con la altura de la barra superior */
   .adm-top {
     display: flex;
     align-items: center;
@@ -187,9 +156,6 @@
     display: block;
   }
 
-  /* El menú hace scroll por dentro si la pantalla es baja; el pie (perfil y
-     cerrar sesión) queda siempre visible. El padding/margen extra deja sitio
-     a las curvas del ítem activo para que no se recorten. */
   .adm-nav {
     flex: 1 1 0;
     min-height: 0;
@@ -204,7 +170,6 @@
   }
   .adm-nav::-webkit-scrollbar { display: none; }
 
-  /* Separador fino entre grupos de opciones (super administrador) */
   .adm-sep {
     flex-shrink: 0;
     height: 1px;
@@ -278,7 +243,6 @@
     transform: scale(1.08);
   }
 
-  /* Nombre: siempre en su sitio; solo aparece (no se desplaza) al abrir la barra */
   .adm-label {
     margin-left: 10px;
     opacity: 0;
@@ -291,8 +255,6 @@
     transition-delay: .15s;
   }
 
-  /* ---- Ítem activo: se funde con la página (muesca curva) + círculo amarillo ---- */
-  /* La píldora arranca 4px antes del círculo para que quede centrado y parejo */
   .adm-link.active {
     z-index: 1;
     width: calc(100% - 16px);
@@ -303,20 +265,13 @@
     border-radius: 28px 0 0 28px;
     color: var(--adm-accent-dark);
     font-weight: 700;
-  }
-  .adm-link.active:hover { background: var(--adm-page-bg); }
-
-  /* BORDE de la pestaña activa: dibuja una línea fina siguiendo toda la forma
-     (la píldora y las dos curvas de arriba y abajo). drop-shadow sigue el
-     contorno real, así el borde se ve también en las curvas. */
-  .adm-link.active {
     filter:
       drop-shadow(-1px 0 0 var(--adm-tab-border))
       drop-shadow(0 -1px 0 var(--adm-tab-border))
       drop-shadow(0 1px 0 var(--adm-tab-border));
   }
+  .adm-link.active:hover { background: var(--adm-page-bg); }
 
-  /* Curvas cóncavas arriba y abajo de la pestaña activa */
   .adm-link.active::before,
   .adm-link.active::after {
     content: '';
@@ -349,7 +304,6 @@
     to   { transform: scale(1); }
   }
 
-  /* ---- Parte inferior: cambiar institución y cerrar sesión ---- */
   .adm-bottom {
     display: flex;
     flex-direction: column;
@@ -366,7 +320,7 @@
   }
 
   /* =====================================================================
-     BARRA SUPERIOR: buscador + notificaciones + perfil (nombre y flecha)
+     BARRA SUPERIOR: barra vertical + Bienvenido/Título | Institución | Sede + Campana + Avatar
      ===================================================================== */
   .adm-search {
     position: relative;
@@ -406,39 +360,6 @@
     .adm-search { display: none; }
   }
 
-  /* Perfil del supervisor: foto + nombre + flecha (lleva a /perfil) */
-  .adm-user-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 3px 10px 3px 3px;
-    border-radius: 999px;
-    text-decoration: none;
-    transition: background .18s ease;
-  }
-  .adm-user-pill:hover { background: #f8fafc; }
-  .adm-user-avatar {
-    width: 36px;
-    height: 36px;
-    box-sizing: border-box;
-    border-radius: 50%;
-    object-fit: cover;
-    display: block;
-    border: 2px solid #F5B81F;
-    background: #fff;
-  }
-  .adm-user-name {
-    max-width: 150px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 13px;
-    font-weight: 700;
-    color: #334155;
-  }
-  .adm-user-chev { font-size: 18px; color: #94a3b8; }
-
-  /* ---------- Header del supervisor (animación solo al acercar el mouse) ---------- */
   @keyframes svhHoverRipple {
     0%   { opacity: .75; transform: scale(1); }
     100% { opacity: 0; transform: scale(1.38); }
@@ -471,6 +392,13 @@
     width: 100%;
     box-sizing: border-box;
     pointer-events: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    min-height: 68px;
+    padding: 12px 28px;
     background: rgba(255, 255, 255, 0.96) !important;
     backdrop-filter: blur(14px) saturate(160%);
     -webkit-backdrop-filter: blur(14px) saturate(160%);
@@ -478,6 +406,128 @@
     border-bottom: 1px solid #e2e8f0 !important;
     border-radius: 0 !important;
     box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .svh-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Bloque principal izquierdo con barra vertical amarilla */
+  .svh-brand-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .svh-accent-bar {
+    width: 4px;
+    height: 36px;
+    border-radius: 999px;
+    background: #F5B81F;
+    flex-shrink: 0;
+  }
+
+  .svh-greeting-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .svh-kicker {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.2;
+  }
+
+  .svh-title {
+    margin: 0;
+    color: #0f172a;
+    font-size: 17.5px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+  }
+
+  /* Separador vertical entre saludo y metadatos */
+  .svh-vsep {
+    width: 1px;
+    height: 32px;
+    background: #e2e8f0;
+    flex-shrink: 0;
+  }
+
+  /* Bloques de Institución y Sede en dos líneas (como la imagen) */
+  .svh-meta-group {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .svh-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .svh-meta-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .svh-meta-value {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+  }
+
+  .svh-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .svh-right-sep {
+    width: 1px;
+    height: 26px;
+    background: #e2e8f0;
+  }
+
+  @media (max-width: 960px) {
+    .svh-meta-group { gap: 16px; }
+    .svh-meta-value { max-width: 170px; }
+    .svh-title { max-width: 190px; }
+  }
+
+  @media (max-width: 720px) {
+    .svh-bar { padding: 10px 16px; }
+    .svh-vsep,
+    .svh-meta-group { display: none; }
   }
 
   /* ---- SKELETON LOADER GLOBAL ---- */
@@ -560,6 +610,7 @@
     cursor: pointer;
     padding: 0;
     border-radius: 50%;
+    text-decoration: none;
   }
   .svh-avatar-ring {
     position: relative;
@@ -595,85 +646,31 @@
     transform: scale(.96);
   }
 
-  .svh-notif-pop {
-    animation: svhDropIn .18s cubic-bezier(.22, 1, .36, 1) both;
+  .svh-avatar-img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
   }
 
-  .svh-avatar { position: relative; display: inline-flex; flex: none; }
-  .svh-dot {
-    position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; box-sizing: border-box;
-    border-radius: 50%; background: #22c55e; border: 2px solid #fff;
-  }
-  .svh-pop {
-    position: absolute; right: 0; top: 54px; z-index: 200; width: 290px; box-sizing: border-box;
-    background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 14px;
-    box-shadow: 0 16px 40px -12px rgba(15, 23, 42, .25);
-    animation: svhDropIn .18s cubic-bezier(.22, 1, .36, 1) both;
-  }
-  .svh-pop-head {
-    display: flex; align-items: center; gap: 12px;
-    padding: 2px 2px 12px; margin-bottom: 8px; border-bottom: 1px solid #f1f5f9;
-  }
-  .svh-pop-name { display: block; font-size: 14px; font-weight: 800; color: #0f172a; overflow-wrap: anywhere; }
-  .svh-pop-mail { display: block; font-size: 11.5px; color: #64748b; overflow-wrap: anywhere; }
-  .svh-role {
-    display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 9px;
-    border-radius: 99px; background: #fff4d6; color: #8a5a00; font-size: 10.5px; font-weight: 700;
-  }
-  .svh-role .material-symbols-outlined { font-size: 13px; }
-
-  .svh-act-list {
+  .svh-avatar-initials {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
     display: flex;
-    flex-direction: column;
-    gap: 3px;
+    align-items: center;
+    justify-content: center;
+    background: #eaf2e8;
+    color: #1d3f1b;
+    font-size: 13px;
+    font-weight: 700;
   }
-  .svh-act {
-    position: relative;
-    display: flex; align-items: center; width: 100%; box-sizing: border-box;
-    padding: 10px 14px; border: 0; border-radius: 11px; background: none; cursor: pointer;
-    color: #334155; font-family: inherit; font-size: 13px; font-weight: 600; text-align: left; text-decoration: none;
-    transition: background .18s ease, color .18s ease, padding-left .18s ease;
-  }
-  .svh-act::before {
-    content: '';
-    position: absolute;
-    left: 8px;
-    width: 3px;
-    height: 14px;
-    border-radius: 99px;
-    background: #F5B81F;
-    opacity: 0;
-    transform: scaleY(.5);
-    transition: opacity .18s ease, transform .18s ease;
-  }
-  .svh-act:hover {
-    background: #fff7e6;
-    color: #b77900;
-    padding-left: 20px;
-  }
-  .svh-act:hover::before {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  .svh-act-sep {
-    height: 1px;
-    background: #f1f5f9;
-    margin: 5px 4px;
-  }
-  .svh-out {
-    color: #e53935;
-  }
-  .svh-out::before {
-    background: #e53935;
-  }
-  .svh-out:hover {
-    background: #fdecea;
-    color: #c62828;
-  }
+
+  .svh-notif-pop { animation: svhDropIn .18s cubic-bezier(.22, 1, .36, 1) both; }
 
   /* =====================================================================
      TEMA VERDE (solo Super Administrador): .adm-shell.adm-verde
-     Supervisor y Administrador conservan el amarillo de SIRAE.
      ===================================================================== */
   .adm-shell.adm-verde {
     --adm-accent: #2B5424;
@@ -681,11 +678,11 @@
     --adm-soft: #eaf2e8;
     --adm-tab-border: #2B5424;
   }
+  .adm-verde .svh-accent-bar { background: #2B5424; }
   .adm-verde .adm-search input:focus {
     border-color: #2B5424;
     box-shadow: 0 0 0 3px rgba(22, 138, 67, .22);
   }
-  .adm-verde .adm-user-avatar { border-color: #2B5424; }
   .adm-verde .svh-notif-dot { background: #2B5424; }
   .adm-verde .svh-avatar-ring { border-color: #2B5424; }
   .adm-verde .svh-avatar-ring::after { border-color: #2B5424; }
@@ -693,28 +690,16 @@
     border-color: #1d3f1b;
     box-shadow: 0 6px 16px -4px rgba(22, 138, 67, .45);
   }
-  .adm-verde .svh-role { background: #eaf2e8; color: #1d3f1b; }
-  .adm-verde .svh-act::before { background: #2B5424; }
-  .adm-verde .svh-act:hover { background: #eaf2e8; color: #1d3f1b; }
-  .adm-verde .svh-out::before { background: #e53935; }
-  .adm-verde .svh-out:hover { background: #fdecea; color: #c62828; }
 
   @media (prefers-reduced-motion: reduce) {
     .svh-user-btn:hover .svh-avatar-ring::after,
     .svh-notif-btn:hover .material-symbols-outlined,
-    .svh-pop,
     .svh-notif-pop { animation: none !important; }
   }
 
   /* =====================================================================
-     NOTIFICACIONES · TARJETAS CLARAS CON BARRA DE COLOR A LA IZQUIERDA
-     Fondo blanco como antes. Cada fila toma su color de la variable
-     --acento (se la pasa el HTML con [style.--acento]); si no llega,
-     usa el azul de respaldo.
+     NOTIFICACIONES
      ===================================================================== */
-
-  /* Desplegable: columna con alto máximo = pantalla visible.
-     Pestañas arriba y botón abajo siempre visibles; solo la lista hace scroll. */
   .saas-notif-dropdown {
     display: flex !important;
     flex-direction: column !important;
@@ -726,8 +711,6 @@
   .saas-notif-dropdown .saas-notif-footer {
     flex: 0 0 auto !important;
   }
-
-  /* Lista: ocupa el espacio que queda y hace scroll por dentro con altura acotada */
   .saas-notif-dropdown .saas-notif-list {
     display: flex;
     flex-direction: column;
@@ -761,7 +744,6 @@
     background: #e5951c;
   }
 
-  /* Tarjeta (fila) */
   .saas-notif-dropdown .saas-notif-row {
     --acento: #38bdf8;
     position: relative;
@@ -782,24 +764,14 @@
     border-color: color-mix(in srgb, var(--acento) 55%, #ffffff) !important;
     box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--acento) 70%, transparent);
   }
-
-  /* Se desactiva la barra duplicada ::before para conservar únicamente la barrita del mensaje (.saas-notif-accent-bar) */
-  .saas-notif-dropdown .saas-notif-row::before {
-    display: none !important;
-  }
-
-  /* No leída: borde y sombra más marcados; leída: un poco más suave */
+  .saas-notif-dropdown .saas-notif-row::before { display: none !important; }
   .saas-notif-dropdown .saas-notif-row.sin-leer {
     border-color: color-mix(in srgb, var(--acento) 55%, #ffffff) !important;
     box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--acento) 70%, transparent);
   }
   .saas-notif-dropdown .saas-notif-row:not(.sin-leer) { opacity: .8; }
   .saas-notif-dropdown .saas-notif-row:not(.sin-leer):hover { opacity: 1; }
-
-  /* El icono redondo se oculta: la barra de color ya identifica el tipo */
   .saas-notif-dropdown .saas-notif-avatar { display: none !important; }
-
-  /* Textos */
   .saas-notif-dropdown .saas-notif-body { min-width: 0; }
   .saas-notif-dropdown .saas-notif-header-row {
     display: flex;
@@ -839,8 +811,6 @@
     text-overflow: clip !important;
     overflow-wrap: anywhere;
   }
-
-  /* Punto de "no leída" alineado junto a la fecha con el color del acento */
   .saas-notif-dropdown .saas-unread-dot {
     position: static;
     width: 8px;
@@ -851,7 +821,6 @@
     margin: 0;
   }
 
-  /* Toast flotante (esquina inferior derecha) */
   .saas-floating-toast {
     --acento: #2563eb;
     padding: 14px 40px 14px 28px !important;
@@ -879,204 +848,109 @@
 <!-- PLANTILLA REUTILIZABLE: FONDO DEL SISTEMA Y DESTELLOS TECNOLÓGICOS -->
 <!-- ================================================================= -->
 <ng-template #fondoDestellosLayout>
-  <!-- Fondo del sistema y destellos integrados en el mismo SVG (alineación 100% matemática, sin desbordes) -->
   <svg class="adm-destellos-bg" viewBox="0 0 1600 901" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <!-- Imagen de fondo que comparte la misma escala, posición y viewBox que los trazos -->
-    <image href="fondo-sistema.png" width="1600" height="901" opacity="1" style="filter: brightness(0.92) contrast(1.35);" />
+    <image href="fondo-sistema.png" width="1600" height="901" opacity="0.92"
+      style="filter: brightness(0.70) contrast(2.6); mix-blend-mode: multiply;" />
 
-    <!-- Destellos dorados / amarillos (#F5B81F) distribuidos por todo el lienzo -->
     <g class="motion-reduce:hidden" fill="none" stroke="#F5B81F" stroke-width="3.8"
       style="filter: drop-shadow(0 0 3.5px rgba(245, 184, 31, 0.9))" stroke-linecap="round" stroke-linejoin="round"
       stroke-dasharray="16 116" stroke-dashoffset="16">
-
-      <!-- Superior izquierda -->
       <path d="M344 47 L479 47" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-1.5s" dur="16s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-1.5s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-1.5s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-1.5s" dur="16s" repeatCount="indefinite" />
       </path>
-
-      <!-- Superior central -->
       <path d="M551 81 L575 82 L669 173 L923 174" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-3.7s" dur="18s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-3.7s" dur="18s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-3.7s" dur="18s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-3.7s" dur="18s" repeatCount="indefinite" />
       </path>
-
-      <!-- Superior derecha -->
       <path d="M1121 47 L1347 47" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-10.4s" dur="15s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-10.4s" dur="15s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-10.4s" dur="15s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-10.4s" dur="15s" repeatCount="indefinite" />
       </path>
-
-      <!-- Media-alta izquierda -->
       <path d="M150 284 L158 285 L183 260 L395 260 L423 288" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-6.2s" dur="19s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-6.2s" dur="19s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-6.2s" dur="19s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-6.2s" dur="19s" repeatCount="indefinite" />
       </path>
-
-      <!-- Media-alta centro -->
       <path d="M517 257 L682 257" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-1.2s" dur="14s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-1.2s" dur="14s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-1.2s" dur="14s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-1.2s" dur="14s" repeatCount="indefinite" />
       </path>
-
-      <!-- Media derecha -->
       <path d="M1203 290 L1349 290" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-8.1s" dur="17s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-8.1s" dur="17s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-8.1s" dur="17s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-8.1s" dur="17s" repeatCount="indefinite" />
       </path>
-
-      <!-- Media izquierda -->
       <path d="M142 434 L253 434 L289 470 L351 470" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-12.5s" dur="18s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-12.5s" dur="18s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-12.5s" dur="18s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-12.5s" dur="18s" repeatCount="indefinite" />
       </path>
-
-      <!-- Media-baja derecha -->
       <path d="M1208 618 L1410 618" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-4.5s" dur="16s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-4.5s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-4.5s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-4.5s" dur="16s" repeatCount="indefinite" />
       </path>
-
-      <!-- Inferior izquierda-centro -->
       <path d="M413 728 L454 728 L512 670 L801 670" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-9.3s" dur="20s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-9.3s" dur="20s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-9.3s" dur="20s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-9.3s" dur="20s" repeatCount="indefinite" />
       </path>
-
-      <!-- Inferior central larga -->
       <path d="M630 670 L1080 670" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-14.8s" dur="19s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-14.8s" dur="19s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-14.8s" dur="19s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-14.8s" dur="19s" repeatCount="indefinite" />
       </path>
-
-      <!-- Inferior izquierda extrema -->
       <path d="M241 825 L583 825" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-2.8s" dur="17s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-2.8s" dur="17s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-2.8s" dur="17s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-2.8s" dur="17s" repeatCount="indefinite" />
       </path>
-
-      <!-- Base derecha -->
       <path d="M1264 888 L1494 888" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-7.4s" dur="16s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-7.4s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-7.4s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-7.4s" dur="16s" repeatCount="indefinite" />
       </path>
     </g>
 
-    <!-- Destellos verdes institucionales (#2B5424) distribuidos por todo el lienzo -->
     <g class="motion-reduce:hidden" fill="none" stroke="#1b6b3a" stroke-width="3.8"
       style="filter: drop-shadow(0 0 3.5px rgba(27, 107, 58, 0.85))" stroke-linecap="round" stroke-linejoin="round"
       stroke-dasharray="16 116" stroke-dashoffset="16">
-
-      <!-- Superior izquierda media -->
       <path d="M297 143 L413 143" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-4.1s" dur="15s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-4.1s" dur="15s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-4.1s" dur="15s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-4.1s" dur="15s" repeatCount="indefinite" />
       </path>
-
-      <!-- Superior centro-derecha diagonal -->
       <path d="M853 200 L1004 200 L1059 146" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-11.8s" dur="17s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-11.8s" dur="17s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-11.8s" dur="17s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-11.8s" dur="17s" repeatCount="indefinite" />
       </path>
-
-      <!-- Superior extrema derecha -->
       <path d="M1428 119 L1560 119" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-7.7s" dur="16s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-7.7s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-7.7s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-7.7s" dur="16s" repeatCount="indefinite" />
       </path>
-
-      <!-- Lateral izquierda media -->
       <path d="M216 233 L399 233" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-9.9s" dur="16s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-9.9s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-9.9s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-9.9s" dur="16s" repeatCount="indefinite" />
       </path>
-
-      <!-- Lateral izquierda baja -->
       <path d="M255 494 L383 494" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-2.2s" dur="15s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-2.2s" dur="15s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-2.2s" dur="15s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-2.2s" dur="15s" repeatCount="indefinite" />
       </path>
-
-      <!-- Media derecha -->
       <path d="M1134 398 L1255 398" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-13.1s" dur="18s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-13.1s" dur="18s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-13.1s" dur="18s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-13.1s" dur="18s" repeatCount="indefinite" />
       </path>
-
-      <!-- Media centro-derecha -->
       <path d="M886 584 L888 584 L922 618 L1122 618 L1152 589" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-6.3s" dur="19s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-6.3s" dur="19s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-6.3s" dur="19s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-6.3s" dur="19s" repeatCount="indefinite" />
       </path>
-
-      <!-- Inferior centro -->
       <path d="M851 647 L852 648 L858 643 L1087 643 L1143 699 L1146 700" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-14.6s" dur="20s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-14.6s" dur="20s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-14.6s" dur="20s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-14.6s" dur="20s" repeatCount="indefinite" />
       </path>
-
-      <!-- Inferior central corta -->
       <path d="M684 696 L833 696" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-5.1s" dur="16s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-5.1s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-5.1s" dur="16s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-5.1s" dur="16s" repeatCount="indefinite" />
       </path>
-
-      <!-- Inferior izquierda -->
       <path d="M47 756 L146 756" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-10.5s" dur="15s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-10.5s" dur="15s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-10.5s" dur="15s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-10.5s" dur="15s" repeatCount="indefinite" />
       </path>
-
-      <!-- Inferior derecha larga -->
       <path d="M1036 828 L1348 828" pathLength="100" opacity="0">
-        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1"
-          begin="-3.4s" dur="18s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1"
-          begin="-3.4s" dur="18s" repeatCount="indefinite" />
+        <animate attributeName="stroke-dashoffset" values="16;-100;-100" keyTimes="0;0.78;1" begin="-3.4s" dur="18s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.7;0.78;1" begin="-3.4s" dur="18s" repeatCount="indefinite" />
       </path>
     </g>
   </svg>
@@ -1088,110 +962,115 @@
 <!-- ================================================================= -->
 <div *ngIf="esSupervisor" class="adm-shell">
 
-  <!-- Fondo del sistema y destellos integrados en el mismo SVG -->
   <ng-container *ngTemplateOutlet="fondoDestellosLayout"></ng-container>
 
-  <!-- ================= SIDEBAR ================= -->
   <div class="adm-slot">
-  <aside class="adm-rail" aria-label="Menú del supervisor">
+    <aside class="adm-rail" aria-label="Menú del supervisor">
+      <div class="adm-top">
+        <a routerLink="/dashboard-supervisor" class="adm-brand" title="SIRAE - Sistema de Información y Registro Alimentario Escolar">
+          <img src="sirae-logo-dark.png" alt="Logo SIRAE" class="adm-logo" width="150" height="36" />
+        </a>
+      </div>
 
-    <!-- Logo (siempre visible) -->
-    <div class="adm-top">
-      <a routerLink="/dashboard-supervisor" class="adm-brand" title="SIRAE - Sistema de Información y Registro Alimentario Escolar">
-        <img src="sirae-logo-dark.png" alt="Logo SIRAE" class="adm-logo" width="150" height="36" />
-      </a>
-    </div>
+      <nav class="adm-nav">
+        <a routerLink="/dashboard-supervisor" routerLinkActive="active" class="adm-link" title="Inicio" aria-label="Inicio Supervisor">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span></span>
+          <span class="adm-label">Inicio</span>
+        </a>
 
-    <!-- Navegación -->
-    <nav class="adm-nav">
+        <a *ngIf="institucionActiva && tieneSedes" routerLink="/instituciones" routerLinkActive="active" class="adm-link" title="Sedes" aria-label="Sedes">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">apartment</span></span>
+          <span class="adm-label">Sedes</span>
+        </a>
 
-      <a routerLink="/dashboard-supervisor" routerLinkActive="active" class="adm-link" title="Inicio" aria-label="Inicio Supervisor">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span></span>
-        <span class="adm-label">Inicio</span>
-      </a>
+        <a *ngIf="institucionActiva && (rolUsuario === 'supervisor' || rolUsuario === 'coordinador' || rolUsuario === 'coordinador pae')"
+           routerLink="/registrar-entrega-alimentos" routerLinkActive="active" class="adm-link" title="Registrar entrega" aria-label="Registrar entrega de alimentos">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span></span>
+          <span class="adm-label">Registrar entrega</span>
+        </a>
 
-      <a *ngIf="institucionActiva && tieneSedes" routerLink="/instituciones" routerLinkActive="active" class="adm-link" title="Sedes" aria-label="Sedes">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">apartment</span></span>
-        <span class="adm-label">Sedes</span>
-      </a>
+        <a *ngIf="institucionActiva" routerLink="/reportes-consumo" routerLinkActive="active" class="adm-link" title="Mis plantillas operativas" aria-label="Mis plantillas operativas">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">analytics</span></span>
+          <span class="adm-label">Mis Plantillas</span>
+        </a>
 
-      <a *ngIf="institucionActiva && (rolUsuario === 'supervisor' || rolUsuario === 'coordinador' || rolUsuario === 'coordinador pae')"
-         routerLink="/registrar-entrega-alimentos" routerLinkActive="active" class="adm-link" title="Registrar entrega" aria-label="Registrar entrega de alimentos">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span></span>
-        <span class="adm-label">Registrar entrega</span>
-      </a>
+        <a *ngIf="institucionActiva" routerLink="/menus" routerLinkActive="active" class="adm-link" title="Menú y Platos PAE" aria-label="Menú y Platos PAE">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span></span>
+          <span class="adm-label">Menú</span>
+        </a>
+      </nav>
 
-      <a *ngIf="institucionActiva" routerLink="/reportes-consumo" routerLinkActive="active" class="adm-link" title="Mis plantillas operativas" aria-label="Mis plantillas operativas">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">analytics</span></span>
-        <span class="adm-label">Mis Plantillas</span>
-      </a>
+      <div class="adm-bottom">
+        <button *ngIf="institucionActiva" type="button" (click)="cambiarInstitucion()" class="adm-link"
+                title="Cambiar institución" aria-label="Cambiar institución">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span></span>
+          <span class="adm-label">Cambiar institución</span>
+        </button>
 
-      <a *ngIf="institucionActiva" routerLink="/menus" routerLinkActive="active" class="adm-link" title="Menú y Platos PAE" aria-label="Menú y Platos PAE">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span></span>
-        <span class="adm-label">Menú</span>
-      </a>
-
-    </nav>
-
-    <!-- Parte inferior: cambiar institución y cerrar sesión -->
-    <div class="adm-bottom">
-      <button *ngIf="institucionActiva" type="button" (click)="cambiarInstitucion()" class="adm-link"
-              title="Cambiar institución" aria-label="Cambiar institución">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span></span>
-        <span class="adm-label">Cambiar institución</span>
-      </button>
-
-      <button type="button" (click)="cerrarSesion()" class="adm-link adm-logout" title="Cerrar sesión" aria-label="Cerrar sesión">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">logout</span></span>
-        <span class="adm-label">Cerrar sesión</span>
-      </button>
-    </div>
-
-  </aside>
+        <button type="button" (click)="cerrarSesion()" class="adm-link adm-logout" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">logout</span></span>
+          <span class="adm-label">Cerrar sesión</span>
+        </button>
+      </div>
+    </aside>
   </div>
 
   <!-- Área Principal Supervisor -->
   <main class="adm-main">
 
-    <!-- Barra superior Header Supervisor: visible únicamente cuando hay una institución seleccionada -->
+    <!-- Barra superior Header Supervisor (estilo organizado como la imagen) -->
     <div *ngIf="institucionActiva" class="svh-sticky-header">
-      <div class="svh-bar" style="position:relative; z-index:1; display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:10px 18px; min-height:68px; padding:10px 28px;">
-        <div class="svh-left" style="display:flex; align-items:center; flex:1 1 15rem; min-width:0;">
-          <div style="min-width:0;">
-            <h1 class="svh-title" style="margin:0; color:#17263a; font-size:17px; line-height:1.25; overflow-wrap:anywhere;">{{ tituloEncabezado }}</h1>
-            <span *ngIf="institucionActiva as institucion; else sinInstitucionSupervisor"
-              class="svh-sub"
-              style="display:block; margin-top:2px; color:#475569; font-size:12px; font-weight:600; line-height:1.35; white-space:normal; overflow-wrap:anywhere;">
-              {{ institucion.nombre_institucion }} <span style="color:#94a3b8; margin: 0 4px;">/</span> <span style="color:#0f172a; font-weight:700;">{{ nombreSedeActiva }}</span>
-            </span>
-            <ng-template #sinInstitucionSupervisor>
-              <span class="svh-sub" style="display:block; margin-top:2px; color:#475569; font-size:12px; white-space:normal;">Selecciona una institución para comenzar</span>
-            </ng-template>
+      <div class="svh-bar">
+        <div class="svh-left">
+          <div class="svh-brand-block">
+            <span class="svh-accent-bar" aria-hidden="true"></span>
+            <div class="svh-greeting-text">
+              <span class="svh-kicker">Panel Supervisor</span>
+              <h1 class="svh-title" [attr.title]="tituloEncabezado">{{ tituloEncabezado }}</h1>
+            </div>
           </div>
+
+          <span class="svh-vsep" aria-hidden="true"></span>
+
+          <div *ngIf="institucionActiva as institucion; else sinInstitucionSupervisor" class="svh-meta-group">
+            <div class="svh-meta-item">
+              <span class="svh-meta-label">Institución educativa</span>
+              <span class="svh-meta-value" [attr.title]="institucion.nombre_institucion">{{ institucion.nombre_institucion }}</span>
+            </div>
+
+            <div class="svh-meta-item">
+              <span class="svh-meta-label">Sede</span>
+              <span class="svh-meta-value" [attr.title]="nombreSedeActiva">{{ nombreSedeActiva }}</span>
+            </div>
+          </div>
+
+          <ng-template #sinInstitucionSupervisor>
+            <div class="svh-meta-group">
+              <div class="svh-meta-item">
+                <span class="svh-meta-label">Institución educativa</span>
+                <span class="svh-meta-value">Selecciona una institución para comenzar</span>
+              </div>
+            </div>
+          </ng-template>
         </div>
 
-        <div class="svh-right" style="display:flex; align-items:center; gap:14px; margin-left:auto;">
-
-          <!-- Notificaciones -->
+        <div class="svh-right">
           <ng-container *ngTemplateOutlet="centroNotificacionesSaaS"></ng-container>
 
-          <div style="width:1px; height:26px; background:#e2e8f0;" aria-hidden="true"></div>
+          <div class="svh-right-sep" aria-hidden="true"></div>
 
-          <!-- Perfil: solo avatar con aro amarillo (abre la página de perfil) -->
           <div style="position:relative;" class="dropdown-container">
             <a routerLink="/perfil" class="svh-user-btn" [title]="perfil.nombre + ' · Mi perfil'" aria-label="Mi perfil">
               <span class="svh-avatar-ring">
-                <img *ngIf="perfil.foto_perfil" [src]="perfil.foto_perfil" alt="" width="36" height="36" style="width:36px; height:36px; border-radius:50%; object-fit:cover; display:block;" />
-                <img *ngIf="!perfil.foto_perfil" src="administrador.png" alt="" width="36" height="36" style="width:36px; height:36px; border-radius:50%; object-fit:cover; display:block;" />
+                <img *ngIf="perfil.foto_perfil" [src]="perfil.foto_perfil" alt="" width="36" height="36" class="svh-avatar-img" />
+                <img *ngIf="!perfil.foto_perfil" src="administrador.png" alt="" width="36" height="36" class="svh-avatar-img" />
               </span>
             </a>
           </div>
-
         </div>
       </div>
     </div>
 
-    <!-- Vistas Hijas Dinámicas -->
     <ng-container *ngIf="cargandoVista$ | async">
       <ng-container *ngTemplateOutlet="skeletonVistaGlobal"></ng-container>
     </ng-container>
@@ -1205,112 +1084,110 @@
 <!-- ================================================================= -->
 <div *ngIf="esSuperAdministrador && !esSupervisor" class="adm-shell adm-verde">
 
-  <!-- Fondo del sistema y destellos integrados en el mismo SVG -->
   <ng-container *ngTemplateOutlet="fondoDestellosLayout"></ng-container>
 
-  <!-- ================= SIDEBAR ================= -->
   <div class="adm-slot">
-  <aside class="adm-rail" aria-label="Menú principal de Super Administrador">
+    <aside class="adm-rail" aria-label="Menú principal de Super Administrador">
+      <div class="adm-top">
+        <a routerLink="inicio" class="adm-brand" title="SIRAE - Sistema de Información y Registro Alimentario Escolar">
+          <img src="sirae-logo-dark.png" alt="Logo SIRAE" class="adm-logo" width="150" height="36" />
+        </a>
+      </div>
 
-    <!-- Logo (siempre visible) -->
-    <div class="adm-top">
-      <a routerLink="inicio" class="adm-brand" title="SIRAE - Sistema de Información y Registro Alimentario Escolar">
-        <img src="sirae-logo-dark.png" alt="Logo SIRAE" class="adm-logo" width="150" height="36" />
-      </a>
-    </div>
+      <nav class="adm-nav">
+        <a routerLink="inicio" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="adm-link" title="Inicio" aria-label="Inicio">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span></span>
+          <span class="adm-label">Inicio</span>
+        </a>
 
-    <!-- Navegación -->
-    <nav class="adm-nav">
+        <div class="adm-sep" aria-hidden="true"></div>
 
-      <!-- Visión general -->
-      <a routerLink="inicio" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="adm-link" title="Inicio" aria-label="Inicio">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span></span>
-        <span class="adm-label">Inicio</span>
-      </a>
+        <a routerLink="contratos" routerLinkActive="active" class="adm-link" title="Contratos" aria-label="Contratos">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">description</span></span>
+          <span class="adm-label">Contratos</span>
+        </a>
 
-      <div class="adm-sep" aria-hidden="true"></div>
+        <a routerLink="facturas-compra" routerLinkActive="active" class="adm-link" title="Facturas de Compra" aria-label="Facturas de Compra">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></span>
+          <span class="adm-label">Facturas</span>
+        </a>
 
-      <!-- Operación PAE -->
-      <a routerLink="contratos" routerLinkActive="active" class="adm-link" title="Contratos" aria-label="Contratos">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">description</span></span>
-        <span class="adm-label">Contratos</span>
-      </a>
+        <a routerLink="bodega-central" routerLinkActive="active" class="adm-link" title="Stock Global" aria-label="Stock Global">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">warehouse</span></span>
+          <span class="adm-label">Stock Global</span>
+        </a>
 
-      <a routerLink="facturas-compra" routerLinkActive="active" class="adm-link" title="Facturas de Compra" aria-label="Facturas de Compra">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></span>
-        <span class="adm-label">Facturas</span>
-      </a>
+        <div class="adm-sep" aria-hidden="true"></div>
 
-      <a routerLink="bodega-central" routerLinkActive="active" class="adm-link" title="Stock Global" aria-label="Stock Global">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">warehouse</span></span>
-        <span class="adm-label">Stock Global</span>
-      </a>
+        <a routerLink="banco-datos" routerLinkActive="active" class="adm-link" title="Banco de Datos" aria-label="Banco de Datos">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">database</span></span>
+          <span class="adm-label">Banco de Datos</span>
+        </a>
 
-      <div class="adm-sep" aria-hidden="true"></div>
+        <a routerLink="usuarios" routerLinkActive="active" class="adm-link" title="Usuarios y Roles" aria-label="Usuarios y Roles">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span></span>
+          <span class="adm-label">Usuarios</span>
+        </a>
+      </nav>
 
-      <!-- Administración -->
-      <a routerLink="banco-datos" routerLinkActive="active" class="adm-link" title="Banco de Datos" aria-label="Banco de Datos">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">database</span></span>
-        <span class="adm-label">Banco de Datos</span>
-      </a>
-
-      <a routerLink="usuarios" routerLinkActive="active" class="adm-link" title="Usuarios y Roles" aria-label="Usuarios y Roles">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span></span>
-        <span class="adm-label">Usuarios</span>
-      </a>
-
-    </nav>
-
-    <!-- Parte inferior: cerrar sesión -->
-    <div class="adm-bottom">
-      <button type="button" class="adm-link adm-logout" (click)="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">logout</span></span>
-        <span class="adm-label">Cerrar Sesión</span>
-      </button>
-    </div>
-
-  </aside>
+      <div class="adm-bottom">
+        <button type="button" class="adm-link adm-logout" (click)="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">logout</span></span>
+          <span class="adm-label">Cerrar Sesión</span>
+        </button>
+      </div>
+    </aside>
   </div>
 
-
-  <!-- ================= ÁREA PRINCIPAL SUPER ADMINISTRADOR (igual que el supervisor) ================= -->
+  <!-- Área Principal Super Administrador -->
   <main class="adm-main">
 
-    <!-- Telón de fondo para cerrar popovers al hacer click fuera -->
     <div *ngIf="mostrarPerfil" class="popover-backdrop" (click)="cerrarPanel()"></div>
 
-    <!-- Header Superior Super Administrador (mismo diseño que el supervisor) -->
+    <!-- Header Superior Super Administrador (estilo organizado como la imagen) -->
     <div class="svh-sticky-header">
-      <div class="svh-bar" style="position:relative; z-index:1; display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:10px 18px; min-height:68px; padding:10px 28px;">
-        <div class="svh-left" style="display:flex; align-items:center; flex:1 1 15rem; min-width:0;">
-          <div style="min-width:0;">
-            <h1 class="svh-title" style="margin:0; color:#17263a; font-size:17px; line-height:1.25; overflow-wrap:anywhere;">Bienvenido: {{ perfil.nombre || 'Super Administrador' }}</h1>
-            <span class="svh-sub" style="display:block; margin-top:2px; color:#475569; font-size:12px; font-weight:600; line-height:1.35; white-space:normal; overflow-wrap:anywhere;">Programa PAE</span>
+      <div class="svh-bar">
+        <div class="svh-left">
+          <div class="svh-brand-block">
+            <span class="svh-accent-bar" aria-hidden="true"></span>
+            <div class="svh-greeting-text">
+              <span class="svh-kicker">Bienvenido,</span>
+              <h1 class="svh-title" [attr.title]="perfil.nombre || 'Super Administrador'">{{ perfil.nombre || 'Super Administrador' }}</h1>
+            </div>
+          </div>
+
+          <span class="svh-vsep" aria-hidden="true"></span>
+
+          <div class="svh-meta-group">
+            <div class="svh-meta-item">
+              <span class="svh-meta-label">Programa</span>
+              <span class="svh-meta-value">Programa PAE</span>
+            </div>
+
+            <div class="svh-meta-item">
+              <span class="svh-meta-label">Cobertura</span>
+              <span class="svh-meta-value">Vista Territorial</span>
+            </div>
           </div>
         </div>
 
-        <div class="svh-right" style="display:flex; align-items:center; gap:14px; margin-left:auto;">
-
-          <!-- Notificaciones -->
+        <div class="svh-right">
           <ng-container *ngTemplateOutlet="centroNotificacionesSaaS"></ng-container>
 
-          <div style="width:1px; height:26px; background:#e2e8f0;" aria-hidden="true"></div>
+          <div class="svh-right-sep" aria-hidden="true"></div>
 
-          <!-- Perfil: solo avatar con aro amarillo (abre la página de perfil) -->
           <div style="position:relative;" class="dropdown-container">
             <a routerLink="/perfil" class="svh-user-btn" title="Mi perfil de usuario" aria-label="Mi perfil">
               <span class="svh-avatar-ring">
-                <img *ngIf="perfil.foto_perfil" [src]="perfil.foto_perfil" alt="" width="36" height="36" style="width:36px; height:36px; border-radius:50%; object-fit:cover; display:block;" />
-                <span *ngIf="!perfil.foto_perfil" style="width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#eaf2e8; color:#1d3f1b; font-size:13px; font-weight:700;">{{ iniciales }}</span>
+                <img *ngIf="perfil.foto_perfil" [src]="perfil.foto_perfil" alt="" width="36" height="36" class="svh-avatar-img" />
+                <span *ngIf="!perfil.foto_perfil" class="svh-avatar-initials">{{ iniciales }}</span>
               </span>
             </a>
           </div>
-
         </div>
       </div>
     </div>
 
-    <!-- Vistas Hijas Dinámicas -->
     <ng-container *ngIf="cargandoVista$ | async">
       <ng-container *ngTemplateOutlet="skeletonVistaGlobal"></ng-container>
     </ng-container>
@@ -1325,102 +1202,101 @@
 <!-- ================================================================= -->
 <div *ngIf="esAdministrador && !esSuperAdministrador && !esSupervisor" class="adm-shell">
 
-  <!-- Fondo del sistema y destellos integrados en el mismo SVG -->
   <ng-container *ngTemplateOutlet="fondoDestellosLayout"></ng-container>
 
-  <!-- ================= SIDEBAR ================= -->
   <div class="adm-slot">
-  <aside class="adm-rail" aria-label="Menú principal del administrador">
+    <aside class="adm-rail" aria-label="Menú principal del administrador">
+      <div class="adm-top">
+        <a routerLink="inicio" class="adm-brand" title="SIRAE - Sistema de Información y Registro Alimentario Escolar">
+          <img src="sirae-logo-dark.png" alt="Logo SIRAE" class="adm-logo" width="150" height="36" />
+        </a>
+      </div>
 
-    <!-- Logo (siempre visible) -->
-    <div class="adm-top">
-      <a routerLink="inicio" class="adm-brand" title="SIRAE - Sistema de Información y Registro Alimentario Escolar">
-        <img src="sirae-logo-dark.png" alt="Logo SIRAE" class="adm-logo" width="150" height="36" />
-      </a>
-    </div>
+      <nav class="adm-nav">
+        <a routerLink="inicio" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="adm-link" title="Inicio" aria-label="Inicio">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span></span>
+          <span class="adm-label">Inicio</span>
+        </a>
 
-    <!-- Navegación -->
-    <nav class="adm-nav">
+        <a routerLink="sedes-institucion" routerLinkActive="active" class="adm-link" title="Consultar sedes" aria-label="Sedes">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">apartment</span></span>
+          <span class="adm-label">Sedes</span>
+        </a>
 
-      <a routerLink="inicio" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="adm-link" title="Inicio" aria-label="Inicio">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span></span>
-        <span class="adm-label">Inicio</span>
-      </a>
+        <a routerLink="historial-entregas" routerLinkActive="active" class="adm-link" title="Recepción de Entregas" aria-label="Recepción de Entregas">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span></span>
+          <span class="adm-label">Recepción Entregas</span>
+        </a>
 
-      <a routerLink="sedes-institucion" routerLinkActive="active" class="adm-link" title="Consultar sedes" aria-label="Sedes">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">apartment</span></span>
-        <span class="adm-label">Sedes</span>
-      </a>
+        <a routerLink="ingredientes" routerLinkActive="active" class="adm-link" title="Inventario" aria-label="Inventario">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">inventory</span></span>
+          <span class="adm-label">Inventario</span>
+        </a>
 
-      <a routerLink="historial-entregas" routerLinkActive="active" class="adm-link" title="Recepción de Entregas" aria-label="Recepción de Entregas">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span></span>
-        <span class="adm-label">Recepción Entregas</span>
-      </a>
+        <a routerLink="usuarios" routerLinkActive="active" class="adm-link" title="Usuarios" aria-label="Usuarios">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">group</span></span>
+          <span class="adm-label">Usuarios</span>
+        </a>
+      </nav>
 
-      <a routerLink="ingredientes" routerLinkActive="active" class="adm-link" title="Inventario" aria-label="Inventario">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">inventory</span></span>
-        <span class="adm-label">Inventario</span>
-      </a>
-
-      <a routerLink="usuarios" routerLinkActive="active" class="adm-link" title="Usuarios" aria-label="Usuarios">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">group</span></span>
-        <span class="adm-label">Usuarios</span>
-      </a>
-
-    </nav>
-
-    <!-- Parte inferior: cerrar sesión -->
-    <div class="adm-bottom">
-      <button type="button" class="adm-link adm-logout" (click)="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión">
-        <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">logout</span></span>
-        <span class="adm-label">Cerrar Sesión</span>
-      </button>
-    </div>
-
-  </aside>
+      <div class="adm-bottom">
+        <button type="button" class="adm-link adm-logout" (click)="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <span class="adm-ico"><span class="material-symbols-outlined" aria-hidden="true">logout</span></span>
+          <span class="adm-label">Cerrar Sesión</span>
+        </button>
+      </div>
+    </aside>
   </div>
 
-
-  <!-- ================= ÁREA PRINCIPAL ADMINISTRADOR (igual que el supervisor) ================= -->
+  <!-- Área Principal Administrador -->
   <main class="adm-main">
 
-    <!-- Telón de fondo para cerrar popovers al hacer click fuera -->
     <div *ngIf="mostrarPerfil" class="popover-backdrop" (click)="cerrarPanel()"></div>
 
-    <!-- Header Superior Administrador (mismo diseño que el supervisor) -->
+    <!-- Header Superior Administrador (exacto como la imagen: Bienvenido + Institución educativa + Sede + Campana + Avatar) -->
     <div class="svh-sticky-header">
-      <div class="svh-bar" style="position:relative; z-index:1; display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:10px 18px; min-height:68px; padding:10px 28px;">
-        <div class="svh-left" style="display:flex; align-items:center; flex:1 1 15rem; min-width:0;">
-          <div style="min-width:0;">
-            <h1 class="svh-title" style="margin:0; color:#17263a; font-size:17px; line-height:1.25; overflow-wrap:anywhere;">Bienvenido: {{ perfil.nombre }}</h1>
-            <span *ngIf="institucionUsuario" class="svh-sub" style="display:block; margin-top:2px; color:#475569; font-size:12px; font-weight:600; line-height:1.35; white-space:normal; overflow-wrap:anywhere;">
-              {{ institucionUsuario }} <span style="color:#94a3b8; margin: 0 4px;">/</span> <span style="color:#0f172a; font-weight:700;">{{ nombreSedeActiva }}</span>
-            </span>
+      <div class="svh-bar">
+        <div class="svh-left">
+          <div class="svh-brand-block">
+            <span class="svh-accent-bar" aria-hidden="true"></span>
+            <div class="svh-greeting-text">
+              <span class="svh-kicker">Bienvenido,</span>
+              <h1 class="svh-title" [attr.title]="perfil.nombre">{{ perfil.nombre }}</h1>
+            </div>
+          </div>
+
+          <span *ngIf="institucionUsuario" class="svh-vsep" aria-hidden="true"></span>
+
+          <div *ngIf="institucionUsuario" class="svh-meta-group">
+            <div class="svh-meta-item">
+              <span class="svh-meta-label">Institución educativa</span>
+              <span class="svh-meta-value" [attr.title]="institucionUsuario">{{ institucionUsuario }}</span>
+            </div>
+
+            <div class="svh-meta-item">
+              <span class="svh-meta-label">Sede</span>
+              <span class="svh-meta-value" [attr.title]="nombreSedeActiva">{{ nombreSedeActiva }}</span>
+            </div>
           </div>
         </div>
 
-        <div class="svh-right" style="display:flex; align-items:center; gap:14px; margin-left:auto;">
-
-          <!-- Notificaciones -->
+        <div class="svh-right">
           <ng-container *ngTemplateOutlet="centroNotificacionesSaaS"></ng-container>
 
-          <div style="width:1px; height:26px; background:#e2e8f0;" aria-hidden="true"></div>
+          <div class="svh-right-sep" aria-hidden="true"></div>
 
-          <!-- Perfil: solo avatar con aro amarillo (abre la página de perfil) -->
           <div style="position:relative;" class="dropdown-container">
             <a routerLink="/perfil" class="svh-user-btn" [title]="perfil.nombre + ' · Mi perfil'" aria-label="Mi perfil">
               <span class="svh-avatar-ring">
-                <img *ngIf="perfil.foto_perfil" [src]="perfil.foto_perfil" alt="" width="36" height="36" style="width:36px; height:36px; border-radius:50%; object-fit:cover; display:block;" />
-                <img *ngIf="!perfil.foto_perfil" src="administrador.png" alt="" width="36" height="36" style="width:36px; height:36px; border-radius:50%; object-fit:cover; display:block;" />
+                <img *ngIf="perfil.foto_perfil" [src]="perfil.foto_perfil" alt="" width="36" height="36" class="svh-avatar-img" />
+                <img *ngIf="!perfil.foto_perfil" src="administrador.png" alt="" width="36" height="36" class="svh-avatar-img" />
               </span>
             </a>
           </div>
-
         </div>
       </div>
     </div>
 
-    <!-- Vistas Hijas Dinámicas -->
     <ng-container *ngIf="cargandoVista$ | async">
       <ng-container *ngTemplateOutlet="skeletonVistaGlobal"></ng-container>
     </ng-container>
@@ -1435,114 +1311,80 @@
 <!-- ================================================================= -->
 <div *ngIf="!esSuperAdministrador && !esSupervisor && !esAdministrador" class="modern-shell">
 
-  <!-- ================= SIDEBAR LATERAL ================= -->
   <aside class="modern-sidebar">
-    
-    <!-- Logo SIRAE Oficial (versión de alto contraste para fondo claro) -->
     <div class="modern-sidebar-logo">
       <a routerLink="inicio" class="modern-brand" title="SIRAE - Sistema de Información y Registro Alimentario Escolar">
         <img src="sirae-logo-dark.png" alt="Logo SIRAE" class="modern-brand-img" width="190" height="48" style="max-width:190px; max-height:48px; object-fit:contain;" />
       </a>
     </div>
 
-    <!-- Navegación con Íconos y Nombres -->
     <nav class="modern-sidebar-nav" aria-label="Menú principal del sistema">
-
-      <!-- INICIO -->
       <a routerLink="inicio" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="modern-nav-item" title="Inicio">
         <span class="material-symbols-outlined modern-nav-icon" aria-hidden="true">dashboard</span>
         <span class="modern-nav-text">Inicio</span>
       </a>
 
-      <!-- RECEPCIÓN DE ENTREGAS (Exclusivo para Administrador de Institución) -->
       <a *ngIf="esAdministrador" routerLink="historial-entregas" routerLinkActive="active" class="modern-nav-item" title="Recepción de Entregas">
         <span class="material-symbols-outlined modern-nav-icon" aria-hidden="true">local_shipping</span>
         <span class="modern-nav-text">Recepción Entregas</span>
       </a>
-      <!-- inventario solo de admin-->
+
       <a *ngIf="esAdministrador" routerLink="ingredientes" routerLinkActive="active" class="modern-nav-item" title="Inventario">
         <span class="material-symbols-outlined modern-nav-icon" aria-hidden="true">inventory</span>
         <span class="modern-nav-text">Inventario</span>
       </a>
+
       <a *ngIf="esAdministrador" routerLink="sedes-institucion" routerLinkActive="active" class="modern-nav-item" title="Consultar sedes">
         <span class="material-symbols-outlined modern-nav-icon" aria-hidden="true">apartment</span>
         <span class="modern-nav-text">Sedes</span>
       </a>
 
-      <!-- CONSULTA GRAMAJES: módulo no activo, oculto -->
-      <!-- <a *ngIf="esAdministrador || esJefa" routerLink="consulta-gramajes" routerLinkActive="active" class="modern-nav-item" title="Gramajes por Sede y Jornada">
-        <span class="material-symbols-outlined modern-nav-icon" aria-hidden="true">scale</span>
-        <span class="modern-nav-text">Gramajes</span>
-      </a> -->
-
-
-      <!-- USUARIOS -->
       <a routerLink="usuarios" routerLinkActive="active" class="modern-nav-item" title="Usuarios">
         <span class="material-symbols-outlined modern-nav-icon" aria-hidden="true">group</span>
         <span class="modern-nav-text">Usuarios</span>
       </a>
 
-      <!-- PLANILLAS Y REPORTES PAE (SIR-171..173) -->
       <a *ngIf="esAdministrador || esJefa" routerLink="/reportes-consumo" routerLinkActive="active"
          class="modern-nav-item" [title]="esJefa ? 'Planillas de Comedor Escolar' : 'Planillas y Reportes PAE'">
         <span class="material-symbols-outlined modern-nav-icon" aria-hidden="true">description</span>
         <span class="modern-nav-text">{{ esJefa ? 'Planillas' : 'Planillas y Reportes' }}</span>
       </a>
 
-      <!-- MENSAJERÍA -->
       <a routerLink="mensajeria" routerLinkActive="active" class="modern-nav-item" title="Mensajería">
         <span class="material-symbols-outlined modern-nav-icon" aria-hidden="true">chat</span>
         <span class="modern-nav-text">Mensajería</span>
       </a>
-
-      <!-- El "Historial de entregas" (reportes-consumo) es exclusivo del Supervisor / Super Admin.
-           El Administrador consulta el historial de SU institución desde "Recepción Entregas". -->
-
     </nav>
 
-    <!-- Pie del Sidebar: Solo Cerrar Sesión -->
     <div class="modern-sidebar-bottom">
       <button type="button" class="modern-nav-item modern-logout-btn" (click)="cerrarSesion()" title="Cerrar sesión">
         <span class="material-symbols-outlined modern-nav-icon" aria-hidden="true">logout</span>
         <span class="modern-nav-text">Cerrar Sesión</span>
       </button>
     </div>
-
   </aside>
 
-
-  <!-- ================= CONTENEDOR PRINCIPAL ================= -->
   <div class="modern-main-container">
-
-    <!-- Header Superior Limpio con Migas de Pan (Breadcrumbs) -->
     <header class="modern-top-header">
-      
-      <!-- Migas de Pan -->
       <nav class="modern-breadcrumb" aria-label="Ruta de navegación">
         <span class="material-symbols-outlined breadcrumb-home" aria-hidden="true">home</span>
         <a routerLink="inicio" class="breadcrumb-item">Inicio</a>
-        
+
         <ng-container *ngIf="pageTitle && pageTitle !== 'Inicio'">
           <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
           <span class="breadcrumb-current">{{ pageTitle }}</span>
         </ng-container>
 
-        <!-- Indicador para Administrador institucional -->
         <span *ngIf="esAdministrador && institucionUsuario" class="modern-inst-badge">
           {{ institucionUsuario }} / {{ nombreSedeActiva }}
         </span>
       </nav>
 
-      <!-- Zona Derecha: Notificaciones y Perfil -->
       <div class="modern-header-actions">
-
-        <!-- Telón de fondo para cerrar popovers al hacer click fuera -->
         <div *ngIf="mostrarPerfil" class="popover-backdrop" (click)="cerrarPanel()"></div>
 
-        <!-- Botón Notificaciones -->
         <ng-container *ngTemplateOutlet="centroNotificacionesSaaS"></ng-container>
 
-        <!-- Botón Perfil de Usuario con Avatar Dinámico -->
         <div class="dropdown-container">
           <a routerLink="/perfil" class="user-pill-btn" title="Mi perfil de usuario" aria-label="Menú de perfil" style="text-decoration:none;">
             <img *ngIf="perfil.foto_perfil" [src]="perfil.foto_perfil" alt="Avatar" class="user-avatar" width="36" height="36" style="width:36px; height:36px; border-radius:50%; object-fit:cover;" />
@@ -1554,29 +1396,25 @@
             <span class="material-symbols-outlined user-chevron" aria-hidden="true">expand_more</span>
           </a>
         </div>
-
       </div>
-
     </header>
 
-    <!-- Contenedor con Scroll para el contenido -->
     <main class="modern-content-viewport">
       <ng-container *ngIf="cargandoVista$ | async">
-      <ng-container *ngTemplateOutlet="skeletonVistaGlobal"></ng-container>
-    </ng-container>
-    <router-outlet></router-outlet>
+        <ng-container *ngTemplateOutlet="skeletonVistaGlobal"></ng-container>
+      </ng-container>
+      <router-outlet></router-outlet>
     </main>
-
   </div>
 
 </div>
+
 
 <!-- ================================================================= -->
 <!-- PLANTILLA SAAS: CENTRO DE NOTIFICACIONES (DROPDOWN MODERNO)       -->
 <!-- ================================================================= -->
 <ng-template #centroNotificacionesSaaS>
   <div style="position:relative;" class="dropdown-container">
-    <!-- Botón Campana con Badge numérico circular rojo -->
     <button type="button" (click)="toggleNotificaciones()" class="saas-notif-bell-btn"
       [class.abierta]="mostrarNotificaciones"
       [attr.aria-label]="'Notificaciones' + (notificacionesNoLeidas > 0 ? ' (' + notificacionesNoLeidas + ' sin leer)' : '')">
@@ -1592,48 +1430,42 @@
       </span>
     </button>
 
-    <!-- Dropdown Centro de Notificaciones -->
     <div *ngIf="mostrarNotificaciones" class="saas-notif-dropdown">
-      <!-- Puntero superior que apunta a la campana -->
       <div class="saas-dropdown-arrow"></div>
 
-      <!-- Pestañas: Todas / No leídas / Leídas -->
       <div class="saas-notif-tabs">
-        <button type="button" 
-          class="saas-tab-btn" 
+        <button type="button"
+          class="saas-tab-btn"
           [class.activa]="filtroNotificaciones === 'todas'"
           (click)="cambiarFiltroNotificaciones('todas', $event)">
           Todas <span class="saas-tab-count">({{ listaNotificaciones.length }})</span>
         </button>
-        <button type="button" 
-          class="saas-tab-btn" 
+        <button type="button"
+          class="saas-tab-btn"
           [class.activa]="filtroNotificaciones === 'no_leidas'"
           (click)="cambiarFiltroNotificaciones('no_leidas', $event)">
           No leídas <span class="saas-tab-count">({{ notificacionesNoLeidas }})</span>
         </button>
-        <button type="button" 
-          class="saas-tab-btn" 
+        <button type="button"
+          class="saas-tab-btn"
           [class.activa]="filtroNotificaciones === 'leidas'"
           (click)="cambiarFiltroNotificaciones('leidas', $event)">
           Leídas <span class="saas-tab-count">({{ notificacionesLeidas }})</span>
         </button>
       </div>
 
-      <!-- Lista de Notificaciones -->
       <div class="saas-notif-list">
         <div *ngIf="notificacionesFiltradas.length === 0" class="saas-notif-empty">
           <span class="material-symbols-outlined saas-empty-icon">notifications_none</span>
           <span>No tienes notificaciones recibidas</span>
         </div>
 
-        <!-- Cada fila toma su color de acento desde obtenerIconoNotificacion(noti).color (sin icono circular) -->
-        <div *ngFor="let noti of notificacionesFiltradas; trackBy: trackByNotificacion" 
-          class="saas-notif-row" 
+        <div *ngFor="let noti of notificacionesFiltradas; trackBy: trackByNotificacion"
+          class="saas-notif-row"
           [class.sin-leer]="!noti.leida"
           [style.--acento]="obtenerIconoNotificacion(noti).color"
           (click)="abrirNotificacion(noti, $event)">
 
-          <!-- Contenido: Título + tiempo/estado arriba; barrita vertical de color + mensaje debajo -->
           <div class="saas-notif-body">
             <div class="saas-notif-header-row">
               <span class="saas-notif-title">{{ (noti.titulo || '').replace('🔔', '').replace('📦', '').replace('✅', '').replace('⚠️', '').replace('❌', '').replace('📢', '').replace('🚚', '').replace('📍', '').replace('🕒', '').replace('⚡', '').replace('🔴', '').replace('🟠', '').replace('🟡', '').replace('🟢', '').replace('📋', '').replace('📝', '').replace('🧾', '').trim() }}</span>
@@ -1650,7 +1482,6 @@
         </div>
       </div>
 
-      <!-- Pie con botón amarillo Marcar todas como leídas -->
       <div class="saas-notif-footer">
         <button type="button" class="saas-btn-marcar-todas" (click)="marcarTodasComoLeidasDesdePanel($event)">
           Marcar todas como leídas
@@ -1660,19 +1491,17 @@
   </div>
 </ng-template>
 
+
 <!-- ================================================================= -->
 <!-- TOAST FLOTANTE EN TIEMPO REAL (ESQUINA INFERIOR DERECHA)          -->
 <!-- ================================================================= -->
 <aside *ngIf="toastNotificacion" class="saas-floating-toast" aria-live="polite">
-  <!-- Punto azul vibrante -->
   <div class="saas-toast-dot"></div>
 
-  <!-- Contenido del Toast -->
   <div class="saas-toast-content">
     <strong class="saas-toast-title">{{ (toastNotificacion.titulo || '').replace('🔔', '').replace('📦', '').replace('✅', '').replace('⚠️', '').replace('❌', '').replace('📢', '').replace('🚚', '').replace('📍', '').replace('🕒', '').replace('⚡', '').replace('🔴', '').replace('🟠', '').replace('🟡', '').replace('🟢', '').replace('📋', '').replace('📝', '').replace('🧾', '').trim() }}</strong>
     <p class="saas-toast-body">{{ toastNotificacion.mensaje }}</p>
 
-    <!-- Botón de acción directa si aplica -->
     <div class="saas-toast-actions" *ngIf="toastNotificacion.ruta_accion || toastNotificacion.accion?.ruta">
       <button type="button" class="saas-toast-btn-action" (click)="abrirNotificacionDesdeToast(toastNotificacion, $event)">
         {{ toastNotificacion.accion?.textoBoton || 'Ver detalle' }}
@@ -1680,18 +1509,17 @@
     </div>
   </div>
 
-  <!-- Botón cerrar -->
   <button type="button" class="saas-toast-close-btn" (click)="cerrarToast()" aria-label="Cerrar notificación">
     <span class="material-symbols-outlined" style="font-size:16px;">close</span>
   </button>
 </aside>
+
 
 <!-- ================================================================= -->
 <!-- MODAL DE DETALLE DE NOTIFICACIÓN (FLUJO MODAL ORIGINAL)           -->
 <!-- ================================================================= -->
 <div *ngIf="notificacionAbierta" class="saas-notif-modal-backdrop" (mousedown)="$event.stopPropagation()" (click)="cerrarNotificacionDesdeBackdrop($event)">
   <div class="saas-notif-modal-card" (mousedown)="$event.stopPropagation()" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
-    <!-- Cabecera limpia sin iconos -->
     <div class="saas-notif-modal-header">
       <div class="saas-notif-modal-meta">
         <div class="saas-notif-modal-tags">
@@ -1707,38 +1535,31 @@
         </h3>
       </div>
 
-      <!-- Botón X Cerrar -->
       <button type="button" class="saas-notif-modal-close" (click)="cerrarNotificacionAbierta($event)" title="Cerrar ventana">
         <span class="material-symbols-outlined" style="font-size: 18px;">close</span>
       </button>
     </div>
 
-    <!-- Metadatos de remitente / sede si existen -->
     <div *ngIf="notificacionAbierta.nombre_remitente || notificacionAbierta.nombre_sede" class="saas-notif-modal-context">
       <span *ngIf="notificacionAbierta.nombre_remitente">Remitente: <strong>{{ notificacionAbierta.nombre_remitente }}</strong></span>
       <span *ngIf="notificacionAbierta.nombre_sede">Sede: <strong>{{ notificacionAbierta.nombre_sede }}</strong></span>
     </div>
 
-    <!-- Cuerpo del mensaje -->
     <div class="saas-notif-modal-body">
       <p class="saas-notif-modal-message">{{ notificacionAbierta.mensaje }}</p>
-      
-      <!-- Si trae fotografía adjunta -->
+
       <div *ngIf="notificacionAbierta.imagen_url" style="margin-top: 14px;">
         <img [src]="notificacionAbierta.imagen_url" alt="Adjunto" style="max-height: 220px; border-radius: 12px; border: 1px solid #e2e8f0; object-fit: contain;" />
       </div>
     </div>
 
-    <!-- Botones de Acción (flujo fiel a la imagen de referencia) -->
     <div class="saas-notif-modal-actions">
-      <!-- Fila 1: Volver a la lista -->
       <div class="saas-notif-modal-row-top">
         <button type="button" class="saas-notif-btn-secondary" (click)="volverAListaNotificaciones($event)">
           ← Volver a la lista
         </button>
       </div>
 
-      <!-- Fila 2: Dejar como no leída / Ir al módulo relacionado / Cerrar -->
       <div class="saas-notif-modal-row-bottom">
         <button *ngIf="notificacionAbierta.leida" type="button" class="saas-notif-btn-secondary" (click)="dejarComoNoLeidaYCerrar()">
           Dejar como no leída
@@ -1754,6 +1575,7 @@
   </div>
 </div>
 
+
 <!-- ================================================================= -->
 <!-- TEMPLATE GLOBAL: SKELETON LOADER ADAPTADO A CADA INTERFAZ         -->
 <!-- ================================================================= -->
@@ -1761,7 +1583,6 @@
   <div class="sirae-skeleton-panel" aria-busy="true" aria-label="Cargando información del sistema" [ngSwitch]="tipoSkeletonVista">
     <app-sirae-loader [compacto]="true" titulo="Cargando vista..." subtitulo="Preparando la información en SIRAE"></app-sirae-loader>
 
-    <!-- VARIANTE 1: DASHBOARD / INICIO (Banner + 4 KPIs + 2 Gráficas/Paneles) -->
     <ng-container *ngSwitchCase="'dashboard'">
       <div class="sirae-sk-card" style="padding:22px 24px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
@@ -1801,7 +1622,6 @@
       </div>
     </ng-container>
 
-    <!-- VARIANTE 2: TARJETAS / GRILLA (Instituciones, Sedes, Menús, Usuarios, Contratos, Banco de datos) -->
     <ng-container *ngSwitchCase="'cards'">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
         <div style="display:flex; flex-direction:column; gap:8px;">
@@ -1833,7 +1653,6 @@
       </div>
     </ng-container>
 
-    <!-- VARIANTE 3: FORMULARIO / DETALLE (Perfil, Entregas, Detalle Contrato, Asistencia) -->
     <ng-container *ngSwitchCase="'form'">
       <div style="display:flex; flex-direction:column; gap:8px;">
         <div class="sirae-sk-box" style="width:210px; height:20px;"></div>
@@ -1866,7 +1685,6 @@
       </div>
     </ng-container>
 
-    <!-- VARIANTE 4: TABLA / LISTA (Historial, Reportes, Facturas, Inventario) -->
     <ng-container *ngSwitchDefault>
       <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px;">
         <div style="display:flex; flex-direction:column; gap:8px;">
