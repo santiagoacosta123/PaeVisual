@@ -1,9 +1,6 @@
 <style>
   /* =====================================================================
      RIEL LATERAL UNIFICADO (Supervisor · Super Administrador · Administrador)
-     Barra blanca flotante: solo iconos y, al pasar el mouse, se despliegan
-     los nombres. El ítem activo se funde con la página (muesca curva) y
-     lleva un círculo amarillo. El logo SIRAE siempre está visible.
      ===================================================================== */
   .adm-shell {
     --adm-page-bg: #fafafa;
@@ -129,13 +126,14 @@
     transition-delay: .1s;
   }
 
-  .adm-top {
+  .adm-shell .adm-top {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    min-height: 68px;
-    padding: 12px 10px;
+    height: 72px;
+    min-height: 72px;
+    padding: 10px;
     margin-bottom: 10px;
     border-bottom: 1px solid #f1f5f9;
     box-sizing: border-box;
@@ -320,7 +318,7 @@
   }
 
   /* =====================================================================
-     BARRA SUPERIOR: barra vertical + Bienvenido/Título | Institución | Sede + Campana + Avatar
+     BARRA SUPERIOR (idéntica a la imagen de referencia, 72px nivelado)
      ===================================================================== */
   .adm-search {
     position: relative;
@@ -376,7 +374,7 @@
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  .svh-sticky-header {
+  .adm-shell .svh-sticky-header {
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -386,7 +384,7 @@
     pointer-events: none;
   }
 
-  .svh-bar {
+  .adm-shell .svh-sticky-header .svh-bar {
     position: relative;
     z-index: 1;
     width: 100%;
@@ -397,137 +395,142 @@
     align-items: center;
     justify-content: space-between;
     gap: 14px 20px;
-    min-height: 68px;
-    padding: 12px 28px;
-    background: rgba(255, 255, 255, 0.96) !important;
+    height: 72px;
+    min-height: 72px;
+    padding: 10px 28px;
+    background: rgba(255, 255, 255, 0.98) !important;
     backdrop-filter: blur(14px) saturate(160%);
     -webkit-backdrop-filter: blur(14px) saturate(160%);
     border: none !important;
     border-bottom: 1px solid #e2e8f0 !important;
     border-radius: 0 !important;
-    box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 2px 10px -6px rgba(15, 23, 42, 0.06) !important;
   }
 
-  .svh-left {
-    display: flex;
-    align-items: center;
-    gap: 18px;
+  .adm-shell .svh-sticky-header .svh-left {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    text-align: left !important;
+    gap: 2px;
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  /* Bloque principal izquierdo con barra vertical amarilla */
-  .svh-brand-block {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    flex-shrink: 0;
-  }
-
-  .svh-accent-bar {
-    width: 4px;
-    height: 36px;
-    border-radius: 999px;
-    background: #F5B81F;
-    flex-shrink: 0;
-  }
-
-  .svh-greeting-text {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
-  }
-
-  .svh-kicker {
+  .adm-shell .svh-kicker {
     display: block;
-    font-size: 11.5px;
+    padding-left: 12px;
+    font-size: 11px;
     font-weight: 500;
     color: #64748b;
     line-height: 1.2;
   }
 
-  .svh-title {
+  .adm-shell .svh-title-line {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .adm-shell .svh-accent-bar {
+    width: 4px;
+    height: 18px;
+    border-radius: 999px;
+    background: #F5B81F;
+    flex-shrink: 0;
+  }
+
+  .adm-shell .svh-title {
     margin: 0;
     color: #0f172a;
-    font-size: 17.5px;
+    font-size: 17px;
     font-weight: 800;
     letter-spacing: -0.015em;
     line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 280px;
   }
 
-  /* Separador vertical entre saludo y metadatos */
-  .svh-vsep {
-    width: 1px;
-    height: 32px;
-    background: #e2e8f0;
-    flex-shrink: 0;
-  }
-
-  /* Bloques de Institución y Sede en dos líneas (como la imagen) */
-  .svh-meta-group {
+  .adm-shell .svh-meta-inline {
     display: flex;
     align-items: center;
-    gap: 28px;
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  .svh-meta-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  .svh-meta-label {
-    font-size: 11px;
-    font-weight: 500;
-    color: #64748b;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-
-  .svh-meta-value {
-    font-size: 13px;
-    font-weight: 700;
-    color: #0f172a;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    padding-left: 12px;
+    margin-top: 1px;
+    font-size: 12px;
     line-height: 1.25;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .adm-shell .svh-meta-value {
+    color: #475569;
+    font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 280px;
   }
 
-  .svh-right {
+  .adm-shell .svh-meta-sep {
+    color: #cbd5e1;
+    font-weight: 400;
+    user-select: none;
+  }
+
+  .adm-shell .svh-right {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 14px;
     margin-left: auto;
-    flex-shrink: 0;
+    flex: 0 0 auto;
   }
 
-  .svh-right-sep {
+  .adm-shell .svh-right-sep {
     width: 1px;
     height: 26px;
     background: #e2e8f0;
   }
 
-  @media (max-width: 960px) {
-    .svh-meta-group { gap: 16px; }
-    .svh-meta-value { max-width: 170px; }
-    .svh-title { max-width: 190px; }
+  /* Campana limpia sin borde circular (como en la imagen) */
+  .adm-shell .saas-notif-bell-btn {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    width: 36px;
+    height: 36px;
+  }
+  .adm-shell .saas-notif-bell-btn:hover,
+  .adm-shell .saas-notif-bell-btn:focus-visible,
+  .adm-shell .saas-notif-bell-btn.abierta {
+    background: #fffbeb !important;
+  }
+  .adm-shell .saas-notif-bell-btn::before { display: none !important; }
+  .adm-shell .saas-bell-icon {
+    width: 21px;
+    height: 21px;
+    color: #334155;
+  }
+  .adm-shell .saas-notif-badge {
+    top: 0px;
+    right: 0px;
   }
 
   @media (max-width: 720px) {
-    .svh-bar { padding: 10px 16px; }
-    .svh-vsep,
-    .svh-meta-group { display: none; }
+    .adm-shell .svh-sticky-header .svh-bar {
+      height: auto;
+      min-height: 72px;
+      padding: 10px 16px;
+    }
+    .adm-shell .svh-title { font-size: 15.5px; }
+    .adm-shell .svh-meta-inline { font-size: 11px; gap: 2px 6px; }
   }
 
   /* ---- SKELETON LOADER GLOBAL ---- */
@@ -535,9 +538,9 @@
     0%   { background-position: 200% 0; }
     100% { background-position: -200% 0; }
   }
-  .sirae-skeleton-panel {
+  .adm-shell .sirae-skeleton-panel {
     position: absolute;
-    inset: 68px 0 0 0;
+    inset: 72px 0 0 0;
     z-index: 900;
     background: #f8fafc;
     padding: 22px 32px 24px 24px;
@@ -572,34 +575,6 @@
     border-bottom: 1px solid #f1f5f9;
   }
   .sirae-sk-row:last-child { border-bottom: none; }
-
-  .svh-notif-btn {
-    position: relative;
-    background: transparent;
-    border: none;
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    border-radius: 50%;
-    transition: background .18s ease, transform .18s ease;
-  }
-  .svh-notif-btn:hover { background: #f8fafc; transform: scale(1.06); }
-  .svh-notif-btn:hover .material-symbols-outlined { animation: svhBellWiggle .55s ease; }
-
-  .svh-notif-dot {
-    position: absolute;
-    top: 7px;
-    right: 8px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #F5B81F;
-    box-shadow: 0 0 0 2px #fff;
-    pointer-events: none;
-  }
 
   .svh-user-btn {
     background: transparent;
@@ -667,8 +642,6 @@
     font-weight: 700;
   }
 
-  .svh-notif-pop { animation: svhDropIn .18s cubic-bezier(.22, 1, .36, 1) both; }
-
   /* =====================================================================
      TEMA VERDE (solo Super Administrador): .adm-shell.adm-verde
      ===================================================================== */
@@ -683,18 +656,20 @@
     border-color: #2B5424;
     box-shadow: 0 0 0 3px rgba(22, 138, 67, .22);
   }
-  .adm-verde .svh-notif-dot { background: #2B5424; }
   .adm-verde .svh-avatar-ring { border-color: #2B5424; }
   .adm-verde .svh-avatar-ring::after { border-color: #2B5424; }
   .adm-verde .svh-user-btn:hover .svh-avatar-ring {
     border-color: #1d3f1b;
     box-shadow: 0 6px 16px -4px rgba(22, 138, 67, .45);
   }
+  .adm-verde .saas-notif-bell-btn:hover,
+  .adm-verde .saas-notif-bell-btn:focus-visible,
+  .adm-verde .saas-notif-bell-btn.abierta {
+    background: #eaf2e8 !important;
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    .svh-user-btn:hover .svh-avatar-ring::after,
-    .svh-notif-btn:hover .material-symbols-outlined,
-    .svh-notif-pop { animation: none !important; }
+    .svh-user-btn:hover .svh-avatar-ring::after { animation: none !important; }
   }
 
   /* =====================================================================
@@ -1018,38 +993,26 @@
   <!-- Área Principal Supervisor -->
   <main class="adm-main">
 
-    <!-- Barra superior Header Supervisor (estilo organizado como la imagen) -->
+    <!-- Barra superior Header Supervisor (idéntica a la imagen) -->
     <div *ngIf="institucionActiva" class="svh-sticky-header">
       <div class="svh-bar">
         <div class="svh-left">
-          <div class="svh-brand-block">
+          <span class="svh-kicker">Panel Supervisor</span>
+
+          <div class="svh-title-line">
             <span class="svh-accent-bar" aria-hidden="true"></span>
-            <div class="svh-greeting-text">
-              <span class="svh-kicker">Panel Supervisor</span>
-              <h1 class="svh-title" [attr.title]="tituloEncabezado">{{ tituloEncabezado }}</h1>
-            </div>
+            <h1 class="svh-title" [attr.title]="tituloEncabezado">{{ tituloEncabezado }}</h1>
           </div>
 
-          <span class="svh-vsep" aria-hidden="true"></span>
-
-          <div *ngIf="institucionActiva as institucion; else sinInstitucionSupervisor" class="svh-meta-group">
-            <div class="svh-meta-item">
-              <span class="svh-meta-label">Institución educativa</span>
-              <span class="svh-meta-value" [attr.title]="institucion.nombre_institucion">{{ formatearNombreInstitucion(institucion.nombre_institucion) }}</span>
-            </div>
-
-            <div class="svh-meta-item">
-              <span class="svh-meta-label">Sede</span>
-              <span class="svh-meta-value" [attr.title]="nombreSedeActiva">{{ nombreSedeActiva }}</span>
-            </div>
+          <div *ngIf="institucionActiva as institucion; else sinInstitucionSupervisor" class="svh-meta-inline">
+            <span class="svh-meta-value" [attr.title]="institucion.nombre_institucion">{{ formatearNombreInstitucion(institucion.nombre_institucion) }}</span>
+            <span class="svh-meta-sep" aria-hidden="true">|</span>
+            <span class="svh-meta-value" [attr.title]="nombreSedeActiva">{{ nombreSedeActiva }}</span>
           </div>
 
           <ng-template #sinInstitucionSupervisor>
-            <div class="svh-meta-group">
-              <div class="svh-meta-item">
-                <span class="svh-meta-label">Institución educativa</span>
-                <span class="svh-meta-value">Selecciona una institución para comenzar</span>
-              </div>
+            <div class="svh-meta-inline">
+              <span class="svh-meta-value">Selecciona una institución para comenzar</span>
             </div>
           </ng-template>
         </div>
@@ -1144,30 +1107,21 @@
 
     <div *ngIf="mostrarPerfil" class="popover-backdrop" (click)="cerrarPanel()"></div>
 
-    <!-- Header Superior Super Administrador (estilo organizado como la imagen) -->
+    <!-- Header Superior Super Administrador -->
     <div class="svh-sticky-header">
       <div class="svh-bar">
         <div class="svh-left">
-          <div class="svh-brand-block">
+          <span class="svh-kicker">Panel Super Administrador</span>
+
+          <div class="svh-title-line">
             <span class="svh-accent-bar" aria-hidden="true"></span>
-            <div class="svh-greeting-text">
-              <span class="svh-kicker">Bienvenido,</span>
-              <h1 class="svh-title" [attr.title]="perfil.nombre || 'Super Administrador'">{{ perfil.nombre || 'Super Administrador' }}</h1>
-            </div>
+            <h1 class="svh-title" [attr.title]="perfil.nombre || 'Super Administrador'">Bienvenido, {{ perfil.nombre || 'Super Administrador' }}</h1>
           </div>
 
-          <span class="svh-vsep" aria-hidden="true"></span>
-
-          <div class="svh-meta-group">
-            <div class="svh-meta-item">
-              <span class="svh-meta-label">Programa</span>
-              <span class="svh-meta-value">Programa PAE</span>
-            </div>
-
-            <div class="svh-meta-item">
-              <span class="svh-meta-label">Cobertura</span>
-              <span class="svh-meta-value">Vista Territorial</span>
-            </div>
+          <div class="svh-meta-inline">
+            <span class="svh-meta-value">Programa PAE</span>
+            <span class="svh-meta-sep" aria-hidden="true">|</span>
+            <span class="svh-meta-value">Vista Territorial</span>
           </div>
         </div>
 
@@ -1253,30 +1207,21 @@
 
     <div *ngIf="mostrarPerfil" class="popover-backdrop" (click)="cerrarPanel()"></div>
 
-    <!-- Header Superior Administrador (exacto como la imagen: Bienvenido + Institución educativa + Sede + Campana + Avatar) -->
+    <!-- Header Superior Administrador -->
     <div class="svh-sticky-header">
       <div class="svh-bar">
         <div class="svh-left">
-          <div class="svh-brand-block">
+          <span class="svh-kicker">Panel Administrador</span>
+
+          <div class="svh-title-line">
             <span class="svh-accent-bar" aria-hidden="true"></span>
-            <div class="svh-greeting-text">
-              <span class="svh-kicker">Bienvenido,</span>
-              <h1 class="svh-title" [attr.title]="perfil.nombre">{{ perfil.nombre }}</h1>
-            </div>
+            <h1 class="svh-title" [attr.title]="perfil.nombre">Bienvenido, {{ perfil.nombre }}</h1>
           </div>
 
-          <span *ngIf="institucionUsuario" class="svh-vsep" aria-hidden="true"></span>
-
-          <div *ngIf="institucionUsuario" class="svh-meta-group">
-            <div class="svh-meta-item">
-              <span class="svh-meta-label">Institución educativa</span>
-              <span class="svh-meta-value" [attr.title]="institucionUsuario">{{ formatearNombreInstitucion(institucionUsuario) }}</span>
-            </div>
-
-            <div class="svh-meta-item">
-              <span class="svh-meta-label">Sede</span>
-              <span class="svh-meta-value" [attr.title]="nombreSedeActiva">{{ nombreSedeActiva }}</span>
-            </div>
+          <div *ngIf="institucionUsuario" class="svh-meta-inline">
+            <span class="svh-meta-value" [attr.title]="institucionUsuario">{{ formatearNombreInstitucion(institucionUsuario) }}</span>
+            <span class="svh-meta-sep" aria-hidden="true">|</span>
+            <span class="svh-meta-value" [attr.title]="nombreSedeActiva">{{ nombreSedeActiva }}</span>
           </div>
         </div>
 

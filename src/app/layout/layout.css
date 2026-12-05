@@ -105,6 +105,23 @@
   background: transparent;
 }
 
+.adm-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 68px;
+  min-height: 68px;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #f1f5f9;
+  box-sizing: border-box;
+}
+
+.sirae-skeleton-panel {
+  inset: 68px 0 0 0;
+}
+
 .sv-slot {
   position: relative; flex-shrink: 0; width: 84px; display: flex; flex-direction: column; z-index: 20;
   transition: width .25s cubic-bezier(.2, .8, .2, 1);
@@ -142,34 +159,153 @@
 .sv-link.sv-logout { color: #e53935; }
 .sv-link.sv-logout:hover { background: #fdecea; color: #c62828; }
 
-/* ===== Encabezado del Supervisor ===== */
+/* ===== Encabezado del Supervisor / Admin / Super Admin (68px nivelado) ===== */
 .svh-bar {
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 20px;
-  padding: 10px 22px;
+  border: none;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 0;
+  padding: 8px 28px;
+  height: 68px;
+  min-height: 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px 20px;
   flex-wrap: nowrap;
-  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08);
   flex-shrink: 0;
   position: relative;
   z-index: 1;
+  box-sizing: border-box;
 }
-.svh-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 0; flex-wrap: wrap; }
-.svh-left > div:nth-child(2) { flex: none; }
+
+.svh-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.svh-kicker {
+  display: block;
+  padding-left: 12px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.15;
+}
+
+.svh-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.svh-accent-bar {
+  width: 4px;
+  height: 17px;
+  border-radius: 999px;
+  background: #F5B81F;
+  flex-shrink: 0;
+}
+
+.svh-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #0f172a;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.svh-meta-inline {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding-left: 12px;
+  margin-top: 1px;
+  font-size: 11.5px;
+  line-height: 1.2;
+  width: 100%;
+  min-width: 0;
+}
+
+.svh-meta-pair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.svh-meta-label {
+  color: #64748b;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.svh-meta-value {
+  color: #0f172a;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.svh-meta-sep {
+  color: #cbd5e1;
+  font-weight: 400;
+  user-select: none;
+}
+
 .svh-center { display: flex; align-items: center; justify-content: center; min-width: 0; flex: 0 1 auto; }
-.svh-right { display: flex; align-items: center; justify-content: flex-end; gap: 12px; position: relative; flex: 1 1 0; }
+
+.svh-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  position: relative;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.svh-right-sep {
+  width: 1px;
+  height: 26px;
+  background: #e2e8f0;
+}
+
+@media (max-width: 720px) {
+  .svh-bar {
+    height: auto;
+    min-height: 68px;
+    padding: 8px 16px;
+  }
+  .svh-title { font-size: 15px; }
+  .svh-meta-inline { font-size: 11px; gap: 2px 6px; }
+}
+
 .svh-ico {
   width: 40px; height: 40px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center;
   background: #F5B81F; color: #ffffff; box-shadow: 0 8px 16px -10px rgba(244, 180, 31, .9);
 }
 .svh-ico .material-symbols-outlined { font-size: 22px; }
-.svh-title { margin: 0; font-size: 17px; font-weight: 800; color: #1a1a1a; line-height: 1.15; white-space: nowrap; }
 .svh-sub { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 500; color: #64748b; white-space: nowrap; }
 .svh-line { display: flex; gap: 3px; margin-top: 4px; }
 .svh-line i { display: block; height: 4px; border-radius: 3px; }
@@ -224,7 +360,6 @@
 
 /* =========================================================
    LAYOUT ADMINISTRADOR Y SUPER ADMINISTRADOR
-   Estilo idéntico a la referencia visual
    ========================================================= */
 
 .modern-shell {
@@ -237,10 +372,6 @@
   color: #0f172a;
   box-sizing: border-box;
 }
-
-/* =========================================================
-   SIDEBAR LATERAL
-   ========================================================= */
 
 .modern-sidebar {
   width: 252px;
@@ -282,7 +413,6 @@
   transform: scale(1.02);
 }
 
-/* Lista de Navegación */
 .modern-sidebar-nav {
   display: flex;
   flex-direction: column;
@@ -347,7 +477,6 @@
   flex: 1;
 }
 
-/* Pie del Sidebar: Configuración y Cerrar Sesión */
 .modern-sidebar-bottom {
   padding: 12px;
   border-top: 1px solid #f1f5f9;
@@ -382,10 +511,6 @@
   color: #b91c1c;
 }
 
-/* =========================================================
-   CONTENEDOR PRINCIPAL
-   ========================================================= */
-
 .modern-main-container {
   flex: 1;
   min-width: 0;
@@ -395,10 +520,6 @@
   overflow: hidden;
   background: #f8fafc;
 }
-
-/* =========================================================
-   TOP HEADER CON MIGAS DE PAN (BREADCRUMBS)
-   ========================================================= */
 
 .modern-top-header {
   height: 64px;
@@ -458,7 +579,6 @@
   margin-left: 6px;
 }
 
-/* Acciones en la cabecera */
 .modern-header-actions {
   display: flex;
   align-items: center;
@@ -470,7 +590,6 @@
   position: relative;
 }
 
-/* Botón Notificaciones */
 .notif-btn {
   width: 38px;
   height: 38px;
@@ -508,7 +627,6 @@
   border: 2px solid #ffffff;
 }
 
-/* Botón Perfil de Usuario */
 .user-pill-btn {
   display: flex;
   align-items: center;
@@ -582,7 +700,6 @@
   cursor: default;
 }
 
-/* Notificaciones Popover */
 .notif-popover {
   width: 320px;
   padding: 16px;
@@ -644,7 +761,6 @@
   color: #475569;
 }
 
-/* Perfil Popover */
 .profile-popover {
   width: 290px;
   padding: 18px;
@@ -749,7 +865,6 @@
   color: #b91c1c;
 }
 
-/* Vistas de edición de perfil y contraseña en popover */
 .profile-edit-view {
   font-size: 12px;
 }
@@ -843,7 +958,6 @@
   box-sizing: border-box;
 }
 
-/* Estilos para supervisor */
 .active-icon-link {
   background: #fdf5e6 !important;
   color: #F5B81F !important;
@@ -878,7 +992,6 @@
   overflow-y: auto;
 }
 
-/* Agrupaciones visuales con etiquetas limpias */
 .superadmin-nav-group {
   display: flex;
   flex-direction: column;
@@ -895,7 +1008,6 @@
   display: block;
 }
 
-/* Ítems de navegación */
 .superadmin-nav-item {
   display: flex;
   align-items: center;
@@ -953,7 +1065,6 @@
   color: #0f172a;
 }
 
-/* Pie del Sidebar: Tarjeta de Identidad y Cerrar Sesión */
 .superadmin-sidebar-bottom {
   padding: 14px 14px 18px 14px;
   border-top: 1px solid #f1f5f9;
@@ -1048,7 +1159,6 @@
   transform: translateX(2px);
 }
 
-/* Top Header Super Admin */
 .superadmin-top-header {
   height: 64px;
   padding: 0 32px;
@@ -1144,8 +1254,6 @@
 
 /* =========================================================
    ESTABILIZACIÓN DE IMÁGENES Y PREVENCIÓN DE FOUC / SALTOS
-   Previene que imágenes como las de Registrar Entrega se muestren
-   gigantes antes de que carguen los estilos del componente hijo
    ========================================================= */
 ::ng-deep img {
   max-width: 100%;
@@ -1169,14 +1277,10 @@
   height: 140px !important;
 }
 
-
-
-
 /* ============================================================
    SAAS NOTIFICATION CENTER — Bell, Dropdown, Tabs, Rows, Toast
    ============================================================ */
 
-/* ---- Bell button (animación únicamente al pasar el mouse) ---- */
 @keyframes saasBellHoverChime {
   0%, 100% { transform: rotate(0deg); }
   16% { transform: rotate(16deg); }
@@ -1298,7 +1402,6 @@
   animation: saasBellWavePop 0.65s ease-out both;
 }
 
-/* ---- Numeric badge ---- */
 .saas-notif-badge {
   position: absolute;
   top: -4px;
@@ -1338,7 +1441,6 @@
   }
 }
 
-/* ---- Dropdown panel ---- */
 .saas-notif-dropdown {
   position: absolute;
   right: 0;
@@ -1359,7 +1461,6 @@
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Arrow pointer at the top of the dropdown */
 .saas-dropdown-arrow {
   position: absolute;
   top: -6px;
@@ -1372,7 +1473,6 @@
   transform: rotate(45deg);
 }
 
-/* ---- Tabs (Todas / No leídas / Leídas) ---- */
 .saas-notif-tabs {
   display: flex !important;
   gap: 0;
@@ -1402,7 +1502,6 @@
   margin-left: 4px;
 }
 
-/* ---- Notification list ---- */
 .saas-notif-list {
   max-height: 380px;
   overflow-y: auto;
@@ -1441,7 +1540,6 @@
   color: #cbd5e1;
 }
 
-/* ---- Notification row ---- */
 .saas-notif-row {
   display: flex;
   align-items: flex-start;
@@ -1453,11 +1551,9 @@
   border-bottom: 1px solid #f8fafc;
 }
 .saas-notif-row:hover { background: #f8fafc; }
-/* Fila sin leer: fondo amarillo muy suave */
 .saas-notif-row.sin-leer { background: #fffbeb; }
 .saas-notif-row.sin-leer:hover { background: #fdf3d7; }
 
-/* ---- Avatar / icon ---- */
 .saas-notif-avatar {
   width: 36px;
   height: 36px;
@@ -1470,7 +1566,6 @@
 }
 .saas-avatar-icon { font-size: 18px; }
 
-/* ---- Row body ---- */
 .saas-notif-body { flex: 1; min-width: 0; }
 .saas-notif-header-row {
   display: flex;
@@ -1513,7 +1608,6 @@
   word-break: break-word;
 }
 
-/* ---- Unread dot — amarillo PAE ---- */
 .saas-unread-dot {
   width: 8px;
   height: 8px;
@@ -1523,7 +1617,6 @@
   margin-top: 4px;
 }
 
-/* ---- Footer button ---- */
 .saas-notif-footer {
   padding: 12px 16px;
   border-top: 1px solid #f1f5f9;
@@ -1542,9 +1635,6 @@
 }
 .saas-btn-marcar-todas:hover { background: #e5951c; }
 
-/* ============================================================
-   FLOATING TOAST — bottom-right real-time notification
-   ============================================================ */
 .saas-floating-toast {
   position: fixed;
   bottom: 24px;
@@ -1619,9 +1709,6 @@
 }
 .saas-toast-close-btn:hover { color: #fff; }
 
-/* =====================================================================
-   MODAL DE DETALLE DE NOTIFICACIÓN (FLUJO MODAL ORIGINAL)
-   ===================================================================== */
 .saas-notif-modal-backdrop {
   position: fixed;
   inset: 0;

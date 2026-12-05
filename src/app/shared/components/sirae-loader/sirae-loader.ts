@@ -1,8 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-let siguienteIdLoader = 0;
-
 @Component({
   selector: 'app-sirae-loader',
   standalone: true,
@@ -15,30 +13,51 @@ let siguienteIdLoader = 0;
       role="status"
       aria-live="polite"
     >
-      <div class="sirae-ld-orbit" aria-hidden="true">
+      <div class="sirae-ld-stage" aria-hidden="true">
         <span class="sirae-ld-halo"></span>
-        <svg class="sirae-ld-svg" viewBox="0 0 68 68" fill="none">
-          <defs>
-            <linearGradient [attr.id]="gradId" x1="0" y1="0" x2="68" y2="68" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#F5B81F" />
-              <stop offset="65%" stop-color="#16a34a" />
-              <stop offset="100%" stop-color="#16a34a" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          <circle cx="34" cy="34" r="30" stroke="#f1f5f9" stroke-width="3" />
-          <circle
-            cx="34"
-            cy="34"
-            r="30"
-            [attr.stroke]="'url(#' + gradId + ')'"
-            stroke-width="3.5"
-            stroke-linecap="round"
-            stroke-dasharray="120 75"
-          />
+
+        <svg class="sirae-ld-lines" viewBox="0 0 320 96" fill="none" preserveAspectRatio="xMidYMid meet">
+          <!-- Rieles base del circuito -->
+          <g stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="52" y="12" width="216" height="72" rx="20" />
+            <path d="M8 34 H36 L52 40" />
+            <path d="M18 62 H40 L52 56" />
+            <path d="M312 34 H284 L268 40" />
+            <path d="M302 62 H280 L268 56" />
+          </g>
+
+          <!-- Nodos terminales -->
+          <circle cx="8" cy="34" r="2.6" fill="#F5B81F" class="sirae-ld-node sirae-ld-node-a" />
+          <circle cx="18" cy="62" r="2.4" fill="#16a34a" class="sirae-ld-node sirae-ld-node-b" />
+          <circle cx="312" cy="34" r="2.6" fill="#16a34a" class="sirae-ld-node sirae-ld-node-b" />
+          <circle cx="302" cy="62" r="2.4" fill="#F5B81F" class="sirae-ld-node sirae-ld-node-a" />
+
+          <!-- Trazos animados amarillos (entrando por las líneas y rodeando el logo) -->
+          <g fill="none" stroke="#F5B81F" stroke-linecap="round" stroke-linejoin="round" class="sirae-ld-glow-y">
+            <rect
+              class="sirae-ld-beam sirae-ld-beam-y"
+              x="52" y="12" width="216" height="72" rx="20"
+              pathLength="100" stroke-width="2.6"
+            />
+            <path class="sirae-ld-trace sirae-ld-trace-1" d="M8 34 H36 L52 40" pathLength="100" stroke-width="2.2" />
+            <path class="sirae-ld-trace sirae-ld-trace-3" d="M302 62 H280 L268 56" pathLength="100" stroke-width="2.2" />
+          </g>
+
+          <!-- Trazos animados verdes (desfasados 180° para contraste continuo) -->
+          <g fill="none" stroke="#16a34a" stroke-linecap="round" stroke-linejoin="round" class="sirae-ld-glow-g">
+            <rect
+              class="sirae-ld-beam sirae-ld-beam-g"
+              x="52" y="12" width="216" height="72" rx="20"
+              pathLength="100" stroke-width="2.6"
+            />
+            <path class="sirae-ld-trace sirae-ld-trace-2" d="M18 62 H40 L52 56" pathLength="100" stroke-width="2.2" />
+            <path class="sirae-ld-trace sirae-ld-trace-4" d="M312 34 H284 L268 40" pathLength="100" stroke-width="2.2" />
+          </g>
         </svg>
-        <span class="sirae-ld-brand">
-          <img src="sirae.png" alt="" width="34" height="34" />
-        </span>
+
+        <div class="sirae-ld-brand">
+          <img src="sirae-logo-dark.png" alt="SIRAE" class="sirae-ld-logo" />
+        </div>
       </div>
 
       <p class="sirae-ld-title">{{ titulo }}</p>
@@ -54,16 +73,31 @@ let siguienteIdLoader = 0;
       display: block;
       width: 100%;
     }
-    @keyframes siraeLdSpin {
-      to { transform: rotate(360deg); }
+    @keyframes siraeLdOrbit {
+      from { stroke-dashoffset: 100; }
+      to   { stroke-dashoffset: 0; }
+    }
+    @keyframes siraeLdTrace {
+      0%   { stroke-dashoffset: 40; opacity: 0; }
+      18%  { opacity: 1; }
+      72%  { opacity: 1; }
+      100% { stroke-dashoffset: -100; opacity: 0; }
+    }
+    @keyframes siraeLdNode {
+      0%, 100% { transform: scale(0.9); opacity: 0.55; }
+      50%      { transform: scale(1.25); opacity: 1; }
     }
     @keyframes siraeLdHalo {
-      0%, 100% { transform: scale(0.95); opacity: 0.45; }
-      50% { transform: scale(1.12); opacity: 0.85; }
+      0%, 100% { transform: scale(0.96); opacity: 0.5; }
+      50%      { transform: scale(1.06); opacity: 0.9; }
+    }
+    @keyframes siraeLdLogoPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.03); }
     }
     @keyframes siraeLdFlow {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(220%); }
+      0%   { transform: translateX(-110%); }
+      100% { transform: translateX(240%); }
     }
     .sirae-ld-wrap {
       position: relative;
@@ -85,58 +119,82 @@ let siguienteIdLoader = 0;
     .sirae-ld-compact.sirae-ld-wrap:not(.sirae-ld-card) {
       padding: 12px 8px;
     }
-    .sirae-ld-orbit {
+    .sirae-ld-stage {
       position: relative;
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 14px;
+      width: 284px;
+      max-width: 100%;
+      height: 86px;
+      margin: 0 auto 12px;
       display: grid;
       place-items: center;
     }
-    .sirae-ld-compact .sirae-ld-orbit {
-      width: 52px;
-      height: 52px;
-      margin-bottom: 10px;
+    .sirae-ld-compact .sirae-ld-stage {
+      width: 236px;
+      height: 72px;
+      margin-bottom: 8px;
     }
     .sirae-ld-halo {
       position: absolute;
-      inset: 4px;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(245, 184, 31, 0.28) 0%, rgba(22, 163, 74, 0.12) 60%, transparent 75%);
-      animation: siraeLdHalo 1.9s ease-in-out infinite;
+      inset: 8px 42px;
+      border-radius: 22px;
+      background: radial-gradient(ellipse at 30% 50%, rgba(245, 184, 31, 0.16), transparent 65%),
+                  radial-gradient(ellipse at 70% 50%, rgba(22, 163, 74, 0.14), transparent 65%);
+      animation: siraeLdHalo 2.4s ease-in-out infinite;
     }
-    .sirae-ld-svg {
+    .sirae-ld-lines {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      animation: siraeLdSpin 1.25s linear infinite;
+      overflow: visible;
     }
+    .sirae-ld-glow-y {
+      filter: drop-shadow(0 0 3.5px rgba(245, 184, 31, 0.65));
+    }
+    .sirae-ld-glow-g {
+      filter: drop-shadow(0 0 3.5px rgba(22, 163, 74, 0.55));
+    }
+    .sirae-ld-beam {
+      stroke-dasharray: 24 76;
+      animation: siraeLdOrbit 2.3s linear infinite;
+    }
+    .sirae-ld-beam-g {
+      stroke-dasharray: 22 78;
+      animation-delay: -1.15s;
+    }
+    .sirae-ld-trace {
+      stroke-dasharray: 36 105;
+      animation: siraeLdTrace 2.2s ease-in-out infinite;
+    }
+    .sirae-ld-trace-2 { animation-delay: -0.55s; }
+    .sirae-ld-trace-3 { animation-delay: -1.1s; }
+    .sirae-ld-trace-4 { animation-delay: -1.65s; }
+    .sirae-ld-node {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: siraeLdNode 2.2s ease-in-out infinite;
+    }
+    .sirae-ld-node-b { animation-delay: -1.1s; }
     .sirae-ld-brand {
       position: relative;
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: #ffffff;
-      padding: 2px;
-      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.18);
-      display: grid;
-      place-items: center;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
     }
-    .sirae-ld-compact .sirae-ld-brand {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-    }
-    .sirae-ld-brand img {
-      width: 100%;
-      height: 100%;
-      border-radius: 9px;
+    .sirae-ld-logo {
+      width: 138px;
+      max-width: 100%;
+      height: auto;
       display: block;
-      object-fit: cover;
+      object-fit: contain;
+      animation: siraeLdLogoPulse 2.4s ease-in-out infinite;
     }
-    .sirae-ld-compact .sirae-ld-brand img {
-      border-radius: 7px;
+    .sirae-ld-compact .sirae-ld-logo {
+      width: 112px;
     }
     .sirae-ld-title {
       margin: 0;
@@ -155,7 +213,7 @@ let siguienteIdLoader = 0;
       color: #64748b;
     }
     .sirae-ld-track {
-      width: 210px;
+      width: 220px;
       max-width: 100%;
       height: 4px;
       margin: 12px auto 0;
@@ -164,29 +222,34 @@ let siguienteIdLoader = 0;
       overflow: hidden;
     }
     .sirae-ld-compact .sirae-ld-track {
-      width: 150px;
-      height: 3px;
+      width: 168px;
+      height: 3.5px;
       margin-top: 10px;
     }
     .sirae-ld-bar {
-      width: 45%;
+      width: 46%;
       height: 100%;
       border-radius: 9999px;
-      background: linear-gradient(90deg, #F5B81F, #16a34a);
-      animation: siraeLdFlow 1.35s ease-in-out infinite;
+      background: linear-gradient(90deg, #F5B81F 0%, #16a34a 55%, #F5B81F 100%);
+      animation: siraeLdFlow 1.4s ease-in-out infinite;
     }
     @media (prefers-reduced-motion: reduce) {
       .sirae-ld-halo,
-      .sirae-ld-svg,
+      .sirae-ld-beam,
+      .sirae-ld-trace,
+      .sirae-ld-node,
+      .sirae-ld-logo,
       .sirae-ld-bar {
         animation: none !important;
+      }
+      .sirae-ld-trace {
+        opacity: 0.7;
+        stroke-dashoffset: 0;
       }
     }
   `]
 })
 export class SiraeLoaderComponent {
-  readonly gradId = `sirae-ld-grad-${++siguienteIdLoader}`;
-
   @Input() titulo = 'Cargando información...';
   @Input() subtitulo = '';
   @Input() compacto = false;
