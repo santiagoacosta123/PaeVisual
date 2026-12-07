@@ -3,7 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
 import { AuthService } from '../services/auth.service';
 import { LoginComponent } from './login';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
@@ -295,5 +295,28 @@ describe('LoginComponent', () => {
     expect(component.cargando).toBe(false);
     expect(component.errorMensaje).toBe(lockMessage);
     expect(fixture.nativeElement.textContent).toContain('bloqueada temporalmente');
+  });
+
+  it('shows animated submit classes on idle and loading spinner while authenticating', () => {
+    const loginSubject = new Subject<any>();
+    authServiceMock.login.mockReturnValue(loginSubject.asObservable());
+
+    const submitBtn = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+    expect(submitBtn.classList.contains('btn-login-anim')).toBe(true);
+    expect(submitBtn.querySelector('.btn-login-flecha')).toBeTruthy();
+    expect(submitBtn.classList.contains('is-loading')).toBe(false);
+
+    component.loginForm.setValue({
+      correo: 'ana@example.com',
+      clave: 'password-seguro',
+    });
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(component.cargando).toBe(true);
+    expect(submitBtn.classList.contains('is-loading')).toBe(true);
+    expect(submitBtn.textContent).toContain('Iniciando sesión.');
+
+    loginSubject.complete();
   });
 });
