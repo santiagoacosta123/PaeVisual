@@ -20,3 +20,92 @@
   right: 0;
   animation: laserScan 2s infinite ease-in-out;
 }
+
+/* ---------- Botón Iniciar sesión: destello limpio en hover y barra inferior animada al autenticar ---------- */
+.btn-login-anim {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    background-color 0.25s ease;
+}
+
+.btn-login-anim::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  transform: translateX(-180%) skewX(-22deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.btn-login-anim:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.btn-login-anim:not(:disabled):active {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn-login-anim:not(:disabled):hover::before,
+.btn-login-anim:not(:disabled):focus-visible::before {
+  animation: loginDestelloSeda 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.btn-login-flecha {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-login-anim:not(:disabled):hover .btn-login-flecha,
+.btn-login-anim:not(:disabled):focus-visible .btn-login-flecha {
+  transform: translateX(5px);
+}
+
+/* Estado cargando: mantiene el botón amarillo original con la barra verde/amarilla animada abajo */
+.btn-login-anim.is-loading::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0b6638, #16a34a, #fef08a, #fab005, #0b6638);
+  background-size: 200% 100%;
+  animation: loginBarraFlujo 1.3s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes loginDestelloSeda {
+  0% {
+    transform: translateX(-180%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(380%) skewX(-22deg);
+  }
+}
+
+@keyframes loginBarraFlujo {
+  0% {
+    background-position: 0% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-login-anim:not(:disabled):hover::before,
+  .btn-login-anim:not(:disabled):focus-visible::before,
+  .btn-login-anim.is-loading::after {
+    animation: none;
+  }
+}
