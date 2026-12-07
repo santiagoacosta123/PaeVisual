@@ -1,9 +1,9 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { of } from 'rxjs';
+import { of, Subscription } from 'rxjs';
 import { catchError, finalize, timeout } from 'rxjs/operators';
 import Chart from 'chart.js/auto';
 import type { Plugin } from 'chart.js';
@@ -156,6 +156,8 @@ export class DashboardSupervisor implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  private subscriptions = new Subscription();
+
   ngOnInit(): void {
     const usuario = this.authService.obtenerUsuario();
     this.nombreSupervisor = usuario?.nombre ? `${usuario.nombre} ${usuario.apellido ?? ''}`.trim() : 'Supervisor PAE';
@@ -170,24 +172,28 @@ export class DashboardSupervisor implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // Escuchar si viene con parámetro para cambiar de institución
-    this.route.queryParams.subscribe(params => {
-      if (params['cambiar'] === 'true') {
-        this.deseleccionarInstitucion();
-      }
-    });
+    this.subscriptions.add(
+      this.route.queryParams.subscribe(params => {
+        if (params['cambiar'] === 'true') {
+          this.deseleccionarInstitucion();
+        }
+      })
+    );
 
     // Suscripción reactiva al estado de la institución activa
-    this.authService.institucionActiva$.subscribe(inst => {
-      const cambio = inst?.id_institucion !== this.institucionActiva?.id_institucion;
-      this.institucionActiva = inst;
-      if (inst && cambio) {
-        this.filtroSedeSeleccionada = 'TODAS';
-        this.cargarDatosFlujo();
-      } else if (!inst) {
-        this.destruirGraficos();
-      }
-      this.cdr.markForCheck();
-    });
+    this.subscriptions.add(
+      this.authService.institucionActiva$.subscribe(inst => {
+        const cambio = inst?.id_institucion !== this.institucionActiva?.id_institucion;
+        this.institucionActiva = inst;
+        if (inst && cambio) {
+          this.filtroSedeSeleccionada = 'TODAS';
+          this.cargarDatosFlujo();
+        } else if (!inst) {
+          this.destruirGraficos();
+        }
+        this.cdr.markForCheck();
+      })
+    );
 
     // 2. Consultar lista actualizada del servidor en segundo plano
     this.cargarInstitucionesServidor();
@@ -204,7 +210,15 @@ export class DashboardSupervisor implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  @HostListener('window:sirae:datos-actualizados')
+  alRecibirActualizacionExterna(): void {
+    if (this.institucionActiva) {
+      this.cargarDatosFlujo();
+    }
+  }
+
   ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
     if (this.timerRenderGraficos) {
       clearTimeout(this.timerRenderGraficos);
     }
@@ -252,9 +266,10 @@ export class DashboardSupervisor implements OnInit, AfterViewInit, OnDestroy {
     // 2. SINCRONIZACIÓN EN SEGUNDO PLANO DESDE EL SERVIDOR
     this.entregasService.cargar().pipe(
       timeout(10000),
-      catchError(() => of([] as Entrega[]))
+      catchError(() => of(null as Entrega[] | null))
     ).subscribe(entregas => {
-      const delInst = (entregas || []).filter(e => {
+      if (entregas === null) return;
+      const delInst = entregas.filter(e => {
         if (Number(e.idInstitucion) === idInst) return true;
         if (this.institucionActiva?.sedes?.some(s => Number(s.id_sede) === Number(e.idSede))) return true;
         return false;
@@ -273,6 +288,17 @@ export class DashboardSupervisor implements OnInit, AfterViewInit, OnDestroy {
     return [];
   }
 
+  private parsearFechaLocal(raw: string): Date | null {
+    const soloFecha = String(raw).slice(0, 10);
+    const partes = soloFecha.split('-');
+    if (partes.length === 3 && /^\d{4}$/.test(partes[0])) {
+      const d = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+      return isNaN(d.getTime()) ? null : d;
+    }
+    const d = new Date(raw);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
   procesarMetricas(): void {
     let lista = [...this.todasEntregas];
 
@@ -286,12 +312,13 @@ export class DashboardSupervisor implements OnInit, AfterViewInit, OnDestroy {
     if (this.filtroPeriodo !== 'TOTAL') {
       const dias = Number(this.filtroPeriodo);
       const limite = new Date();
+      limite.setHours(0, 0, 0, 0);
       limite.setDate(limite.getDate() - dias);
 
       lista = lista.filter(e => {
         if (!e.fechaRecepcion) return true;
-        const f = new Date(e.fechaRecepcion);
-        return f >= limite;
+        const f = this.parsearFechaLocal(e.fechaRecepcion);
+        return f ? f >= limite : true;
       });
     }
 
@@ -971,7 +998,7 @@ export class DashboardSupervisor implements OnInit, AfterViewInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  irA(destino: 'entregas' | 'sedes' | 'reportes'): void {
+  irA(destino: 'entregas' | 'sedes' | 'reportes' | 'historial'): void {
     if (!this.institucionActiva) return;
 
     if (destino === 'entregas') {
@@ -980,6 +1007,8 @@ export class DashboardSupervisor implements OnInit, AfterViewInit, OnDestroy {
       this.router.navigate(['/instituciones']);
     } else if (destino === 'reportes') {
       this.router.navigate(['/reportes-consumo']);
+    } else if (destino === 'historial') {
+      this.router.navigate(['/historial-entregas']);
     }
   }
 

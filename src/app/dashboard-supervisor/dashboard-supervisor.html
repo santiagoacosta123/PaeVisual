@@ -800,6 +800,7 @@
       <div class="sd-pills" role="group" aria-label="Filtro de período">
         <button type="button" [class.on]="filtroPeriodo === '8'" (click)="alCambiarFiltroPeriodo('8')">8 días</button>
         <button type="button" [class.on]="filtroPeriodo === '15'" (click)="alCambiarFiltroPeriodo('15')">15 días</button>
+        <button type="button" [class.on]="filtroPeriodo === 'TOTAL'" (click)="alCambiarFiltroPeriodo('TOTAL')">Todo</button>
       </div>
     </div>
   </div>
@@ -962,7 +963,7 @@
 
         <div class="sd-table-foot">
           <span>Mostrando {{ ultimasEntregas.length }} de {{ totalEntregas }} registros en {{ etiquetaPeriodo | lowercase }}</span>
-          <button type="button" class="sd-link" (click)="irA('entregas')">Ver todas las entregas →</button>
+          <button type="button" class="sd-link" (click)="irA('historial')">Ver todas las entregas →</button>
         </div>
       </article>
     </div>

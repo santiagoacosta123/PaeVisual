@@ -133,7 +133,7 @@
             <p class="m-0 mt-0.5 text-xs text-slate-500">Total de facturas radicadas y despachadas mes a mes en {{ filtroPeriodo }}</p>
           </div>
           <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#eaf2e8] text-[#2B5424] border border-[#2B5424]/20">
-            {{ rangoDias === 8 ? 'Ciclo 8 días · 45 facturas' : 'Ciclo 20 días · 177 facturas' }}
+            {{ rangoDias === 8 ? 'Ciclo 8 días' : 'Ciclo 20 días' }} · {{ metricas.totalFacturas }} {{ metricas.totalFacturas === 1 ? 'factura' : 'facturas' }}
           </span>
         </div>
 
@@ -147,7 +147,7 @@
           <div class="flex items-center gap-4 flex-wrap">
             <span class="inline-flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full inline-block bg-[#16a34a]"></span>
-              <span class="font-bold text-slate-800">Mes en Curso (Noviembre)</span>
+              <span class="font-bold text-slate-800">Mes en Curso ({{ mesesCompletos[mesActual] }})</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full inline-block bg-[#facc15]"></span>
@@ -534,7 +534,7 @@
                   <span class="rounded-full bg-[#FFF8E6] border border-[#F3DFA2] px-2.5 py-0.5 text-[10.5px] font-bold text-[#92400E]">Por recibir</span>
                 </div>
                 <div class="mt-1 text-xs font-medium text-slate-700">
-                  {{ r.cantidad }} {{ r.unidad || 'kg' }} de {{ r.ingrediente }} · Sede: {{ r.sedeNombre || 'Central' }}
+                  {{ r.cantidad }} {{ r.unidad || 'kg' }} de {{ r.ingrediente }} · {{ r.sedeNombre || 'Sede Principal' }}
                 </div>
                 <div class="mt-0.5 text-[11px] text-slate-500">
                   Operador PAE · Fecha programada: {{ (r.fechaRecepcion | date:'dd/MM/yyyy') || 'Hoy' }}

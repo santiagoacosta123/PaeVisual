@@ -209,7 +209,8 @@ describe('PlanillasOperativasComponent - Firmas Digitales', () => {
 
     expect(component.planillaRemision?.firmas.supervisorFirma?.codigoVerificacion).toBe('PAE-SUP-5678EFGH');
     expect(component.planillaRemision?.firmas.manipuladoraNombre).toBe('Ana Manipuladora');
-    expect(fixture.nativeElement.textContent).toContain('Firma Supervisor Registrada');
+    expect(fixture.nativeElement.textContent).toContain('Firmado digitalmente');
+    expect(fixture.nativeElement.textContent).toContain('PAE-SUP-5678EFGH');
     expect(fixture.nativeElement.textContent).not.toContain('Firmar Manipuladora');
 
     // Simular recarga desde backend y verificar que conserva la firma del supervisor

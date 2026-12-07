@@ -348,14 +348,6 @@
             Modo Edición Activo
           </span>
 
-          <ng-container *ngIf="pestanaActiva === 'remision' && planillaRemision as remBarra">
-            <button type="button" (click)="abrirModalFirmaSupervisor()"
-              class="rep-btn-firmar"
-              [class.rep-btn-firmar--ok]="!!remBarra.firmas?.supervisorFirma">
-              {{ remBarra.firmas?.supervisorFirma ? 'Firma Supervisor Registrada' : 'Firmar Supervisor' }}
-            </button>
-          </ng-container>
-
           <button type="button" (click)="exportarPdf(pestanaActiva === 'minuta' ? 'minuta' : (pestanaActiva === 'remision' ? 'remision' : 'kardex'))"
             class="rep-btn-pdf">
             Exportar PDF / Imprimir
