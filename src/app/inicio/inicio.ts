@@ -241,257 +241,29 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   metricasAdmin: MetricasAdminInstitucional = {
-    totalSedes: 4,
-    sedesOperativas: 4,
-    totalBeneficiarios: 980,
-    totalRacionesDia: 980,
-    racionesServidasDia: 920,
-    porcentajeCumplimiento: 93.9,
-    totalInsumos: 42,
-    insumosCriticos: 3,
-    insumosBajos: 8,
-    insumosOptimos: 31,
-    lotesPorVencer7Dias: 4,
-    lotesPorVencer15Dias: 9,
-    entregasRecibidasMes: 18
+    totalSedes: 0,
+    sedesOperativas: 0,
+    totalBeneficiarios: 0,
+    totalRacionesDia: 0,
+    racionesServidasDia: 0,
+    porcentajeCumplimiento: 0,
+    totalInsumos: 0,
+    insumosCriticos: 0,
+    insumosBajos: 0,
+    insumosOptimos: 0,
+    lotesPorVencer7Dias: 0,
+    lotesPorVencer15Dias: 0,
+    entregasRecibidasMes: 0
   };
 
-  sedesAdmin: SedeAdminDashboard[] = [
-    {
-      id: 1,
-      nombre: 'Sede Principal',
-      codigoDane: '119001002341',
-      direccion: 'Calle 5 # 12-40 (Comercial del Norte)',
-      beneficiarios: 420,
-      racionesAsignadas: 420,
-      racionesServidas: 400,
-      porcentajeCumplimiento: 95.2,
-      jornadas: 'Mañana y Tarde',
-      estadoComedor: 'OPERATIVO',
-      responsableCocina: 'Martha Cecilia Ordóñez',
-      stockEstado: 'OPTIMO'
-    },
-    {
-      id: 2,
-      nombre: 'Sede Primaria Las Américas',
-      codigoDane: '119001002342',
-      direccion: 'Cra 9 # 18-22 Barrio Las Américas',
-      beneficiarios: 280,
-      racionesAsignadas: 280,
-      racionesServidas: 265,
-      porcentajeCumplimiento: 94.6,
-      jornadas: 'Mañana',
-      estadoComedor: 'OPERATIVO',
-      responsableCocina: 'Alba Nelly Gómez',
-      stockEstado: 'BAJO'
-    },
-    {
-      id: 3,
-      nombre: 'Sede Rural San Isidro',
-      codigoDane: '119001002343',
-      direccion: 'Vereda San Isidro Km 3',
-      beneficiarios: 160,
-      racionesAsignadas: 160,
-      racionesServidas: 155,
-      porcentajeCumplimiento: 96.9,
-      jornadas: 'Jornada Única',
-      estadoComedor: 'OPERATIVO',
-      responsableCocina: 'Carmen Lucía Campo',
-      stockEstado: 'OPTIMO'
-    },
-    {
-      id: 4,
-      nombre: 'Sede El Carmen',
-      codigoDane: '119001002344',
-      direccion: 'Calle 15 # 3-50',
-      beneficiarios: 120,
-      racionesAsignadas: 120,
-      racionesServidas: 100,
-      porcentajeCumplimiento: 83.3,
-      jornadas: 'Mañana',
-      estadoComedor: 'EN_SERVICIO',
-      responsableCocina: 'Rosa Helena Paz',
-      stockEstado: 'OPTIMO'
-    }
-  ];
+  sedesAdmin: SedeAdminDashboard[] = [];
 
-  insumosAdmin: InsumoAdminDashboard[] = [
-    {
-      id: 1,
-      nombre: 'Arroz Blanco Fortificado',
-      categoria: 'Abarrotes',
-      stockActual: 240,
-      stockMinimo: 80,
-      unidad: 'Kg',
-      estado: 'OPTIMO',
-      diasVencimientoProximo: 120,
-      lote: 'LOT-2026-AR-042'
-    },
-    {
-      id: 2,
-      nombre: 'Leche Entera Pasteurizada',
-      categoria: 'Lácteos',
-      stockActual: 35,
-      stockMinimo: 80,
-      unidad: 'Litros',
-      estado: 'CRITICO',
-      diasVencimientoProximo: 4,
-      lote: 'LOT-2026-LC-108'
-    },
-    {
-      id: 3,
-      nombre: 'Pechuga de Pollo Fresca',
-      categoria: 'Cárnicos y Huevos',
-      stockActual: 65,
-      stockMinimo: 40,
-      unidad: 'Kg',
-      estado: 'OPTIMO',
-      diasVencimientoProximo: 5,
-      lote: 'LOT-2026-CN-093'
-    },
-    {
-      id: 4,
-      nombre: 'Aceite Vegetal de Cocina',
-      categoria: 'Abarrotes',
-      stockActual: 18,
-      stockMinimo: 30,
-      unidad: 'Litros',
-      estado: 'BAJO',
-      diasVencimientoProximo: 180,
-      lote: 'LOT-2026-AC-019'
-    },
-    {
-      id: 5,
-      nombre: 'Huevos Frescos Tipo A',
-      categoria: 'Cárnicos y Huevos',
-      stockActual: 480,
-      stockMinimo: 200,
-      unidad: 'Unds',
-      estado: 'OPTIMO',
-      diasVencimientoProximo: 12,
-      lote: 'LOT-2026-HV-077'
-    },
-    {
-      id: 6,
-      nombre: 'Lenteja Seleccionada',
-      categoria: 'Abarrotes',
-      stockActual: 22,
-      stockMinimo: 45,
-      unidad: 'Kg',
-      estado: 'BAJO',
-      diasVencimientoProximo: 150,
-      lote: 'LOT-2026-LT-031'
-    },
-    {
-      id: 7,
-      nombre: 'Plátano Verde Hartón',
-      categoria: 'Frutas y Verduras',
-      stockActual: 52,
-      stockMinimo: 30,
-      unidad: 'Kg',
-      estado: 'OPTIMO',
-      diasVencimientoProximo: 7,
-      lote: 'LOT-2026-PL-084'
-    },
-    {
-      id: 8,
-      nombre: 'Zanahoria Fresca',
-      categoria: 'Frutas y Verduras',
-      stockActual: 38,
-      stockMinimo: 25,
-      unidad: 'Kg',
-      estado: 'OPTIMO',
-      diasVencimientoProximo: 6,
-      lote: 'LOT-2026-ZN-112'
-    },
-    {
-      id: 9,
-      nombre: 'Carne de Res Molida',
-      categoria: 'Cárnicos y Huevos',
-      stockActual: 42,
-      stockMinimo: 35,
-      unidad: 'Kg',
-      estado: 'OPTIMO',
-      diasVencimientoProximo: 4,
-      lote: 'LOT-2026-CR-066'
-    },
-    {
-      id: 10,
-      nombre: 'Panela en Bloque',
-      categoria: 'Abarrotes',
-      stockActual: 45,
-      stockMinimo: 20,
-      unidad: 'Kg',
-      estado: 'OPTIMO',
-      diasVencimientoProximo: 90,
-      lote: 'LOT-2026-PN-015'
-    },
-    {
-      id: 11,
-      nombre: 'Papa Pastusa',
-      categoria: 'Frutas y Verduras',
-      stockActual: 75,
-      stockMinimo: 40,
-      unidad: 'Kg',
-      estado: 'OPTIMO',
-      diasVencimientoProximo: 14,
-      lote: 'LOT-2026-PP-050'
-    },
-    {
-      id: 12,
-      nombre: 'Avena en Hojuelas',
-      categoria: 'Abarrotes',
-      stockActual: 30,
-      stockMinimo: 15,
-      unidad: 'Kg',
-      estado: 'OPTIMO',
-      diasVencimientoProximo: 75,
-      lote: 'LOT-2026-AV-022'
-    }
-  ];
+  insumosAdmin: InsumoAdminDashboard[] = [];
 
-  movimientosAdmin: MovimientoAdminReciente[] = [
-    {
-      id: 1,
-      tipo: 'ENTRADA',
-      insumo: 'Arroz Blanco Fortificado',
-      cantidad: 120,
-      unidad: 'Kg',
-      fechaHora: 'Hoy · 08:30 AM',
-      origenDestino: 'Operador PAE (Remisión REM-8842)',
-      responsable: 'Bodega Central'
-    },
-    {
-      id: 2,
-      tipo: 'SALIDA',
-      insumo: 'Pechuga de Pollo Fresca',
-      cantidad: 35,
-      unidad: 'Kg',
-      fechaHora: 'Hoy · 09:15 AM',
-      origenDestino: 'Cocina Sede Principal (Minuta Almuerzo)',
-      responsable: 'Martha Cecilia Ordóñez'
-    },
-    {
-      id: 3,
-      tipo: 'ENTRADA',
-      insumo: 'Huevos Frescos Tipo A',
-      cantidad: 480,
-      unidad: 'Unds',
-      fechaHora: 'Ayer · 02:40 PM',
-      origenDestino: 'Distribuidor Avícola del Valle',
-      responsable: 'Bodega Central'
-    },
-    {
-      id: 4,
-      tipo: 'SALIDA',
-      insumo: 'Lenteja Seleccionada',
-      cantidad: 15,
-      unidad: 'Kg',
-      fechaHora: 'Ayer · 10:00 AM',
-      origenDestino: 'Cocina Sede Primaria Las Américas',
-      responsable: 'Alba Nelly Gómez'
-    }
-  ];
+  movimientosAdmin: MovimientoAdminReciente[] = [];
+
+  private ingredientesCatalogo: any[] = [];
+  private unidadesCatalogo: any[] = [];
 
   // Nombres de meses en español
   mesesNombres = [
@@ -511,21 +283,21 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Lotes por vencer
   resumenLotes: ResumenLotesVencimiento = {
-    criticos: 5,
-    alerta: 12,
-    proximos: 28,
-    optimos: 86
+    criticos: 0,
+    alerta: 0,
+    proximos: 0,
+    optimos: 0
   };
 
   // Métricas calculadas
   metricas: MetricasSuperAdmin = {
-    totalContratos: 10,
-    contratosVigentes: 7,
-    totalInstituciones: 6,
-    totalSedes: 28,
-    totalFacturas: 177,
-    lotesEnRiesgo: 17,
-    totalEntregas: 177
+    totalContratos: 0,
+    contratosVigentes: 0,
+    totalInstituciones: 0,
+    totalSedes: 0,
+    totalFacturas: 0,
+    lotesEnRiesgo: 0,
+    totalEntregas: 0
   };
 
   ngOnInit(): void {
@@ -583,6 +355,33 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
     return base;
   }
 
+  private calcularEstadoStock(stock: number, minimo: number): 'OPTIMO' | 'BAJO' | 'CRITICO' {
+    if (stock <= 0) return 'CRITICO';
+    if (minimo > 0 && stock < minimo * 0.5) return 'CRITICO';
+    if (minimo > 0 && stock <= minimo) return 'BAJO';
+    return 'OPTIMO';
+  }
+
+  private normalizarTextoClave(txt: string): string {
+    return (txt || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  private calcularDiasHasta(fechaIso?: string | null): number {
+    if (!fechaIso) return 999;
+    const partes = String(fechaIso).slice(0, 10).split('-');
+    const dVenc = partes.length === 3
+      ? new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]))
+      : new Date(fechaIso);
+    if (isNaN(dVenc.getTime())) return 999;
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    return Math.round((dVenc.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24));
+  }
+
   private clasificarCategoriaAdmin(nombreCat: string, nombreIng: string): 'Abarrotes' | 'Lácteos' | 'Cárnicos y Huevos' | 'Frutas y Verduras' {
     const txt = `${nombreCat || ''} ${nombreIng || ''}`.toLowerCase();
     if (txt.includes('lact') || txt.includes('láct') || txt.includes('leche') || txt.includes('queso') || txt.includes('yogur') || txt.includes('avena')) {
@@ -632,7 +431,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       localStorage.setItem(this.obtenerClaveStorage(this.STORAGE_INVENTARIO), JSON.stringify(this.insumosAdmin));
       localStorage.setItem(this.obtenerClaveStorage(this.STORAGE_SEDES), JSON.stringify(this.sedesAdmin));
       localStorage.setItem(this.obtenerClaveStorage(this.STORAGE_MOVIMIENTOS), JSON.stringify(this.movimientosAdmin));
-      window.dispatchEvent(new CustomEvent('sirae:datos-actualizados'));
+      window.dispatchEvent(new CustomEvent('sirae:datos-actualizados', { detail: { origen: 'inicio-admin-persistencia' } }));
     } catch (e) {
       console.warn('Error guardando persistencia del admin:', e);
     }
@@ -650,17 +449,65 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     this.cargandoAdminEnCurso = true;
 
-    // 2. Sincronizar sedes, inventario (ya trae nombres de ingrediente/categoría/unidad) y entregas en 3 solas peticiones ligeras
+    // 2. Sincronizar sedes, inventario, entregas y catálogos en paralelo
     forkJoin({
       sedes: this.http.get<unknown>(`${environment.apiUrl}/sedes/`).pipe(timeout(45000), catchError(() => of(null))),
       inventario: this.http.get<unknown>(`${environment.apiUrl}/inventario/`).pipe(timeout(45000), catchError(() => of(null))),
       entregas: this.http.get<unknown>(`${environment.apiUrl}/entregas/`).pipe(timeout(45000), catchError(() => of(null))),
+      ingredientes: this.http.get<unknown>(`${environment.apiUrl}/ingredientes/`).pipe(timeout(45000), catchError(() => of(null))),
+      unidades: this.http.get<unknown>(`${environment.apiUrl}/unidades_medida/`).pipe(timeout(45000), catchError(() => of(null))),
     }).pipe(
       finalize(() => {
         this.cargandoAdminEnCurso = false;
       })
     ).subscribe({
-      next: ({ sedes, inventario, entregas }) => {
+      next: ({ sedes, inventario, entregas, ingredientes, unidades }) => {
+        if (ingredientes !== null) {
+          this.ingredientesCatalogo = this.extraerLista(ingredientes);
+        }
+        if (unidades !== null) {
+          this.unidadesCatalogo = this.extraerLista(unidades);
+        }
+
+        const vencimientoPorIngrediente = new Map<string, { dias: number; lote: string }>();
+        const listaEnt = this.extraerLista(entregas);
+        if (Array.isArray(listaEnt)) {
+          const userInstId = Number(this.authService.obtenerUsuario()?.id_institucion || 0) || null;
+          const filtradasInst = userInstId
+            ? listaEnt.filter((e: any) => !e.id_institucion || Number(e.id_institucion) === userInstId)
+            : listaEnt;
+
+          this.entregasBase = filtradasInst.map((e: any, idx: number) => ({
+            id: Number(e.id_entrega || e.id || idx + 1),
+            numeroFactura: e.numero_factura || e.numeroFactura || e.codigo_remision || `ENT-${e.id_entrega || e.id || idx + 1}`,
+            loteRegistro: e.lote || e.loteRegistro || '',
+            ingrediente: e.ingrediente_nombre || e.nombre_ingrediente || e.ingrediente || 'Insumo PAE',
+            tipoMercado: e.tipo_mercado || e.tipoMercado || 'No Perecedero',
+            frecuencia: e.frecuencia || 'Semanal',
+            cantidad: Number(e.cantidad ?? 0),
+            unidad: e.unidad_medida_nombre || e.unidad || 'kg',
+            fechaRecepcion: e.fecha_recepcion || e.fecha_entrega || e.fechaRecepcion || '',
+            fechaVencimiento: e.fecha_vencimiento || e.fechaVencimiento || '',
+            estado: (e.estado || 'PENDIENTE') as any,
+            institucionNombre: e.institucion_nombre || e.institucionNombre || '',
+            sedeNombre: e.sede_nombre || e.nombre_sede || e.sedeNombre || ''
+          }));
+
+          for (const ent of this.entregasBase) {
+            const clave = this.normalizarTextoClave(ent.ingrediente);
+            const dias = this.calcularDiasHasta(ent.fechaVencimiento);
+            const actual = vencimientoPorIngrediente.get(clave);
+            if (clave && (!actual || dias < actual.dias)) {
+              vencimientoPorIngrediente.set(clave, { dias, lote: ent.loteRegistro || '' });
+            }
+          }
+
+          const recibidas = this.entregasBase.filter((e: any) =>
+            String(e.estado || '').toUpperCase() === 'RECIBIDA' || String(e.estado || '').toUpperCase() === 'CON_NOVEDAD'
+          );
+          this.metricasAdmin.entregasRecibidasMes = recibidas.length;
+        }
+
         const listaSedes = this.extraerLista(sedes);
         if (Array.isArray(listaSedes) && listaSedes.length > 0) {
           const previasPorId = new Map(this.sedesAdmin.map(s => [Number(s.id), s]));
@@ -702,14 +549,15 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
             const idIng = Number(inv.id_ingrediente);
             const stock = Number(inv.cantidad_actual ?? 0);
             const minimo = Number(inv.stock_minimo ?? 0);
-            let estado: 'OPTIMO' | 'BAJO' | 'CRITICO' = 'OPTIMO';
-            if (minimo > 0 && stock < minimo * 0.5) estado = 'CRITICO';
-            else if (minimo > 0 && stock <= minimo) estado = 'BAJO';
-            else if (stock <= 0) estado = 'CRITICO';
+            const estado = this.calcularEstadoStock(stock, minimo);
 
             const nombreIng = inv.ingrediente_nombre || inv.nombre_ingrediente || `Insumo #${idIng}`;
             const nombreCat = inv.categoria_nombre || '';
             const unidadTxt = inv.unidad_medida_nombre || 'Kg';
+            const matchEnt = vencimientoPorIngrediente.get(this.normalizarTextoClave(nombreIng));
+            const diasVenc = inv.fecha_vencimiento
+              ? this.calcularDiasHasta(inv.fecha_vencimiento)
+              : (matchEnt?.dias ?? 999);
 
             return {
               id: Number(inv.id_inventario || idx + 1),
@@ -722,41 +570,12 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
               stockMinimo: minimo,
               unidad: unidadTxt,
               estado,
-              diasVencimientoProximo: 30,
-              lote: `INV-${inv.id_inventario || idx + 1}`
+              diasVencimientoProximo: diasVenc,
+              lote: inv.lote || matchEnt?.lote || `INV-${inv.id_inventario || idx + 1}`
             };
           });
         } else if (inventario !== null) {
           this.insumosAdmin = [];
-        }
-
-        const listaEnt = this.extraerLista(entregas);
-        if (Array.isArray(listaEnt)) {
-          const userInstId = Number(this.authService.obtenerUsuario()?.id_institucion || 0) || null;
-          const filtradasInst = userInstId
-            ? listaEnt.filter((e: any) => !e.id_institucion || Number(e.id_institucion) === userInstId)
-            : listaEnt;
-
-          this.entregasBase = filtradasInst.map((e: any, idx: number) => ({
-            id: Number(e.id_entrega || e.id || idx + 1),
-            numeroFactura: e.numero_factura || e.numeroFactura || e.codigo_remision || `ENT-${e.id_entrega || e.id || idx + 1}`,
-            loteRegistro: e.lote || e.loteRegistro || '',
-            ingrediente: e.ingrediente_nombre || e.nombre_ingrediente || e.ingrediente || 'Insumo PAE',
-            tipoMercado: e.tipo_mercado || e.tipoMercado || 'No Perecedero',
-            frecuencia: e.frecuencia || 'Semanal',
-            cantidad: Number(e.cantidad ?? 0),
-            unidad: e.unidad_medida_nombre || e.unidad || 'kg',
-            fechaRecepcion: e.fecha_recepcion || e.fecha_entrega || e.fechaRecepcion || '',
-            fechaVencimiento: e.fecha_vencimiento || e.fechaVencimiento || '',
-            estado: (e.estado || 'PENDIENTE') as any,
-            institucionNombre: e.institucion_nombre || e.institucionNombre || '',
-            sedeNombre: e.sede_nombre || e.nombre_sede || e.sedeNombre || ''
-          }));
-
-          const recibidas = this.entregasBase.filter((e: any) =>
-            String(e.estado || '').toUpperCase() === 'RECIBIDA' || String(e.estado || '').toUpperCase() === 'CON_NOVEDAD'
-          );
-          this.metricasAdmin.entregasRecibidasMes = recibidas.length;
         }
 
         this.recalcularMetricasAdmin();
@@ -814,14 +633,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
     this.insumosAdmin[idx].stockActual = nuevoStock;
 
     // Actualizar estado según stock mínimo
-    const minimo = this.insumosAdmin[idx].stockMinimo;
-    if (nuevoStock < minimo * 0.5) {
-      this.insumosAdmin[idx].estado = 'CRITICO';
-    } else if (nuevoStock < minimo) {
-      this.insumosAdmin[idx].estado = 'BAJO';
-    } else {
-      this.insumosAdmin[idx].estado = 'OPTIMO';
-    }
+    this.insumosAdmin[idx].estado = this.calcularEstadoStock(nuevoStock, this.insumosAdmin[idx].stockMinimo);
 
     // Registrar en movimientos
     const horaActual = new Intl.DateTimeFormat('es-CO', { hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date());
@@ -905,13 +717,25 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const stock = Number(this.nuevoInsumoForm.stockActual);
     const min = Number(this.nuevoInsumoForm.stockMinimo);
-    let estado: 'OPTIMO' | 'BAJO' | 'CRITICO' = 'OPTIMO';
-    if (stock < min * 0.5) estado = 'CRITICO';
-    else if (stock < min) estado = 'BAJO';
+    const estado = this.calcularEstadoStock(stock, min);
+    const nombreIng = this.nuevoInsumoForm.nombre.trim();
+    const nombreNorm = this.normalizarTextoClave(nombreIng);
+    const unidadNorm = this.normalizarTextoClave(this.nuevoInsumoForm.unidad);
+
+    const ingMatch = this.ingredientesCatalogo.find((i: any) =>
+      this.normalizarTextoClave(i.nombre_ingrediente || i.nombre || '') === nombreNorm
+    );
+    const unitMatch = this.unidadesCatalogo.find((u: any) =>
+      this.normalizarTextoClave(u.nombre_unidad || u.nombre || u.abreviatura || '') === unidadNorm
+    );
+    const idIngrediente = Number(ingMatch?.id_ingrediente || ingMatch?.id) || undefined;
+    const idUnidadMedida = Number(unitMatch?.id_unidad_medida || unitMatch?.id) || 1;
 
     const nuevo: InsumoAdminDashboard = {
       id: Date.now(),
-      nombre: this.nuevoInsumoForm.nombre.trim(),
+      idIngrediente,
+      idUnidadMedida,
+      nombre: nombreIng,
       categoria: this.nuevoInsumoForm.categoria,
       stockActual: stock,
       stockMinimo: min,
@@ -934,6 +758,27 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       origenDestino: 'Registro de nuevo insumo en bodega',
       responsable: this.nombreUsuario || 'Administrador'
     });
+
+    if (idIngrediente) {
+      const payloadInv: any = {
+        id_ingrediente: idIngrediente,
+        cantidad_actual: stock,
+        stock_minimo: min,
+        id_unidad_medida: idUnidadMedida,
+      };
+      if (this.usuario?.id_institucion) {
+        payloadInv.id_institucion = this.usuario.id_institucion;
+      }
+      this.http.post<any>(`${environment.apiUrl}/inventario/`, payloadInv)
+        .pipe(catchError(() => of(null)))
+        .subscribe((creado) => {
+          const idInv = Number(creado?.id_inventario ?? creado?.id);
+          if (idInv > 0) {
+            nuevo.idInventario = idInv;
+            this.guardarPersistenciaAdmin();
+          }
+        });
+    }
 
     this.guardarPersistenciaAdmin();
     this.recalcularMetricasAdmin();
@@ -997,7 +842,10 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
         localStorage.removeItem(this.obtenerClaveStorage(this.STORAGE_INVENTARIO));
         localStorage.removeItem(this.obtenerClaveStorage(this.STORAGE_SEDES));
         localStorage.removeItem(this.obtenerClaveStorage(this.STORAGE_MOVIMIENTOS));
-        window.location.reload();
+        this.movimientosAdmin = [];
+        this.cargarDatosAdmin();
+        this.sweetAlert.success('Datos Sincronizados', 'La información institucional fue recargada desde el servidor.');
+        this.cdRef.markForCheck();
       }
     });
   }
@@ -1215,24 +1063,39 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // Remesas y entregas calculadas de forma 100% dinámica para el Administrador
-  get remesasPendientesAdmin(): Entrega[] {
+  private compararFechaDesc(a: Entrega, b: Entrega): number {
+    const tA = a.fechaRecepcion ? new Date(a.fechaRecepcion).getTime() : 0;
+    const tB = b.fechaRecepcion ? new Date(b.fechaRecepcion).getTime() : 0;
+    return (isNaN(tB) ? 0 : tB) - (isNaN(tA) ? 0 : tA) || (Number(b.id) - Number(a.id));
+  }
+
+  get remesasPendientesLista(): Entrega[] {
     const lista = Array.isArray(this.entregasBase) ? this.entregasBase : [];
-    return lista.filter(e => {
-      const st = String(e.estado || 'EN_TRANSITO').toUpperCase();
-      return st === 'EN_TRANSITO' || st === 'PENDIENTE' || st === 'EN_PROCESO' || st === 'POR_RECIBIR';
-    }).slice(0, 5);
+    return lista
+      .filter(e => {
+        const st = String(e.estado || 'EN_TRANSITO').toUpperCase();
+        return st === 'EN_TRANSITO' || st === 'PENDIENTE' || st === 'EN_PROCESO' || st === 'POR_RECIBIR';
+      })
+      .sort((a, b) => this.compararFechaDesc(a, b));
+  }
+
+  get remesasPendientesAdmin(): Entrega[] {
+    return this.remesasPendientesLista.slice(0, 5);
   }
 
   get remesasRecibidasAdmin(): Entrega[] {
     const lista = Array.isArray(this.entregasBase) ? this.entregasBase : [];
-    return lista.filter(e => {
-      const st = String(e.estado || '').toUpperCase();
-      return st === 'RECIBIDA' || st === 'ACEPTADA';
-    }).slice(0, 4);
+    return lista
+      .filter(e => {
+        const st = String(e.estado || '').toUpperCase();
+        return st === 'RECIBIDA' || st === 'ACEPTADA';
+      })
+      .sort((a, b) => this.compararFechaDesc(a, b))
+      .slice(0, 4);
   }
 
   get totalDespachosPorRecibir(): number {
-    return this.remesasPendientesAdmin.length;
+    return this.remesasPendientesLista.length;
   }
 
   // Getters del resumen y del indicador semicircular (respetan el filtro de sede)
@@ -1284,6 +1147,13 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @HostListener('window:sirae:datos-actualizados', ['$event'])
   onDatosActualizados(event?: any): void {
+    if (event?.detail?.origen === 'inicio-admin-persistencia') {
+      return;
+    }
+    if (!this.esSuperAdministrador) {
+      this.cargarDatosAdmin();
+      return;
+    }
     if (event?.detail) {
       this.actualizarConNuevosDatos(event.detail);
     } else {
@@ -1293,7 +1163,14 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @HostListener('window:storage', ['$event'])
   onStorageChange(event: StorageEvent): void {
-    if (event.key && (event.key.includes('entrega') || event.key.includes('contrato') || event.key.includes('factura'))) {
+    if (!event.key) return;
+    if (!this.esSuperAdministrador) {
+      if (event.key.includes('inventario') || event.key.includes('sede') || event.key.includes('entrega') || event.key.includes('sirae')) {
+        this.cargarDatosAdmin();
+      }
+      return;
+    }
+    if (event.key.includes('entrega') || event.key.includes('contrato') || event.key.includes('factura')) {
       this.cargarDatosDashboard(false);
     }
   }
@@ -1355,197 +1232,143 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   // =========================================================================
 
   recalcularMetricas(): void {
-    if (this.datosRealesSuperAdmin) {
-      const contratosFiltrados = this.rangoDias === 8
-        ? this.contratosBase.filter(c => c.estado !== 'FINALIZADO')
-        : this.contratosBase;
+    if (!this.datosRealesSuperAdmin) {
+      this.facturasPorMes = new Array(12).fill(0);
+      this.resumenLotes = { criticos: 0, alerta: 0, proximos: 0, optimos: 0 };
+      this.metricas = {
+        totalContratos: 0,
+        contratosVigentes: 0,
+        totalInstituciones: 0,
+        totalSedes: 0,
+        totalFacturas: 0,
+        lotesEnRiesgo: 0,
+        totalEntregas: 0
+      };
+      return;
+    }
 
-      const vigentes = contratosFiltrados.filter(c => c.estado === 'VIGENTE').length;
-      const porVencer = contratosFiltrados.filter(c => c.estado === 'POR_VENCER').length;
-      const contratosVigentes = vigentes + porVencer;
-      const totalContratos = contratosFiltrados.length;
+    const contratosFiltrados = this.rangoDias === 8
+      ? this.contratosBase.filter(c => c.estado !== 'FINALIZADO')
+      : this.contratosBase;
 
-      const instActivas = this.institucionesBase.filter(
-        (i: any) => String(i.estado ?? 'ACTIVO').toUpperCase() !== 'INACTIVO'
-      );
-      const sedesActivas = this.sedesBase.filter(
-        (s: any) => String(s.estado ?? 'ACTIVO').toUpperCase() !== 'INACTIVO'
-      );
-      const totalInstituciones = instActivas.length || this.institucionesBase.length;
-      const totalSedes = sedesActivas.length || this.sedesBase.length;
+    const vigentes = contratosFiltrados.filter(c => c.estado === 'VIGENTE').length;
+    const porVencer = contratosFiltrados.filter(c => c.estado === 'POR_VENCER').length;
+    const contratosVigentes = vigentes + porVencer;
+    const totalContratos = contratosFiltrados.length;
 
-      const facturasRegistradas = (this.facturasBase || []).filter(
-        (f: any) => String(f.estado || 'REGISTRADA').toUpperCase() !== 'ANULADA'
-      );
+    const instActivas = this.institucionesBase.filter(
+      (i: any) => String(i.estado ?? 'ACTIVO').toUpperCase() !== 'INACTIVO'
+    );
+    const sedesActivas = this.sedesBase.filter(
+      (s: any) => String(s.estado ?? 'ACTIVO').toUpperCase() !== 'INACTIVO'
+    );
+    const totalInstituciones = instActivas.length || this.institucionesBase.length;
+    const totalSedes = sedesActivas.length || this.sedesBase.length;
 
-      const hoy = new Date();
-      hoy.setHours(0, 0, 0, 0);
-      const limiteVentanaMs = this.rangoDias * 24 * 60 * 60 * 1000;
+    const facturasRegistradas = (this.facturasBase || []).filter(
+      (f: any) => String(f.estado || 'REGISTRADA').toUpperCase() !== 'ANULADA'
+    );
 
-      const facturasEnRango = this.rangoDias === 8
-        ? facturasRegistradas.filter((f: any) => {
-            const raw = f.fecha_compra || f.fecha_creacion;
-            if (!raw) return true;
-            const d = new Date(raw);
-            if (isNaN(d.getTime())) return true;
-            const diff = hoy.getTime() - d.getTime();
-            return diff <= limiteVentanaMs && diff >= -86400000;
-          })
-        : facturasRegistradas;
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const limiteVentanaMs = this.rangoDias * 24 * 60 * 60 * 1000;
 
-      const conteoPorMes = new Array(12).fill(0);
-      const fuenteCurva = facturasRegistradas.length > 0 ? facturasRegistradas : [];
-      for (const f of fuenteCurva) {
-        const raw = f.fecha_compra || f.fecha_creacion;
+    const facturasEnRango = this.rangoDias === 8
+      ? facturasRegistradas.filter((f: any) => {
+          const raw = f.fecha_compra || f.fecha_creacion;
+          if (!raw) return true;
+          const d = new Date(raw);
+          if (isNaN(d.getTime())) return true;
+          const diff = hoy.getTime() - d.getTime();
+          return diff <= limiteVentanaMs && diff >= -86400000;
+        })
+      : facturasRegistradas;
+
+    const conteoPorMes = new Array(12).fill(0);
+    const fuenteCurva = facturasRegistradas.length > 0 ? facturasRegistradas : [];
+    for (const f of fuenteCurva) {
+      const raw = f.fecha_compra || f.fecha_creacion;
+      if (!raw) continue;
+      const texto = String(raw).slice(0, 10);
+      if (/^\d{4}/.test(texto) && texto.slice(0, 4) !== this.filtroPeriodo) continue;
+      const partes = texto.split('-');
+      const mesIdx = partes.length >= 2 ? Number(partes[1]) - 1 : new Date(raw).getMonth();
+      if (mesIdx >= 0 && mesIdx < 12) {
+        conteoPorMes[mesIdx]++;
+      }
+    }
+    if (fuenteCurva.length === 0 && this.entregasBase.length > 0) {
+      for (const e of this.entregasBase) {
+        const raw = e.fechaRecepcion;
         if (!raw) continue;
-        const partes = String(raw).slice(0, 10).split('-');
+        const texto = String(raw).slice(0, 10);
+        if (/^\d{4}/.test(texto) && texto.slice(0, 4) !== this.filtroPeriodo) continue;
+        const partes = texto.split('-');
         const mesIdx = partes.length >= 2 ? Number(partes[1]) - 1 : new Date(raw).getMonth();
         if (mesIdx >= 0 && mesIdx < 12) {
           conteoPorMes[mesIdx]++;
         }
       }
-      if (fuenteCurva.length === 0 && this.entregasBase.length > 0) {
-        for (const e of this.entregasBase) {
-          const raw = e.fechaRecepcion;
-          if (!raw) continue;
-          const partes = String(raw).slice(0, 10).split('-');
-          const mesIdx = partes.length >= 2 ? Number(partes[1]) - 1 : new Date(raw).getMonth();
-          if (mesIdx >= 0 && mesIdx < 12) {
-            conteoPorMes[mesIdx]++;
-          }
-        }
-      }
-      this.facturasPorMes = conteoPorMes;
+    }
+    this.facturasPorMes = conteoPorMes;
 
-      // Clasificar lotes por fecha de vencimiento (detalles de facturas registradas + entregas)
-      let criticos = 0;
-      let alerta = 0;
-      let proximos = 0;
-      let optimos = 0;
+    // Clasificar lotes por fecha de vencimiento (detalles de facturas registradas + entregas)
+    let criticos = 0;
+    let alerta = 0;
+    let proximos = 0;
+    let optimos = 0;
+    let lotesEnRiesgo = 0;
 
-      const fechasVencimiento: string[] = [];
-      for (const f of facturasRegistradas) {
-        for (const det of (f.detalles || [])) {
-          if (det?.fecha_vencimiento) {
-            fechasVencimiento.push(String(det.fecha_vencimiento).slice(0, 10));
-          } else {
-            optimos++;
-          }
-        }
-      }
-      if (fechasVencimiento.length === 0 && optimos === 0) {
-        for (const e of this.entregasBase) {
-          if (e?.fechaVencimiento) {
-            fechasVencimiento.push(String(e.fechaVencimiento).slice(0, 10));
-          }
-        }
-      }
-
-      for (const fv of fechasVencimiento) {
-        const p = fv.split('-');
-        const dVenc = p.length === 3
-          ? new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]))
-          : new Date(fv);
-        if (isNaN(dVenc.getTime())) {
+    const fechasVencimiento: string[] = [];
+    for (const f of facturasRegistradas) {
+      for (const det of (f.detalles || [])) {
+        if (det?.fecha_vencimiento) {
+          fechasVencimiento.push(String(det.fecha_vencimiento).slice(0, 10));
+        } else {
           optimos++;
-          continue;
         }
-        const dias = Math.round((dVenc.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24));
-        if (dias <= 7) criticos++;
-        else if (dias <= 15) alerta++;
-        else if (dias <= 30) proximos++;
-        else optimos++;
       }
-
-      this.resumenLotes = { criticos, alerta, proximos, optimos };
-      const lotesEnRiesgo = this.rangoDias === 8 ? criticos : (criticos + alerta);
-
-      const totalFacturas = this.rangoDias === 8
-        ? (facturasEnRango.length > 0 ? facturasEnRango.length : facturasRegistradas.length)
-        : facturasRegistradas.length;
-
-      this.metricas = {
-        totalContratos,
-        contratosVigentes,
-        totalInstituciones,
-        totalSedes,
-        totalFacturas,
-        lotesEnRiesgo,
-        totalEntregas: this.entregasBase.length || totalFacturas
-      };
-      return;
+    }
+    if (fechasVencimiento.length === 0) {
+      for (const e of this.entregasBase) {
+        if (e?.fechaVencimiento) {
+          fechasVencimiento.push(String(e.fechaVencimiento).slice(0, 10));
+        }
+      }
     }
 
-    if (this.rangoDias === 8) {
-      // =======================================================================
-      // CICLO DE 8 DÍAS: Suministro semanal prioritario de alimentos perecederos
-      // =======================================================================
-      const contratosVigentes = 6;
-      const totalContratos = 7;
-
-      // Facturas radicadas en el ciclo activo de 8 días: 45 facturas
-      const totalFacturas = 45;
-
-      // Curva mensual adaptada al ciclo de 8 días
-      this.facturasPorMes = [18, 22, 28, 26, 30, 20, 22, 32, 35, 30, 45, 12];
-
-      // Lotes con vencimiento crítico en los próximos 8 días: 5 lotes (< 8 días)
-      this.resumenLotes = {
-        criticos: 5,
-        alerta: 0,
-        proximos: 14,
-        optimos: 42
-      };
-
-      // Sedes activas atendidas en el ciclo semanal: 18 sedes
-      const totalSedes = 18;
-      const totalInstituciones = 4;
-
-      this.metricas = {
-        totalContratos,
-        contratosVigentes,
-        totalInstituciones,
-        totalSedes,
-        totalFacturas,
-        lotesEnRiesgo: 5, // 5 críticos < 8 días
-        totalEntregas: 45
-      };
-
-    } else {
-      // =======================================================================
-      // CICLO DE 20 DÍAS: Consolidado mensual escolar completo (20 días hábiles)
-      // =======================================================================
-      const contratosVigentes = 7;
-      const totalContratos = 10;
-
-      // Facturas acumuladas en el ciclo de 20 días: 177 facturas
-      const totalFacturas = 177;
-
-      // Curva mensual histórica completa (12 meses de operación PAE)
-      this.facturasPorMes = [24, 30, 38, 35, 42, 33, 29, 44, 48, 40, 52, 18];
-
-      // Lotes en riesgo en los próximos 20 días: 5 críticos + 12 en alerta = 17 lotes
-      this.resumenLotes = {
-        criticos: 5,
-        alerta: 12,
-        proximos: 28,
-        optimos: 86
-      };
-
-      // Red total de sedes beneficiarias municipales: 28 sedes (6 instituciones)
-      const totalSedes = 28;
-      const totalInstituciones = 6;
-
-      this.metricas = {
-        totalContratos,
-        contratosVigentes,
-        totalInstituciones,
-        totalSedes,
-        totalFacturas,
-        lotesEnRiesgo: 17, // 17 en riesgo < 20 días
-        totalEntregas: 177
-      };
+    for (const fv of fechasVencimiento) {
+      const p = fv.split('-');
+      const dVenc = p.length === 3
+        ? new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]))
+        : new Date(fv);
+      if (isNaN(dVenc.getTime())) {
+        optimos++;
+        continue;
+      }
+      const dias = Math.round((dVenc.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24));
+      if (dias < this.rangoDias) lotesEnRiesgo++;
+      if (dias <= 7) criticos++;
+      else if (dias <= 15) alerta++;
+      else if (dias <= 30) proximos++;
+      else optimos++;
     }
+
+    this.resumenLotes = { criticos, alerta, proximos, optimos };
+
+    const totalFacturas = this.rangoDias === 8
+      ? facturasEnRango.length
+      : facturasRegistradas.length;
+
+    this.metricas = {
+      totalContratos,
+      contratosVigentes,
+      totalInstituciones,
+      totalSedes,
+      totalFacturas,
+      lotesEnRiesgo,
+      totalEntregas: this.entregasBase.length
+    };
   }
 
   // =========================================================================
@@ -2061,7 +1884,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
             ? this.sedesBase.filter((s: any) => {
                 const sInst = typeof s.id_institucion === 'object' && s.id_institucion !== null
                   ? Number(s.id_institucion.id_institucion ?? s.id_institucion.id)
-                  : Number(s.id_institucion);
+                  : Number(s.id_institucion ?? s.institucion);
                 return sInst === instId && String(s.estado ?? 'ACTIVO').toUpperCase() !== 'INACTIVO';
               }).length
             : (Array.isArray(inst.sedes) ? inst.sedes.length : 0);
@@ -2079,27 +1902,9 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    if (this.rangoDias === 8) {
-      return {
-        labels: [
-          'I.E. Carlos M. Simmonds',
-          'I.E. San Agustín',
-          'I.E. Antonio Nariño',
-          'I.E. Francisco José de Caldas'
-        ],
-        data: [6, 5, 4, 3] // Total 18 sedes activas en ciclo semanal
-      };
-    }
-
     return {
-      labels: [
-        'I.E. Carlos M. Simmonds',
-        'I.E. San Agustín',
-        'I.E. Antonio Nariño',
-        'I.E. Francisco José de Caldas',
-        'I.E. Normal Superior'
-      ],
-      data: [8, 6, 5, 5, 4] // Total 28 sedes beneficiarias
+      labels: [],
+      data: []
     };
   }
 
