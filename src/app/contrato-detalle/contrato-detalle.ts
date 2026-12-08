@@ -156,6 +156,71 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
       return String(a.nombre_grado || a.nombre || '').localeCompare(String(b.nombre_grado || b.nombre || ''));
     });
   }
+
+  private esContratoNuevo(): boolean {
+    const cId = this.contratoId;
+    const objId = this.contrato?.id_contrato ?? this.contrato?.id;
+    return (!cId || cId === 'nuevo' || cId === '0') && !objId;
+  }
+
+  private fusionarGradosConCatalogo(gradosExistentes: any[], jornadaManana: boolean, jornadaTarde: boolean): any[] {
+    if (!this.gradosCatalogoDistribucion || this.gradosCatalogoDistribucion.length === 0) {
+      this.asignarGradosPorDefecto();
+    }
+    const mapa = new Map<string, any>();
+
+    for (const g of this.gradosCatalogoDistribucion || []) {
+      const idG = Number(g.id_grado) || 0;
+      const nomG = String(g.nombre_grado || `Grado ${idG}`).trim();
+      const clave = idG > 0 ? `id:${idG}` : `nom:${nomG.toLowerCase()}`;
+      mapa.set(clave, {
+        id_grado: idG,
+        nombre_grado: nomG,
+        cupos: 0,
+        cupos_manana: 0,
+        cupos_tarde: 0
+      });
+    }
+
+    for (const g of gradosExistentes || []) {
+      const idG = Number(g.id_grado ?? g.id) || 0;
+      const nomG = String(g.nombre_grado || g.nombre || (idG > 0 ? `Grado ${idG}` : '')).trim();
+      const cM = Math.max(0, Number(g.cupos_manana) || 0);
+      const cT = Math.max(0, Number(g.cupos_tarde) || 0);
+      const cTotal = Math.max(0, Number(g.cuposAsignados ?? g.cupos_asignados ?? g.cupos) || 0);
+      const tieneMT = cM > 0 || cT > 0;
+      const cupos = tieneMT ? (cM + cT) : cTotal;
+      const cuposManana = tieneMT ? cM : (jornadaTarde && !jornadaManana ? 0 : cTotal);
+      const cuposTarde = tieneMT ? cT : (jornadaTarde && !jornadaManana ? cTotal : 0);
+
+      let targetKey = idG > 0 ? `id:${idG}` : `nom:${nomG.toLowerCase()}`;
+      if (!mapa.has(targetKey) && nomG) {
+        const matchByName = Array.from(mapa.entries()).find(([, val]) =>
+          val.nombre_grado.trim().toLowerCase() === nomG.toLowerCase()
+        );
+        if (matchByName) {
+          targetKey = matchByName[0];
+        }
+      }
+
+      const existente = mapa.get(targetKey);
+      if (existente) {
+        existente.cupos = cupos;
+        existente.cupos_manana = cuposManana;
+        existente.cupos_tarde = cuposTarde;
+      } else if (idG > 0 || nomG) {
+        mapa.set(targetKey, {
+          id_grado: idG,
+          nombre_grado: nomG,
+          cupos,
+          cupos_manana: cuposManana,
+          cupos_tarde: cuposTarde
+        });
+      }
+    }
+
+    return this.ordenarGradosEscolar(Array.from(mapa.values()));
+  }
   rolesCatalogo: any[] = [];
   // Inicialización por defecto en caso de no suministrarse @Input() contrato
   private contratoPorDefecto: any = { 
@@ -201,6 +266,7 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
   guardandoDistribucion = false;
   mensajeErrorDistribucion = '';
   gradosCatalogoDistribucion: { id_grado: number; nombre_grado: string }[] = [];
+  private gradosCargadosDesdeBackend = false;
   sedesEdicionDistribucion: Array<{
     id_sede: number;
     nombre_sede: string;
@@ -327,7 +393,7 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
   }
 
   cargarGradosParaDistribucion(callback?: () => void): void {
-    if (this.gradosCatalogoDistribucion && this.gradosCatalogoDistribucion.length > 0) {
+    if (this.gradosCargadosDesdeBackend && this.gradosCatalogoDistribucion && this.gradosCatalogoDistribucion.length > 0) {
       if (callback) callback();
       return;
     }
@@ -346,14 +412,24 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
               nombre_grado: g.nombre_grado || g.nombre || `Grado ${g.id_grado || g.id}`
             }))
           );
-        } else {
+          this.gradosCargadosDesdeBackend = true;
+          (this.sedesInstitucion || []).forEach(s => {
+            s.grados = this.fusionarGradosConCatalogo(
+              Array.isArray(s.grados) ? s.grados : [],
+              !!s.jornada_manana,
+              !!s.jornada_tarde
+            );
+          });
+        } else if (!this.gradosCatalogoDistribucion || this.gradosCatalogoDistribucion.length === 0) {
           this.asignarGradosPorDefecto();
         }
         if (callback) callback();
         this.cdr.detectChanges();
       },
       error: () => {
-        this.asignarGradosPorDefecto();
+        if (!this.gradosCatalogoDistribucion || this.gradosCatalogoDistribucion.length === 0) {
+          this.asignarGradosPorDefecto();
+        }
         if (callback) callback();
         this.cdr.detectChanges();
       }
@@ -516,6 +592,9 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
   }
 
   obtenerClavesContrato(prefijo: string): string[] {
+    if (this.esContratoNuevo()) {
+      return [];
+    }
     const claves = new Set<string>();
     if (this.contratoId && this.contratoId !== 'nuevo' && this.contratoId !== '0') {
       claves.add(`${prefijo}${this.contratoId}`);
@@ -525,23 +604,20 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
       const id = c.id_contrato || c.id;
       if (id) claves.add(`${prefijo}${id}`);
       const cod = c.numero_cor || c.codigo;
-      if (cod) {
+      if (cod && typeof cod === 'string' && cod.trim()) {
         claves.add(`${prefijo}${cod.trim()}`);
         claves.add(`${prefijo}${cod.trim().toLowerCase()}`);
-      }
-      const instId = c.id_institucion;
-      if (instId) claves.add(`${prefijo}inst_${instId}`);
-      const instNom = c.institucion || c.nombre_institucion;
-      if (instNom && typeof instNom === 'string' && instNom.trim()) {
-        claves.add(`${prefijo}${instNom.trim().toLowerCase()}`);
-        claves.add(`${prefijo}${instNom.trim()}`);
       }
     }
     return Array.from(claves);
   }
 
   cargarDistribucionPersistida(): void {
-    // 1. Cargar inmediatamente desde almacenamiento local (es síncrono y preserva jornadas/menús)
+    if (this.esContratoNuevo()) {
+      return;
+    }
+
+    // 1. Cargar inmediatamente desde almacenamiento local del contrato actual
     this.cargarDistribucionDesdeLocalStorage();
 
     if (!this.contratoId || this.contratoId === 'nuevo' || this.contratoId === '0') {
@@ -558,49 +634,44 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
           this.aplicarDatosDistribucion(data);
         }
       },
-      error: () => {
-        // En caso de error ya se precargó desde localStorage
+      error: (err) => {
+        if (err?.status === 404 || err?.status === 410) {
+          this.obtenerClavesContrato('sirae_distribucion_contrato_').forEach(k => {
+            try { localStorage.removeItem(k); } catch {}
+          });
+        }
       }
     });
   }
 
   obtenerDistribucionLocal(): any {
+    if (this.esContratoNuevo()) {
+      return null;
+    }
+
     const keys = this.obtenerClavesContrato('sirae_distribucion_contrato_');
+    const cId = Number(this.contratoId || this.contrato?.id_contrato || this.contrato?.id) || 0;
+    const instId = Number(
+      typeof this.contrato?.id_institucion === 'object' && this.contrato?.id_institucion !== null
+        ? (this.contrato.id_institucion.id_institucion ?? this.contrato.id_institucion.id)
+        : this.contrato?.id_institucion
+    ) || 0;
+
     for (const key of keys) {
       try {
         const raw = localStorage.getItem(key);
         if (!raw) continue;
         const data = JSON.parse(raw);
-        if (data && Array.isArray(data.sedes) && data.sedes.length > 0) {
-          return data;
-        }
+        if (!data || !Array.isArray(data.sedes) || data.sedes.length === 0) continue;
+
+        const dataContratoId = Number(data.id_contrato || data.contrato_id) || 0;
+        const dataInstId = Number(data.id_institucion) || 0;
+        if (cId > 0 && dataContratoId > 0 && dataContratoId !== cId) continue;
+        if (instId > 0 && dataInstId > 0 && dataInstId !== instId) continue;
+
+        return data;
       } catch {}
     }
-
-    try {
-      const allKeys = Object.keys(localStorage).filter(k => k.startsWith('sirae_distribucion_contrato_'));
-      const instNom = (this.contrato?.institucion || '').trim().toLowerCase();
-      const instId = Number(this.contrato?.id_institucion);
-      const cId = Number(this.contratoId || this.contrato?.id_contrato || this.contrato?.id);
-
-      for (const k of allKeys) {
-        const raw = localStorage.getItem(k);
-        if (!raw) continue;
-        const d = JSON.parse(raw);
-        if (d && Array.isArray(d.sedes) && d.sedes.length > 0) {
-          if (cId && (Number(d.id_contrato) === cId || Number(d.contrato_id) === cId)) return d;
-          if (instId && Number(d.id_institucion) === instId) return d;
-          if (instNom && d.institucion && String(d.institucion).trim().toLowerCase() === instNom) return d;
-          const sedeMatches = (this.sedesInstitucion || []).some(s =>
-            d.sedes.some((ds: any) =>
-              Number(ds.id_sede || ds.id) === Number(s.id_sede || s.id) ||
-              (ds.nombre_sede && s.nombre_sede && ds.nombre_sede.trim().toLowerCase() === s.nombre_sede.trim().toLowerCase())
-            )
-          );
-          if (sedeMatches) return d;
-        }
-      }
-    } catch {}
 
     return null;
   }
@@ -693,21 +764,7 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
           : (Array.isArray(sedeLocal?.grados) ? sedeLocal.grados : []);
 
         if (gradosFuente.length > 0) {
-          s.grados = this.ordenarGradosEscolar(
-            gradosFuente.map((g: any) => {
-              const cTotal = Number(g.cuposAsignados ?? g.cupos_asignados ?? g.cupos) || 0;
-              const cM = Number(g.cupos_manana) || 0;
-              const cT = Number(g.cupos_tarde) || 0;
-              const tieneMT = cM > 0 || cT > 0;
-              return {
-                id_grado: Number(g.id_grado || g.id),
-                nombre_grado: g.nombre || g.nombre_grado || `Grado ${g.id_grado}`,
-                cupos: tieneMT ? (cM + cT) : cTotal,
-                cupos_manana: tieneMT ? cM : (s.jornada_tarde && !s.jornada_manana ? 0 : cTotal),
-                cupos_tarde: tieneMT ? cT : (s.jornada_tarde && !s.jornada_manana ? cTotal : 0)
-              };
-            })
-          );
+          s.grados = this.fusionarGradosConCatalogo(gradosFuente, !!s.jornada_manana, !!s.jornada_tarde);
         }
       }
     });
@@ -2685,57 +2742,27 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
     if (!this.gradosCatalogoDistribucion || this.gradosCatalogoDistribucion.length === 0) {
       this.cargarGradosParaDistribucion();
     }
-    const datosLocales = this.obtenerDistribucionLocal();
+    const esNuevo = this.esContratoNuevo();
+    const datosLocales = esNuevo ? null : this.obtenerDistribucionLocal();
 
     (this.sedesInstitucion || []).forEach(s => {
       const sId = Number(s.id_sede || s.id);
       const sedeLocal = datosLocales?.sedes?.find((sl: any) =>
-        Number(sl.id_sede || sl.id || sl.sede) === sId ||
-        (sl.nombre_sede && s.nombre_sede && sl.nombre_sede.trim().toLowerCase() === s.nombre_sede.trim().toLowerCase())
+        Number(sl.id_sede || sl.id || sl.sede) === sId
       );
 
       if (s.cupos_asignados === undefined || s.cupos_asignados === null) {
-        s.cupos_asignados = Number(sedeLocal?.cupos_asignados ?? sedeLocal?.cupos ?? s.cupos) || 0;
+        s.cupos_asignados = esNuevo
+          ? 0
+          : (Number(sedeLocal?.cupos_asignados ?? sedeLocal?.cupos ?? s.cupos) || 0);
       }
       if (!Array.isArray(s.grados) || s.grados.length === 0) {
-        if (Array.isArray(sedeLocal?.grados) && sedeLocal.grados.length > 0) {
-          s.grados = this.ordenarGradosEscolar(
-            sedeLocal.grados.map((g: any) => ({
-              id_grado: Number(g.id_grado || g.id),
-              nombre_grado: g.nombre || g.nombre_grado || `Grado ${g.id_grado}`,
-              cupos: Number(g.cuposAsignados ?? g.cupos_asignados ?? g.cupos) || 0,
-              cupos_manana: Number(g.cupos_manana ?? (g.cuposAsignados ?? g.cupos_asignados ?? g.cupos)) || 0,
-              cupos_tarde: Number(g.cupos_tarde) || 0
-            }))
-          );
-        } else {
-          s.grados = this.ordenarGradosEscolar(
-            (this.gradosCatalogoDistribucion || []).map(g => ({
-              id_grado: g.id_grado,
-              nombre_grado: g.nombre_grado,
-              cupos: 0,
-              cupos_manana: 0,
-              cupos_tarde: 0
-            }))
-          );
-        }
+        const gradosBase = (!esNuevo && Array.isArray(sedeLocal?.grados) && sedeLocal.grados.length > 0)
+          ? sedeLocal.grados
+          : [];
+        s.grados = this.fusionarGradosConCatalogo(gradosBase, !!s.jornada_manana, !!s.jornada_tarde);
       } else {
-        s.grados = this.ordenarGradosEscolar(
-          s.grados.map((g: any) => {
-            const cM = Number(g.cupos_manana) || 0;
-            const cT = Number(g.cupos_tarde) || 0;
-            const cTotal = Number(g.cuposAsignados ?? g.cupos_asignados ?? g.cupos) || 0;
-            const tieneMT = cM > 0 || cT > 0;
-            return {
-              ...g,
-              id_grado: Number(g.id_grado || g.id),
-              nombre_grado: g.nombre_grado || g.nombre || `Grado ${g.id_grado}`,
-              cupos: tieneMT ? (cM + cT) : cTotal,
-              cupos_manana: tieneMT ? cM : (s.jornada_tarde && !s.jornada_manana ? 0 : cTotal),
-              cupos_tarde: tieneMT ? cT : (s.jornada_tarde && !s.jornada_manana ? cTotal : 0)
-            };
-          })
-        );
+        s.grados = this.fusionarGradosConCatalogo(esNuevo ? [] : s.grados, !!s.jornada_manana, !!s.jornada_tarde);
       }
       if (s.expandidoGrados === undefined) {
         s.expandidoGrados = false;
@@ -2796,22 +2823,11 @@ export class ContratoDetalleComponent implements OnInit, OnChanges {
 
   toggleDesgloseGradosSede(s: any) {
     s.expandidoGrados = !s.expandidoGrados;
-    if (!Array.isArray(s.grados) || s.grados.length === 0) {
-      if (!this.gradosCatalogoDistribucion || this.gradosCatalogoDistribucion.length === 0) {
-        this.asignarGradosPorDefecto();
-      }
-      s.grados = this.ordenarGradosEscolar(
-        (this.gradosCatalogoDistribucion || []).map(g => ({
-          id_grado: g.id_grado,
-          nombre_grado: g.nombre_grado,
-          cupos: 0,
-          cupos_manana: 0,
-          cupos_tarde: 0
-        }))
-      );
-    } else {
-      s.grados = this.ordenarGradosEscolar(s.grados);
-    }
+    s.grados = this.fusionarGradosConCatalogo(
+      Array.isArray(s.grados) ? s.grados : [],
+      !!s.jornada_manana,
+      !!s.jornada_tarde
+    );
     this.cdr.detectChanges();
   }
 

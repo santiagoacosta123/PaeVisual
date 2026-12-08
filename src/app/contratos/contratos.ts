@@ -148,6 +148,8 @@ export class ContratosComponent implements OnInit {
         // Soporta array directo o respuesta paginada con .results
         const lista = Array.isArray(data) ? data : (data.results || data.data || []);
 
+        this.limpiarCacheDistribucionesObsoletas(lista);
+
         this.contratos = lista.map((c: any) => {
           const fechaFinStr = c.fecha_fin || c.fin || '';
           const vigencia = this.evaluarVigencia(fechaFinStr, c.estado);
@@ -758,17 +760,44 @@ export class ContratosComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
+  private limpiarCacheDistribucionesObsoletas(contratosActivos: any[]): void {
+    try {
+      const idsValidos = new Set<string>();
+      const codigosValidos = new Set<string>();
+      for (const c of contratosActivos || []) {
+        const id = c.id_contrato ?? c.id;
+        if (id != null && String(id).trim() !== '') {
+          idsValidos.add(String(id).trim());
+        }
+        const cod = c.numero_cor || c.codigo;
+        if (cod && typeof cod === 'string' && cod.trim()) {
+          codigosValidos.add(cod.trim());
+          codigosValidos.add(cod.trim().toLowerCase());
+        }
+      }
+
+      const prefijo = 'sirae_distribucion_contrato_';
+      const keys = Object.keys(localStorage).filter(k => k.startsWith(prefijo));
+      for (const k of keys) {
+        const sufijo = k.slice(prefijo.length);
+        // Eliminar siempre llaves legadas por institución (causaban cruce de datos entre contratos/sedes)
+        if (sufijo.startsWith('inst_') || (!idsValidos.has(sufijo) && !codigosValidos.has(sufijo) && !codigosValidos.has(sufijo.toLowerCase()))) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch (_) {}
+  }
+
   obtenerCuposContrato(c: any): number {
+    const cuposBackend = Number(c.cupos) || 0;
+    if (cuposBackend > 0) return cuposBackend;
+
     const id = c.id_contrato || c.id;
     const codigo = c.numero_cor || c.codigo;
-    const inst = c.institucion || c.institucion_nombre;
-    const idInst = c.id_institucion;
 
     const keys = [
       id ? `sirae_distribucion_contrato_${id}` : '',
-      codigo ? `sirae_distribucion_contrato_${codigo}` : '',
-      inst ? `sirae_distribucion_contrato_${inst}` : '',
-      idInst ? `sirae_distribucion_contrato_inst_${idInst}` : ''
+      codigo ? `sirae_distribucion_contrato_${codigo}` : ''
     ].filter(Boolean);
 
     for (const k of keys) {
@@ -782,7 +811,7 @@ export class ContratosComponent implements OnInit {
       } catch (_) {}
     }
 
-    return Number(c.cupos) || 0;
+    return 0;
   }
 
   cerrarModalGrandeContrato(nuevoContrato?: any) {
