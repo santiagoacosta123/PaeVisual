@@ -221,8 +221,9 @@ export class PlanillasOperativasComponent implements OnInit, OnDestroy {
       this.cargarPlanillas();
     });
 
-    // Actualización automática en tiempo real de las planillas (sin botones manuales)
-    this.pollingPlanillasSub = interval(15000).subscribe(() => {
+    // Actualización automática en tiempo real de las planillas (solo con pestaña visible)
+    this.pollingPlanillasSub = interval(30000).subscribe(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       this.recargarPlanillasTiempoReal();
     });
   }

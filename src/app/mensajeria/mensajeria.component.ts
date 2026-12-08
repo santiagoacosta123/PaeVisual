@@ -57,8 +57,9 @@ export class MensajeriaComponent implements OnInit, OnDestroy, AfterViewChecked 
   ngOnInit(): void {
     this.cargarContactos(true);
 
-    // CA-11: Polling suave para sincronización de mensajes no leídos cada 5 segundos
-    this.pollSubscription = interval(5000).subscribe(() => {
+    // CA-11: Polling suave para sincronización de mensajes no leídos cada 10s (solo si la pestaña está visible)
+    this.pollSubscription = interval(10000).subscribe(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       this.cargarContactos(false);
       if (this.contactoSeleccionado) {
         this.recargarConversacionSilenciosa(this.contactoSeleccionado.id_usuario);

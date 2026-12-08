@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -159,6 +160,7 @@ export class HistorialEntregas implements OnInit {
   entregaDetalle: Entrega | null = null;
 
   crudForm = this.formularioVacio();
+  private destroyRef = inject(DestroyRef);
 
   // Quién puede Recibir / Rechazar entregas en tránsito
   get puedeGestionarRecepcion(): boolean {
@@ -207,7 +209,7 @@ export class HistorialEntregas implements OnInit {
     this.cargarHistorial();
 
     // 3. Capturar parámetros de URL desde notificaciones (ej: ?buscar=REM-2026-104 o ?buscar=Arroz)
-    this.route.queryParams.subscribe((params) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const termino = params['buscar'] || params['remision'] || params['q'];
       if (termino) {
         this.filtroTexto = termino;

@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit, ChangeDetectorRef, HostListener, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectorRef, HostListener, inject, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import {
   RouterOutlet,
@@ -214,12 +215,14 @@ export class LayoutComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private sweetAlert = inject(SweetAlertService);
+  private destroyRef = inject(DestroyRef);
 
   constructor() {
     // Escuchar los cambios de ruta para actualizar el título automáticamente
     this.loadingService.beginNavigation();
     this.router.events.pipe(
-      filter((event): event is NavigationStart => event instanceof NavigationStart)
+      filter((event): event is NavigationStart => event instanceof NavigationStart),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe(() => {
       this.loadingService.beginNavigation();
     });
@@ -290,12 +293,13 @@ export class LayoutComponent implements OnInit, OnDestroy {
       this.notificacionService.conectarWebSocket(this.authService.obtenerToken?.());
     }
     this.notificacionesSubscription = interval(15_000).subscribe(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       if (this.authService.estaAutenticado?.() && !this.notificacionService?.estaWebSocketConectado?.()) {
         this.cargarNotificacionesHeader(true);
       }
     });
     if ((this.authService as any)?.usuarioActual$) {
-      (this.authService as any).usuarioActual$.subscribe((usuarioActualizado: any) => {
+      (this.authService as any).usuarioActual$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((usuarioActualizado: any) => {
         if (usuarioActualizado) {
           this.perfil.foto_perfil = usuarioActualizado.foto_perfil || null;
           this.perfil.nombre = `${usuarioActualizado.nombre ?? ''} ${usuarioActualizado.apellido ?? ''}`.trim() || usuarioActualizado.correo;
@@ -304,7 +308,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
       });
     }
     if (this.notificacionService?.notificaciones$) {
-      this.notificacionService.notificaciones$.subscribe((lista) => {
+      this.notificacionService.notificaciones$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((lista) => {
         if (Array.isArray(lista) && (lista.length > 0 || this.listaNotificaciones.length > 0)) {
           const filtrada = this.filtrarNotificacionesPorInstitucion(lista);
           this.listaNotificaciones = filtrada;
@@ -314,7 +318,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
       });
     }
     if (this.notificacionService?.noLeidas$) {
-      this.notificacionService.noLeidas$.subscribe((conteo) => {
+      this.notificacionService.noLeidas$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((conteo) => {
         if (this.esAdministrador || this.esSupervisor) {
           this.notificacionesNoLeidas = this.listaNotificaciones.filter(n => !n.leida).length;
         } else {
@@ -324,7 +328,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
       });
     }
     if (this.notificacionService?.toastActivo$) {
-      this.notificacionService.toastActivo$.subscribe((toast) => {
+      this.notificacionService.toastActivo$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((toast) => {
         this.toastNotificacion = toast;
         this.refrescarVista();
       });
@@ -332,7 +336,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.actualizarTitulo(this.router.url);
 
     this.sedeActiva = this.authService.obtenerSedeActiva();
-    this.authService.sedeActiva$.subscribe((sede) => {
+    this.authService.sedeActiva$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((sede) => {
       this.sedeActiva = sede;
       this.cdr.detectChanges();
     });
@@ -340,7 +344,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     if (this.esSupervisor) {
       this.institucionesSupervisor = this.authService.obtenerInstitucionesSupervisor();
       this.institucionActiva = this.authService.obtenerInstitucionActiva();
-      this.authService.institucionActiva$.subscribe((inst) => {
+      this.authService.institucionActiva$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((inst) => {
         const idAnterior = this.institucionActiva?.id_institucion;
         this.institucionActiva = inst;
         if (inst && Number(inst.id_institucion) !== Number(idAnterior)) {
@@ -390,6 +394,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.cargarInstitucionesSupervisor();
     this.cargarSedesSupervisor();
     this.refrescoInstitucionesSubscription = interval(60_000).subscribe(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       this.cargarInstitucionesSupervisor();
       this.cargarSedesSupervisor();
     });

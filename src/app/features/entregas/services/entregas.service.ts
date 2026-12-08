@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, forkJoin, of, throwError } from 'rxjs';
-import { map, tap, catchError, timeout } from 'rxjs/operators';
+import { map, tap, catchError, timeout, shareReplay } from 'rxjs/operators';
 import { environment } from '@env/environment';
 import { AuthService } from '@core/auth';
 
@@ -266,44 +266,69 @@ export class EntregasService {
     return { headers };
   }
 
+  private cacheEntregas: { ts: number; obs$: Observable<Entrega[]> } | null = null;
+  private cacheIngredientes$: Observable<IngredienteOpcion[]> | null = null;
+  private cacheTiposMercado$: Observable<TipoMercadoOpcion[]> | null = null;
+  private readonly TTL_ENTREGAS_MS = 15_000;
+
   cargarIngredientes(): Observable<IngredienteOpcion[]> {
-    return this.http.get<any>(this.ingredientesUrl, this.getHeaders()).pipe(
-      map(data => this.listaDe(data)
-        .filter(item => !String(item.nombre_ingrediente ?? item.nombre ?? '').startsWith('[ELIMINAR]'))
-        .map(item => ({
-          id: Number(item.id_ingrediente ?? item.id),
-          nombre: String(item.nombre_ingrediente ?? item.nombre ?? ''),
-        })))
-    );
+    if (!this.cacheIngredientes$) {
+      this.cacheIngredientes$ = this.http.get<any>(this.ingredientesUrl, this.getHeaders()).pipe(
+        map(data => this.listaDe(data)
+          .filter(item => !String(item.nombre_ingrediente ?? item.nombre ?? '').startsWith('[ELIMINAR]'))
+          .map(item => ({
+            id: Number(item.id_ingrediente ?? item.id),
+            nombre: String(item.nombre_ingrediente ?? item.nombre ?? ''),
+          }))),
+        shareReplay(1)
+      );
+    }
+    return this.cacheIngredientes$;
   }
 
   cargarTiposMercado(): Observable<TipoMercadoOpcion[]> {
-    return this.http.get<any>(this.tiposMercadoUrl, this.getHeaders()).pipe(
-      map(data => this.listaDe(data).map(item => ({
-        id: Number(item.id_tipo_mercado ?? item.id),
-        nombre: String(item.nombre_tipo ?? item.nombre ?? ''),
-      })))
-    );
+    if (!this.cacheTiposMercado$) {
+      this.cacheTiposMercado$ = this.http.get<any>(this.tiposMercadoUrl, this.getHeaders()).pipe(
+        map(data => this.listaDe(data).map(item => ({
+          id: Number(item.id_tipo_mercado ?? item.id),
+          nombre: String(item.nombre_tipo ?? item.nombre ?? ''),
+        }))),
+        shareReplay(1)
+      );
+    }
+    return this.cacheTiposMercado$;
   }
 
   // ---------- Cargar desde el backend ----------
   cargar(propagarError = false): Observable<Entrega[]> {
-    return this.http.get<any>(this.apiUrl, this.getHeaders()).pipe(
+    const ahora = Date.now();
+    if (!propagarError && this.cacheEntregas && (ahora - this.cacheEntregas.ts) < this.TTL_ENTREGAS_MS) {
+      return this.cacheEntregas.obs$;
+    }
+    const obs$ = this.http.get<any>(this.apiUrl, this.getHeaders()).pipe(
       timeout(10000),
       map(data => this.listaDe(data).map(item => this.normalizar(item))),
       tap(lista => (this.entregas = lista)),
       catchError(err => {
+        this.cacheEntregas = null;
         console.warn('Error o timeout al cargar entregas desde servidor:', err);
         return propagarError ? throwError(() => err) : of(this.entregas || []);
-      })
+      }),
+      shareReplay(1)
     );
+    if (!propagarError) {
+      this.cacheEntregas = { ts: ahora, obs$ };
+    }
+    return obs$;
   }
 
   registrar(payload: EntregaPayload): Observable<unknown> {
+    this.cacheEntregas = null;
     return this.http.post(this.apiUrl, payload, this.getHeaders());
   }
 
   actualizar(id: number, payload: EntregaPayload): Observable<unknown> {
+    this.cacheEntregas = null;
     return this.http.put(`${this.apiUrl}${id}/`, payload, this.getHeaders());
   }
 

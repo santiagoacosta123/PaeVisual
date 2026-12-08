@@ -1,4 +1,5 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -105,6 +106,7 @@ export class FacturasCompraComponent implements OnInit {
   itemStockMinimoSeleccionado: InventarioCentralItem | null = null;
   nuevoStockMinimo: number = 0;
   guardandoStockMinimo = false;
+  private destroyRef = inject(DestroyRef);
 
   constructor(
     private facturasService: FacturasCompraService,
@@ -127,7 +129,7 @@ export class FacturasCompraComponent implements OnInit {
       this.modoExclusivo = 'facturas';
     }
 
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       if (params['tab'] === 'bodega') {
         this.tabActiva = 'bodega';
       } else if (params['tab'] === 'facturas') {

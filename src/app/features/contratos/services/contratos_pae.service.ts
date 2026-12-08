@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { map, switchMap, tap } from 'rxjs/operators';
+import { map, shareReplay, switchMap, tap } from 'rxjs/operators';
 import { environment } from '@env/environment';
 
 @Injectable({
@@ -18,26 +18,39 @@ export class SiraeService {
   private institucionesUrl = `${environment.apiUrl}/instituciones/`;
   private sedesUrl = `${environment.apiUrl}/sedes/`;
 
-  // Caché en memoria
+  // Caché en memoria y deduplicación en vuelo
+  private cacheContratos: { ts: number; obs$: Observable<any[]> } | null = null;
   private cacheInstituciones: any[] | null = null;
+  private cacheInstitucionesEnVuelo$: Observable<any[]> | null = null;
   private cacheSedes: any[] | null = null;
+  private cacheSedesEnVuelo$: Observable<any[]> | null = null;
   private cacheJornadas: any[] | null = null;
   private cacheSecciones: any[] | null = null;
+  private readonly TTL_CONTRATOS_MS = 15_000;
 
   // CONTRATOS
-  getContratos(): Observable<any[]> {
-    return this.cargarColeccionCompleta(this.apiUrl);
+  getContratos(forzarRecarga = false): Observable<any[]> {
+    const ahora = Date.now();
+    if (!forzarRecarga && this.cacheContratos && (ahora - this.cacheContratos.ts) < this.TTL_CONTRATOS_MS) {
+      return this.cacheContratos.obs$;
+    }
+    const obs$ = this.cargarColeccionCompleta(this.apiUrl).pipe(shareReplay(1));
+    this.cacheContratos = { ts: ahora, obs$ };
+    return obs$;
   }
 
   crearContrato(contrato: any): Observable<any> {
+    this.cacheContratos = null;
     return this.http.post<any>(this.apiUrl, contrato);
   }
 
   actualizarContrato(id: number, contrato: any): Observable<any> {
+    this.cacheContratos = null;
     return this.http.put<any>(`${this.apiUrl}${id}/`, contrato);
   }
 
   eliminarContrato(id: number): Observable<any> {
+    this.cacheContratos = null;
     return this.http.delete<any>(`${this.apiUrl}${id}/`);
   }
 
@@ -161,9 +174,18 @@ export class SiraeService {
     if (!forzarRecarga && this.cacheInstituciones) {
       return of(this.cacheInstituciones);
     }
-    return this.cargarColeccionCompleta(this.institucionesUrl).pipe(
-      tap(data => this.cacheInstituciones = data)
+    if (!forzarRecarga && this.cacheInstitucionesEnVuelo$) {
+      return this.cacheInstitucionesEnVuelo$;
+    }
+    const req$ = this.cargarColeccionCompleta(this.institucionesUrl).pipe(
+      tap(data => {
+        this.cacheInstituciones = data;
+        this.cacheInstitucionesEnVuelo$ = null;
+      }),
+      shareReplay(1)
     );
+    this.cacheInstitucionesEnVuelo$ = req$;
+    return req$;
   }
 
   crearInstitucion(institucion: any): Observable<any> {
@@ -181,19 +203,28 @@ export class SiraeService {
     return this.http.delete<any>(`${this.institucionesUrl}${id}/`);
   }
 
-  // SEDES (con caché para la lista general)
+  // SEDES (con caché y deduplicación en vuelo para la lista general)
   getSedes(idInstitucion?: number, forzarRecarga = false): Observable<any[]> {
     if (!idInstitucion && !forzarRecarga && this.cacheSedes) {
       return of(this.cacheSedes);
     }
+    if (!idInstitucion && !forzarRecarga && this.cacheSedesEnVuelo$) {
+      return this.cacheSedesEnVuelo$;
+    }
     const url = idInstitucion ? `${this.sedesUrl}?id_institucion=${idInstitucion}` : this.sedesUrl;
-    return this.cargarColeccionCompleta(url).pipe(
+    const req$ = this.cargarColeccionCompleta(url).pipe(
       tap(data => {
         if (!idInstitucion) {
           this.cacheSedes = data;
+          this.cacheSedesEnVuelo$ = null;
         }
-      })
+      }),
+      shareReplay(1)
     );
+    if (!idInstitucion) {
+      this.cacheSedesEnVuelo$ = req$;
+    }
+    return req$;
   }
 
   crearSede(sede: any): Observable<any> {
