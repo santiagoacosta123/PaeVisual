@@ -534,7 +534,9 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
     const jMananaObj = catalogoJornadas.find(j => j.nombre_jornada.toLowerCase().includes('mañan')) || { id_jornada: 1, nombre_jornada: 'Mañana' };
     const jTardeObj = catalogoJornadas.find(j => j.nombre_jornada.toLowerCase().includes('tard')) || { id_jornada: 2, nombre_jornada: 'Tarde' };
 
-    const secIds: number[] = Array.isArray(sedeFound.secciones_ids) ? sedeFound.secciones_ids.map(Number) : [];
+    const secIds: number[] = Array.from(
+      new Set(Array.isArray(sedeFound.secciones_ids) ? sedeFound.secciones_ids.map(Number).filter((n: number) => n > 0) : [])
+    );
     const seccionesManana: SeccionConfigurada[] = [];
     const seccionesTarde: SeccionConfigurada[] = [];
 
@@ -724,11 +726,18 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
         cupos = Number(this.configuracion?.cupos_totales || 0);
       }
 
+      const seccionesUnicas = (jornada.secciones ?? []).filter((sec, idx, arr) =>
+        idx === arr.findIndex(t =>
+          Number(t.id_seccion) === Number(sec.id_seccion) ||
+          (t.nombre_seccion || '').trim().toLowerCase() === (sec.nombre_seccion || '').trim().toLowerCase()
+        )
+      );
+
       return {
         ...jornada,
         cupos,
-        habilitada: Boolean(jornada.habilitada || cupos > 0 || (jornada.secciones && jornada.secciones.length > 0)),
-        secciones: jornada.secciones ?? [],
+        habilitada: Boolean(jornada.habilitada || cupos > 0 || seccionesUnicas.length > 0),
+        secciones: seccionesUnicas,
         grados: (jornada.grados ?? []).map(grado => ({
           id_grado: grado.id_grado,
           nombre_grado: grado.nombre_grado,
