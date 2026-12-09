@@ -142,16 +142,13 @@ export class Ingredientes implements OnInit {
           return {
             id_sede: Number(s.id_sede ?? s.id ?? idx + 1),
             nombre_sede: nombre,
-            codigo_dane: s.codigo_dane || s.dane || '11900100001',
-            cupos: Number(s.cupos) || (esPrincipal ? 150 : 80),
+            codigo_dane: s.codigo_dane || s.dane || '',
+            cupos: Number(s.cupos_totales ?? s.cupos ?? 0),
             es_principal: esPrincipal
           };
         });
 
-        this.sedes = sedesProcesadas.length > 0 ? sedesProcesadas : [
-          { id_sede: 1, nombre_sede: 'Sede Principal', codigo_dane: '11900100001', cupos: 150, es_principal: true },
-          { id_sede: 2, nombre_sede: 'Sede Norte', codigo_dane: '11900100002', cupos: 80, es_principal: false }
-        ];
+        this.sedes = sedesProcesadas;
 
         // Sede Principal activa por defecto
         const principal = this.sedes.find(s => s.es_principal) || this.sedes[0];

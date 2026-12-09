@@ -1,9 +1,13 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { AuthService, AuthenticatedUser } from '../core/auth/auth.service';
 import { SweetAlertService } from '../core/services/sweet-alert.service';
 import { ReconocimientoFacialService } from '../services/reconocimiento-facial.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-perfil',
@@ -14,10 +18,15 @@ import { ReconocimientoFacialService } from '../services/reconocimiento-facial.s
 })
 export class PerfilComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
+  private http = inject(HttpClient);
   private authService = inject(AuthService);
   private sweetAlert = inject(SweetAlertService);
   private cdr = inject(ChangeDetectorRef);
   private facialService = inject(ReconocimientoFacialService);
+
+  contratosInstitucion: { numeroContrato: string; estado: string }[] = [];
+  sedesInstitucion: { id_sede: number; nombre_sede: string; cupos: number }[] = [];
+  cargandoContrato = false;
 
   cargando = false;
   guardando = false;
@@ -77,6 +86,95 @@ export class PerfilComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.cargarDatosUsuario();
     this.consultarBiometria();
+    this.cargarInfoContratoInstitucion();
+  }
+
+  private extraerLista(res: any): any[] {
+    if (Array.isArray(res)) return res;
+    if (res && typeof res === 'object') {
+      if (Array.isArray(res.results)) return res.results;
+      if (Array.isArray(res.data)) return res.data;
+    }
+    return [];
+  }
+
+  private cargarInfoContratoInstitucion(): void {
+    if (this.esSuperAdmin || this.esSupervisor) return;
+    this.cargandoContrato = true;
+
+    const userInstId = Number(this.usuario?.id_institucion || this.authService.obtenerUsuario()?.id_institucion || 0) || null;
+
+    forkJoin({
+      sedes: this.http.get<unknown>(`${environment.apiUrl}/sedes/`).pipe(catchError(() => of([]))),
+      contratos: this.http.get<unknown>(`${environment.apiUrl}/contratos/`).pipe(
+        catchError(() => of([])),
+        switchMap((res) => {
+          const lista = this.extraerLista(res);
+          const filtrados = userInstId
+            ? lista.filter((c: any) => !c.id_institucion || Number(c.id_institucion) === userInstId)
+            : lista;
+          if (filtrados.length === 0) return of([]);
+          const peticiones = filtrados.slice(0, 8).map((c: any) => {
+            const idC = Number(c.id_contrato || c.id);
+            return this.http.get<any>(`${environment.apiUrl}/contratos/${idC}/distribucion/`).pipe(
+              map((dist) => ({ contrato: c, dist })),
+              catchError(() => of({ contrato: c, dist: null }))
+            );
+          });
+          return forkJoin(peticiones);
+        })
+      )
+    }).subscribe({
+      next: ({ sedes, contratos }) => {
+        const rawSedes = this.extraerLista(sedes).filter((s: any) =>
+          !userInstId || !s.id_institucion || Number(s.id_institucion) === userInstId
+        );
+        const sedesIdsInst = new Set(rawSedes.map((s: any) => Number(s.id_sede || s.id)));
+        const cuposPorSede = new Map<number, number>();
+        const contratosMap = new Map<string, { numeroContrato: string; estado: string }>();
+
+        for (const item of contratos as any[]) {
+          const c = item?.contrato;
+          const dist = item?.dist;
+          if (!c) continue;
+          const num = String(c.numero_contrato || c.codigo || `CTR-${c.id_contrato || c.id}`).trim();
+          const est = String(c.estado || 'Activo').trim();
+          const sedesDist = Array.isArray(dist?.sedes) ? dist.sedes : [];
+          const perteneceInst =
+            (userInstId && Number(c.id_institucion) === userInstId) ||
+            sedesDist.some((sd: any) => sedesIdsInst.has(Number(sd.id_sede || sd.id)));
+
+          if (perteneceInst || !userInstId) {
+            if (!contratosMap.has(num)) {
+              contratosMap.set(num, { numeroContrato: num, estado: est });
+            }
+            for (const sd of sedesDist) {
+              const idS = Number(sd.id_sede || sd.id || 0);
+              const cup = Number(sd.cupos_asignados ?? sd.cuposAsignados ?? sd.cupos ?? 0);
+              if (idS > 0 && cup > 0 && !cuposPorSede.has(idS)) {
+                cuposPorSede.set(idS, cup);
+              }
+            }
+          }
+        }
+
+        this.contratosInstitucion = Array.from(contratosMap.values());
+        this.sedesInstitucion = rawSedes.map((s: any) => {
+          const idS = Number(s.id_sede || s.id);
+          return {
+            id_sede: idS,
+            nombre_sede: String(s.nombre_sede || s.nombre || `Sede ${idS}`),
+            cupos: cuposPorSede.get(idS) ?? Number(s.cupos_totales ?? s.cupos ?? 0)
+          };
+        });
+        this.cargandoContrato = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.cargandoContrato = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   onFotoSeleccionada(event: Event): void {

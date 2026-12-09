@@ -280,12 +280,6 @@ export class HistorialEntregas implements OnInit {
           nombre_sede: s.nombre_sede || s.nombre || 'Sede sin nombre',
           es_principal: Boolean(s.es_principal || (s.nombre_sede || s.nombre || '').toLowerCase().includes('principal')),
         }));
-        if (!this.sedes || this.sedes.length === 0) {
-          this.sedes = [
-            { id_sede: 1, nombre_sede: 'Sede Principal', es_principal: true },
-            { id_sede: 2, nombre_sede: 'Sede Norte', es_principal: false },
-          ];
-        }
         const sedeActiva = this.authService.obtenerSedeActiva();
         if (this.esAdministrador && sedeActiva && Number(sedeActiva.id_sede) === 0) {
           this.sedeSeleccionadaId = null;

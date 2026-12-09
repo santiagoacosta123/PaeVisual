@@ -5,7 +5,7 @@ import { RouterModule, Router, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { of, forkJoin } from 'rxjs';
-import { catchError, timeout, finalize } from 'rxjs/operators';
+import { catchError, timeout, finalize, switchMap, map } from 'rxjs/operators';
 import Chart from 'chart.js/auto';
 
 import { AuthService } from '../services/auth.service';
@@ -242,7 +242,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   get institucionNombre(): string {
     return this.usuario?.institucion_nombre?.trim()
       || this.usuario?.institucion?.trim()
-      || 'Institución Educativa Comercial del Norte';
+      || 'Institución Educativa';
   }
 
   metricasAdmin: MetricasAdminInstitucional = {
@@ -478,13 +478,34 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       unidades: this.http.get<unknown>(`${environment.apiUrl}/unidades_medida/`).pipe(timeout(45000), catchError(() => of(null))),
       salidas: this.http.get<unknown>(`${environment.apiUrl}/salidas-inventario/`).pipe(timeout(45000), catchError(() => of(null))),
       asistencias: this.http.get<unknown>(`${environment.apiUrl}/asistencia-diaria/`).pipe(timeout(45000), catchError(() => of(null))),
-      usuarios: this.http.get<unknown>(`${environment.apiUrl}/usuarios/`).pipe(timeout(45000), catchError(() => of(null)))
+      usuarios: this.http.get<unknown>(`${environment.apiUrl}/usuarios/`).pipe(timeout(45000), catchError(() => of(null))),
+      distribuciones: this.http.get<unknown>(`${environment.apiUrl}/contratos/`).pipe(
+        timeout(45000),
+        catchError(() => of([])),
+        switchMap((contratos) => {
+          const listaContratos = this.extraerLista(contratos).sort((a: any, b: any) => {
+            const actA = String(a.estado || '').toLowerCase() === 'activo' ? 1 : 0;
+            const actB = String(b.estado || '').toLowerCase() === 'activo' ? 1 : 0;
+            if (actA !== actB) return actB - actA;
+            return Number(b.id_contrato || b.id || 0) - Number(a.id_contrato || a.id || 0);
+          });
+          if (listaContratos.length === 0) return of([]);
+          const peticiones = listaContratos.slice(0, 8).map((c: any) => {
+            const idC = Number(c.id_contrato || c.id);
+            return this.http.get<any>(`${environment.apiUrl}/contratos/${idC}/distribucion/`).pipe(
+              timeout(45000),
+              catchError(() => of(null))
+            );
+          });
+          return forkJoin(peticiones);
+        })
+      )
     }).pipe(
       finalize(() => {
         this.cargandoAdminEnCurso = false;
       })
     ).subscribe({
-      next: ({ sedes, inventario, entregas, ingredientes, unidades, salidas, asistencias, usuarios }) => {
+      next: ({ sedes, inventario, entregas, ingredientes, unidades, salidas, asistencias, usuarios, distribuciones }) => {
         if (ingredientes !== null) {
           this.ingredientesCatalogo = this.extraerLista(ingredientes);
         }
@@ -589,13 +610,30 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
           this.metricasAdmin.entregasRecibidasMes = recibidas.length;
         }
 
+        const cuposContratoPorSede = new Map<number, number>();
+        if (Array.isArray(distribuciones)) {
+          for (const dist of distribuciones) {
+            if (!dist || !Array.isArray(dist.sedes)) continue;
+            for (const sd of dist.sedes) {
+              const idSedeDist = Number(sd.id_sede || sd.id || 0);
+              const cuposDist = Number(sd.cupos_asignados ?? sd.cuposAsignados ?? sd.cupos ?? 0);
+              if (idSedeDist > 0 && cuposDist > 0 && !cuposContratoPorSede.has(idSedeDist)) {
+                cuposContratoPorSede.set(idSedeDist, cuposDist);
+              }
+            }
+          }
+        }
+
         const listaSedes = this.extraerLista(sedes);
         if (Array.isArray(listaSedes) && listaSedes.length > 0) {
           const previasPorId = new Map(this.sedesAdmin.map(s => [Number(s.id), s]));
           const sedesApi: SedeAdminDashboard[] = listaSedes.map((item: any, idx: number) => {
             const idSede = Number(item.id_sede || item.id || idx + 1);
             const previa = previasPorId.get(idSede);
-            const cuposReales = Number(item.cupos_totales ?? item.cupos ?? previa?.racionesAsignadas ?? 0);
+            const cuposContrato = cuposContratoPorSede.get(idSede) ?? 0;
+            const cuposReales = cuposContrato > 0
+              ? cuposContrato
+              : Number(item.cupos_totales ?? item.cupos ?? previa?.racionesAsignadas ?? 0);
             const racionesAsignadas = cuposReales > 0 ? cuposReales : (previa?.racionesAsignadas || 0);
             const racionesServidas = previa && previa.racionesAsignadas === racionesAsignadas
               ? previa.racionesServidas

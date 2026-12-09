@@ -145,22 +145,45 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
     this.cargandoSedes = true;
     this.errorSedes = '';
 
-    this.listaSubscription = this.http.get<unknown>(this.apiUrl).pipe(
+    this.listaSubscription = forkJoin({
+      sedes: this.http.get<unknown>(this.apiUrl),
+      distribuciones: this.obtenerDistribucionesContratos().pipe(catchError(() => of([])))
+    }).pipe(
       finalize(() => {
         this.cargandoSedes = false;
         this.cdr.markForCheck();
       }),
     ).subscribe({
-      next: (response) => {
+      next: ({ sedes: response, distribuciones }) => {
         const rawSedes = listaDe<SedeResumen>(response);
+        const cuposContratoPorSede = new Map<number, { cupos: number; numeroContrato: string }>();
+
+        for (const dist of distribuciones) {
+          if (!dist || !Array.isArray(dist.sedes)) continue;
+          const numContrato = String(dist.numero_contrato || dist.contrato?.numero_contrato || '').trim();
+          for (const sd of dist.sedes) {
+            const idSedeDist = Number(sd.id_sede || sd.id || 0);
+            if (idSedeDist > 0 && !cuposContratoPorSede.has(idSedeDist)) {
+              const cuposDist = Number(sd.cupos_asignados ?? sd.cuposAsignados ?? sd.cupos ?? 0);
+              cuposContratoPorSede.set(idSedeDist, {
+                cupos: cuposDist,
+                numeroContrato: numContrato
+              });
+            }
+          }
+        }
+
         this.sedes = rawSedes.map((s, idx) => {
           const esPrincipal = (s.nombre_sede || '').toLowerCase().includes('principal') || idx === 0;
+          const infoContrato = cuposContratoPorSede.get(Number(s.id_sede));
           return {
             ...s,
             es_principal: esPrincipal,
-            numero_contrato: s.numero_contrato || 'CTR-PAE-2026-ANT-01',
-            cupos_totales: s.cupos_totales || (esPrincipal ? 150 : 80),
-            codigo_dane: s.codigo_dane || (esPrincipal ? '11900100001' : '11900100002')
+            numero_contrato: infoContrato?.numeroContrato || s.numero_contrato || 'Sin contrato',
+            cupos_totales: (infoContrato && infoContrato.cupos > 0)
+              ? infoContrato.cupos
+              : Number(s.cupos_totales ?? (s as any).cupos ?? 0),
+            codigo_dane: s.codigo_dane || ''
           };
         });
 
@@ -373,7 +396,9 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
 
           const peticiones = contratosOrdenados.slice(0, 8).map((c: any) => {
             const idC = Number(c.id_contrato || c.id);
+            const numeroContrato = String(c.numero_contrato || c.codigo || `CTR-${idC}`).trim();
             return this.http.get<any>(`${environment.apiUrl}/contratos/${idC}/distribucion/`).pipe(
+              map((dist) => dist ? { ...dist, numero_contrato: dist.numero_contrato || numeroContrato } : null),
               catchError(() => of(null))
             );
           });
@@ -446,7 +471,7 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
             cuposTotales = cuposContrato;
           }
 
-          const jornadasContrato = this.construirJornadasDesdeDistribucion(distribucionContrato, cuposTotales);
+          const jornadasContrato = this.construirJornadasDesdeDistribucion(distribucionContrato, cuposTotales, config.jornadas ?? []);
           if (jornadasContrato.length > 0) {
             jornadas = jornadasContrato;
           }
@@ -490,7 +515,11 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
     });
   }
 
-  private construirJornadasDesdeDistribucion(sedeFound: any, cuposSede: number): JornadaConfigurada[] {
+  private construirJornadasDesdeDistribucion(
+    sedeFound: any,
+    cuposSede: number,
+    jornadasConfigApi: JornadaConfigurada[] = [],
+  ): JornadaConfigurada[] {
     const jornadasSede: JornadaConfigurada[] = [];
     const esManana = Boolean(
       sedeFound.jornada_manana ||
@@ -522,25 +551,67 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
       }
     });
 
-    if (esManana || seccionesManana.length > 0) {
+    const gradosContrato: any[] = Array.isArray(sedeFound.grados) ? sedeFound.grados : [];
+    const sumaMananaGrados = gradosContrato.reduce((acc, g) => acc + Number(g.cupos_manana || 0), 0);
+    const sumaTardeGrados = gradosContrato.reduce((acc, g) => acc + Number(g.cupos_tarde || 0), 0);
+
+    const configManana = jornadasConfigApi.find(j =>
+      Number(j.id_jornada) === Number(jMananaObj.id_jornada) ||
+      String(j.nombre_jornada || '').toLowerCase().includes('mañan')
+    );
+    const configTarde = jornadasConfigApi.find(j =>
+      Number(j.id_jornada) === Number(jTardeObj.id_jornada) ||
+      String(j.nombre_jornada || '').toLowerCase().includes('tard')
+    );
+
+    const tieneManana = esManana || seccionesManana.length > 0;
+    const tieneTarde = esTarde || seccionesTarde.length > 0;
+
+    if (tieneManana) {
+      const gradosManana = (configManana?.grados && configManana.grados.length > 0)
+        ? configManana.grados
+        : gradosContrato.map(g => ({
+            id_grado: Number(g.id_grado),
+            nombre_grado: String(g.nombre_grado || `Grado ${g.id_grado}`),
+            cupos: Number(g.cupos_manana ?? (!tieneTarde ? (g.cupos_asignados ?? g.cupos ?? 0) : 0))
+          }));
+      const cuposManana = sumaMananaGrados > 0
+        ? sumaMananaGrados
+        : (configManana && Number(configManana.cupos) > 0 && Number(configManana.cupos) <= cuposSede
+            ? Number(configManana.cupos)
+            : (!tieneTarde ? cuposSede : 0));
+
       jornadasSede.push({
         id_jornada: jMananaObj.id_jornada,
         nombre_jornada: jMananaObj.nombre_jornada,
-        cupos: cuposSede,
+        cupos: cuposManana,
         habilitada: true,
         secciones: seccionesManana,
-        grados: [],
+        grados: gradosManana,
       });
     }
 
-    if (esTarde || seccionesTarde.length > 0) {
+    if (tieneTarde) {
+      const gradosTarde = (configTarde?.grados && configTarde.grados.length > 0)
+        ? configTarde.grados
+        : gradosContrato.map(g => ({
+            id_grado: Number(g.id_grado),
+            nombre_grado: String(g.nombre_grado || `Grado ${g.id_grado}`),
+            cupos: Number(g.cupos_tarde ?? (!tieneManana ? (g.cupos_asignados ?? g.cupos ?? 0) : 0))
+          }));
+      const cuposTarde = sumaTardeGrados > 0
+        ? sumaTardeGrados
+        : (configTarde && Number(configTarde.cupos) > 0 && Number(configTarde.cupos) <= cuposSede
+            ? Number(configTarde.cupos)
+            : (!tieneManana ? cuposSede : 0));
+
       jornadasSede.push({
         id_jornada: jTardeObj.id_jornada,
         nombre_jornada: jTardeObj.nombre_jornada,
-        cupos: cuposSede,
+        cupos: cuposTarde,
         habilitada: true,
         secciones: seccionesTarde,
-        grados: [],
+        grados: gradosTarde,
       });
     }
 
