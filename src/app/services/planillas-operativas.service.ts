@@ -357,34 +357,34 @@ export class PlanillasOperativasService {
     return forkJoin({
       resp: this.http
         .get<any>(`${environment.apiUrl}/reportes/plantillas-operativas/datos/`, { params: httpParams, ...skipLoaderOpts })
-        .pipe(timeout(15000)),
+        .pipe(timeout(30000)),
       menusRaw: this.http
         .get<any>(`${environment.apiUrl}/menus/?page_size=500`, skipLoaderOpts)
-        .pipe(timeout(12000), catchError(() => of([]))),
+        .pipe(timeout(25000), catchError(() => of([]))),
       platosRaw: this.http
         .get<any>(`${environment.apiUrl}/platos/?page_size=500`, skipLoaderOpts)
-        .pipe(timeout(12000), catchError(() => of([]))),
+        .pipe(timeout(25000), catchError(() => of([]))),
       gramajesRaw: this.http
         .get<any>(`${environment.apiUrl}/gramage/?page_size=500`, skipLoaderOpts)
-        .pipe(timeout(12000), catchError(() => of([]))),
+        .pipe(timeout(25000), catchError(() => of([]))),
       gradosRaw: this.http
         .get<any>(`${environment.apiUrl}/grados/`, skipLoaderOpts)
-        .pipe(timeout(8000), catchError(() => of([]))),
+        .pipe(timeout(25000), catchError(() => of([]))),
       asistenciasRaw: this.http
         .get<any>(`${environment.apiUrl}/asistencia-diaria/`, skipLoaderOpts)
-        .pipe(timeout(8000), catchError(() => of([]))),
+        .pipe(timeout(25000), catchError(() => of([]))),
       preparacionesRaw: this.http
         .get<any>(`${environment.apiUrl}/preparacion-asignada/`, skipLoaderOpts)
-        .pipe(timeout(8000), catchError(() => of([]))),
+        .pipe(timeout(25000), catchError(() => of([]))),
       detallesPlatoRaw: this.http
         .get<any>(`${environment.apiUrl}/detalle-platos/`, skipLoaderOpts)
-        .pipe(timeout(8000), catchError(() => of([]))),
+        .pipe(timeout(25000), catchError(() => of([]))),
       entregasRaw: this.entregasService
         .cargar()
-        .pipe(timeout(10000), catchError(() => of([] as Entrega[]))),
+        .pipe(timeout(25000), catchError(() => of([] as Entrega[]))),
       salidasRaw: this.http
         .get<any>(`${environment.apiUrl}/salidas-inventario/`, skipLoaderOpts)
-        .pipe(timeout(10000), catchError(() => of([]))),
+        .pipe(timeout(25000), catchError(() => of([]))),
     }).pipe(
         map(({ resp, menusRaw, platosRaw, gramajesRaw, gradosRaw, asistenciasRaw, preparacionesRaw, detallesPlatoRaw, entregasRaw, salidasRaw }) => {
           const remGuardada = !params.forzarRecarga ? this.leerCacheManual<PlanillaRemisionData>(cacheRemKey) : null;
