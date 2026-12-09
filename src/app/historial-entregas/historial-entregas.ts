@@ -824,24 +824,18 @@ export class HistorialEntregas implements OnInit {
     return '';
   }
 
-  get facturas(): FacturaEntrega[] {
-    const filtradas = this.entregasFiltradas;
-    if (this.cacheFacturas && this.cacheFacturas.src === filtradas) {
-      return this.cacheFacturas.res;
-    }
-
+  private agruparFacturas(lista: Entrega[]): FacturaEntrega[] {
     const mapa = new Map<string, Entrega[]>();
-    for (const entrega of filtradas) {
+    for (const entrega of lista) {
       const doc = this.obtenerNumeroFactura(entrega);
       const fecha = entrega.fechaRecepcion?.slice(0, 10) || 'sin-fecha';
       const inst = entrega.institucionNombre || '';
       const sede = entrega.sedeNombre || '';
       const lote = entrega.loteRegistro || '';
-      // Agrupar por documento de factura/remisión si existe; de lo contrario por fecha + destino + lote
       const clave = doc || `${fecha}_${inst}_${sede}_${lote}`;
-      const lista = mapa.get(clave) ?? [];
-      lista.push(entrega);
-      mapa.set(clave, lista);
+      const grupo = mapa.get(clave) ?? [];
+      grupo.push(entrega);
+      mapa.set(clave, grupo);
     }
 
     const esPendiente = (e: Entrega) =>
@@ -918,7 +912,31 @@ export class HistorialEntregas implements OnInit {
       const comp = (b.fechaEntrega || '').localeCompare(a.fechaEntrega || '');
       return comp !== 0 ? comp : b.numeroFactura.localeCompare(a.numeroFactura);
     });
+    return res;
+  }
 
+  private filtrarPorSedeActiva(lista: Entrega[]): Entrega[] {
+    if (this.sedeSeleccionadaId === null) return lista;
+    const sTarget = this.sedes.find(s => s.id_sede === this.sedeSeleccionadaId);
+    const nomTarget = (sTarget?.nombre_sede || '').toLowerCase();
+    return lista.filter((entrega) => {
+      const coincideId = entrega.idSede != null && Number(entrega.idSede) === Number(this.sedeSeleccionadaId);
+      const coincideNom = Boolean(nomTarget && (entrega.sedeNombre || '').toLowerCase().includes(nomTarget));
+      return coincideId || coincideNom || (entrega.idSede == null && (!entrega.sedeNombre || entrega.sedeNombre.trim() === ''));
+    });
+  }
+
+  get todasFacturasSede(): FacturaEntrega[] {
+    return this.agruparFacturas(this.filtrarPorSedeActiva(this.entregas));
+  }
+
+  get facturas(): FacturaEntrega[] {
+    const filtradas = this.entregasFiltradas;
+    if (this.cacheFacturas && this.cacheFacturas.src === filtradas) {
+      return this.cacheFacturas.res;
+    }
+
+    const res = this.agruparFacturas(filtradas);
     this.cacheFacturas = { src: filtradas, res };
     return res;
   }
@@ -1015,18 +1033,28 @@ export class HistorialEntregas implements OnInit {
   }
 
   contarEstado(tipo: string): number {
-    if (tipo === 'TODAS') return this.entregas.length;
+    if (this.vistaModo === 'facturas') {
+      const facs = this.todasFacturasSede;
+      if (tipo === 'TODAS') return facs.length;
+      if (tipo === 'POR_RECIBIR') return facs.filter(f => f.estado === 'EN_TRANSITO').length;
+      if (tipo === 'RECIBIDA') return facs.filter(f => f.estado === 'RECIBIDA').length;
+      if (tipo === 'CON_NOVEDAD') return facs.filter(f => f.estado === 'CON_NOVEDAD' || f.estado === 'RECHAZADA').length;
+      return 0;
+    }
+
+    const base = this.filtrarPorSedeActiva(this.entregas);
+    if (tipo === 'TODAS') return base.length;
     if (tipo === 'POR_RECIBIR') {
-      return this.entregas.filter((e) => {
+      return base.filter((e) => {
         const st = (e.estado || 'EN_TRANSITO').toUpperCase();
         return st === 'EN_TRANSITO' || st === 'PENDIENTE' || st === 'EN_PROCESO';
       }).length;
     }
     if (tipo === 'RECIBIDA') {
-      return this.entregas.filter((e) => (e.estado || '').toUpperCase() === 'RECIBIDA').length;
+      return base.filter((e) => (e.estado || '').toUpperCase() === 'RECIBIDA').length;
     }
     if (tipo === 'CON_NOVEDAD') {
-      return this.entregas.filter((e) => {
+      return base.filter((e) => {
         const st = (e.estado || '').toUpperCase();
         return st === 'CON_NOVEDAD' || st === 'RECHAZADA';
       }).length;

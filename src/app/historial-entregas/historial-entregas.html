@@ -1593,7 +1593,15 @@
       </div>
 
       <div class="he-table-wrapper">
-        <table class="he-data-table he-inv-table">
+        <table class="he-data-table he-inv-table" style="table-layout: fixed;">
+          <colgroup>
+            <col style="width: 24%;" />
+            <col style="width: 14%;" />
+            <col style="width: 24%;" />
+            <col style="width: 13%;" />
+            <col style="width: 12%;" />
+            <col style="width: 13%;" />
+          </colgroup>
           <thead>
             <tr>
               <th>Factura / Despacho</th>
@@ -2053,7 +2061,8 @@
 
     <!-- Pie de tabla informativo -->
     <div class="he-table-footer">
-      <span>Mostrando <strong>{{ entregasFiltradas.length }}</strong> de <strong>{{ entregas.length }}</strong> entrega(s)</span>
+      <span *ngIf="vistaModo === 'facturas'">Mostrando <strong>{{ facturas.length }}</strong> de <strong>{{ todasFacturasSede.length }}</strong> factura(s)</span>
+      <span *ngIf="vistaModo !== 'facturas'">Mostrando <strong>{{ entregasFiltradas.length }}</strong> de <strong>{{ entregas.length }}</strong> entrega(s)</span>
       <span>SIRAE PAE &bull; Control Institucional</span>
     </div>
   </main>

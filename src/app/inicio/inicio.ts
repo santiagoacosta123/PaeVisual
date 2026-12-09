@@ -169,7 +169,6 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('chartAdminTopIngredientesCanvas') chartAdminTopIngredientesCanvas?: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartAdminStockCanvas') chartAdminStockCanvas?: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartAdminAsistenciaCanvas') chartAdminAsistenciaCanvas?: ElementRef<HTMLCanvasElement>;
-  @ViewChild('chartAdminEntregasCanvas') chartAdminEntregasCanvas?: ElementRef<HTMLCanvasElement>;
 
   // Instancias de Chart.js
   private chartContratos: Chart | null = null;
@@ -179,9 +178,13 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   private chartAdminTopIngredientes: Chart | null = null;
   private chartAdminStock: Chart | null = null;
   private chartAdminAsistencia: Chart | null = null;
-  private chartAdminEntregas: Chart | null = null;
   private timerRender: any = null;
   private timerRenderAdmin: any = null;
+
+  // Estado calendario operativo y tendencia (Administrador Institucional)
+  rangoAsistenciaAdmin: 7 | 14 = 7;
+  calendarioMesActual = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  fechaCalendarioSeleccionada = '';
 
   // Estado de carga
   cargandoDatos = false;
@@ -478,34 +481,13 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       unidades: this.http.get<unknown>(`${environment.apiUrl}/unidades_medida/`).pipe(timeout(45000), catchError(() => of(null))),
       salidas: this.http.get<unknown>(`${environment.apiUrl}/salidas-inventario/`).pipe(timeout(45000), catchError(() => of(null))),
       asistencias: this.http.get<unknown>(`${environment.apiUrl}/asistencia-diaria/`).pipe(timeout(45000), catchError(() => of(null))),
-      usuarios: this.http.get<unknown>(`${environment.apiUrl}/usuarios/`).pipe(timeout(45000), catchError(() => of(null))),
-      distribuciones: this.http.get<unknown>(`${environment.apiUrl}/contratos/`).pipe(
-        timeout(45000),
-        catchError(() => of([])),
-        switchMap((contratos) => {
-          const listaContratos = this.extraerLista(contratos).sort((a: any, b: any) => {
-            const actA = String(a.estado || '').toLowerCase() === 'activo' ? 1 : 0;
-            const actB = String(b.estado || '').toLowerCase() === 'activo' ? 1 : 0;
-            if (actA !== actB) return actB - actA;
-            return Number(b.id_contrato || b.id || 0) - Number(a.id_contrato || a.id || 0);
-          });
-          if (listaContratos.length === 0) return of([]);
-          const peticiones = listaContratos.slice(0, 8).map((c: any) => {
-            const idC = Number(c.id_contrato || c.id);
-            return this.http.get<any>(`${environment.apiUrl}/contratos/${idC}/distribucion/`).pipe(
-              timeout(45000),
-              catchError(() => of(null))
-            );
-          });
-          return forkJoin(peticiones);
-        })
-      )
+      usuarios: this.http.get<unknown>(`${environment.apiUrl}/usuarios/`).pipe(timeout(45000), catchError(() => of(null)))
     }).pipe(
       finalize(() => {
         this.cargandoAdminEnCurso = false;
       })
     ).subscribe({
-      next: ({ sedes, inventario, entregas, ingredientes, unidades, salidas, asistencias, usuarios, distribuciones }) => {
+      next: ({ sedes, inventario, entregas, ingredientes, unidades, salidas, asistencias, usuarios }) => {
         if (ingredientes !== null) {
           this.ingredientesCatalogo = this.extraerLista(ingredientes);
         }
@@ -610,30 +592,13 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
           this.metricasAdmin.entregasRecibidasMes = recibidas.length;
         }
 
-        const cuposContratoPorSede = new Map<number, number>();
-        if (Array.isArray(distribuciones)) {
-          for (const dist of distribuciones) {
-            if (!dist || !Array.isArray(dist.sedes)) continue;
-            for (const sd of dist.sedes) {
-              const idSedeDist = Number(sd.id_sede || sd.id || 0);
-              const cuposDist = Number(sd.cupos_asignados ?? sd.cuposAsignados ?? sd.cupos ?? 0);
-              if (idSedeDist > 0 && cuposDist > 0 && !cuposContratoPorSede.has(idSedeDist)) {
-                cuposContratoPorSede.set(idSedeDist, cuposDist);
-              }
-            }
-          }
-        }
-
         const listaSedes = this.extraerLista(sedes);
         if (Array.isArray(listaSedes) && listaSedes.length > 0) {
           const previasPorId = new Map(this.sedesAdmin.map(s => [Number(s.id), s]));
           const sedesApi: SedeAdminDashboard[] = listaSedes.map((item: any, idx: number) => {
             const idSede = Number(item.id_sede || item.id || idx + 1);
             const previa = previasPorId.get(idSede);
-            const cuposContrato = cuposContratoPorSede.get(idSede) ?? 0;
-            const cuposReales = cuposContrato > 0
-              ? cuposContrato
-              : Number(item.cupos_totales ?? item.cupos ?? previa?.racionesAsignadas ?? 0);
+            const cuposReales = Number(item.cupos_totales ?? item.cupos ?? previa?.racionesAsignadas ?? 0);
             const racionesAsignadas = cuposReales > 0 ? cuposReales : (previa?.racionesAsignadas || 0);
             const racionesServidas = previa && previa.racionesAsignadas === racionesAsignadas
               ? previa.racionesServidas
@@ -672,9 +637,14 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
               const idIng = Number(s.id_ingrediente || 0);
               const obs = String(s.observaciones || '');
               const matchSede = obs.match(/id_sede=(\d+)/i) || obs.match(/\[SEDE:(\d+)\]/i);
+              const idUsuSal = Number(s.id_usuario || 0);
               const idSedeSal = s.id_sede != null
                 ? Number(s.id_sede)
-                : (s.sede_id != null ? Number(s.sede_id) : (matchSede ? Number(matchSede[1]) : null));
+                : (s.sede_id != null
+                    ? Number(s.sede_id)
+                    : (matchSede
+                        ? Number(matchSede[1])
+                        : (idUsuSal > 0 ? (usuarioSedeMap.get(idUsuSal) ?? null) : null)));
               const idUni = Number(s.id_unidad_medida || 0);
               const ingInfo = ingMap.get(idIng);
               const nombreIng = s.ingrediente_nombre || s.nombre_ingrediente || ingInfo?.nombre || `Insumo #${idIng}`;
@@ -757,8 +727,80 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         this.aplicarFiltroSedeActivaAdmin();
+        this.enriquecerCuposRealesAdmin(userInstId);
       },
       error: () => {}
+    });
+  }
+
+  private enriquecerCuposRealesAdmin(userInstId: number | null): void {
+    const sedesIds = this.sedesAdminOrigen.map(s => Number(s.id)).filter(id => id > 0).slice(0, 15);
+    if (sedesIds.length === 0) return;
+
+    forkJoin({
+      distribuciones: this.http.get<unknown>(`${environment.apiUrl}/contratos/`).pipe(
+        timeout(30000),
+        catchError(() => of([])),
+        switchMap((contratos) => {
+          const listaContratos = this.extraerLista(contratos)
+            .filter((c: any) => !userInstId || !c.id_institucion || Number(c.id_institucion) === userInstId)
+            .sort((a: any, b: any) => {
+              const actA = String(a.estado || '').toLowerCase() === 'activo' ? 1 : 0;
+              const actB = String(b.estado || '').toLowerCase() === 'activo' ? 1 : 0;
+              if (actA !== actB) return actB - actA;
+              return Number(b.id_contrato || b.id || 0) - Number(a.id_contrato || a.id || 0);
+            });
+          if (listaContratos.length === 0) return of([]);
+          return forkJoin(
+            listaContratos.slice(0, 10).map((c: any) =>
+              this.http.get<any>(`${environment.apiUrl}/contratos/${Number(c.id_contrato || c.id)}/distribucion/`).pipe(
+                timeout(30000),
+                catchError(() => of(null))
+              )
+            )
+          );
+        })
+      ),
+      sedesConfig: forkJoin(
+        sedesIds.map(idS =>
+          this.http.get<any>(`${environment.apiUrl}/sedes/${idS}/configuracion/`).pipe(
+            timeout(30000),
+            map((cfg) => ({ idSede: idS, cupos: Number(cfg?.cupos_totales || 0) })),
+            catchError(() => of({ idSede: idS, cupos: 0 }))
+          )
+        )
+      )
+    }).subscribe(({ distribuciones, sedesConfig }) => {
+      const cuposPorSede = new Map<number, number>();
+      if (Array.isArray(distribuciones)) {
+        for (const dist of distribuciones) {
+          if (!dist || !Array.isArray(dist.sedes)) continue;
+          for (const sd of dist.sedes) {
+            const idS = Number(sd.id_sede || sd.id || 0);
+            const cup = Number(sd.cupos_asignados ?? sd.cuposAsignados ?? sd.cupos ?? 0);
+            if (idS > 0 && cup > 0 && !cuposPorSede.has(idS)) {
+              cuposPorSede.set(idS, cup);
+            }
+          }
+        }
+      }
+      if (Array.isArray(sedesConfig)) {
+        for (const cfg of sedesConfig) {
+          if (cfg && cfg.idSede > 0 && cfg.cupos > 0 && !cuposPorSede.has(Number(cfg.idSede))) {
+            cuposPorSede.set(Number(cfg.idSede), Number(cfg.cupos));
+          }
+        }
+      }
+      if (cuposPorSede.size > 0) {
+        this.sedesAdminOrigen = this.sedesAdminOrigen.map(s => {
+          const cupReal = cuposPorSede.get(Number(s.id));
+          if (cupReal && cupReal > 0) {
+            return { ...s, beneficiarios: cupReal, racionesAsignadas: cupReal };
+          }
+          return s;
+        });
+        this.aplicarFiltroSedeActivaAdmin();
+      }
     });
   }
 
@@ -1042,13 +1084,14 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private inicializarGraficosAdmin(intentos = 0): void {
-    if (!this.chartAdminTopIngredientesCanvas?.nativeElement ||
-        !this.chartAdminStockCanvas?.nativeElement ||
-        !this.chartAdminAsistenciaCanvas?.nativeElement ||
-        !this.chartAdminEntregasCanvas?.nativeElement) {
-      if (intentos < 12) {
+    const c1 = this.chartAdminTopIngredientesCanvas?.nativeElement;
+    const c2 = this.chartAdminStockCanvas?.nativeElement;
+    const c3 = this.chartAdminAsistenciaCanvas?.nativeElement;
+
+    if (!c1 || !c2 || !c3 || c1.clientWidth === 0 || c2.clientWidth === 0 || c3.clientWidth === 0) {
+      if (intentos < 20) {
         if (this.timerRenderAdmin) clearTimeout(this.timerRenderAdmin);
-        this.timerRenderAdmin = setTimeout(() => this.inicializarGraficosAdmin(intentos + 1), 60);
+        this.timerRenderAdmin = setTimeout(() => this.inicializarGraficosAdmin(intentos + 1), 80);
       }
       return;
     }
@@ -1056,236 +1099,237 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
     this.crearGraficoAdminTopIngredientes();
     this.crearGraficoAdminStock();
     this.crearGraficoAdminAsistencia();
-    this.crearGraficoAdminEntregas();
   }
 
   // Gráfica 1: Top 5 Ingredientes Más Consumidos (Barras horizontales)
   private crearGraficoAdminTopIngredientes(): void {
-    if (!this.chartAdminTopIngredientesCanvas?.nativeElement) return;
-    const ctx = this.chartAdminTopIngredientesCanvas.nativeElement.getContext('2d');
-    if (!ctx) return;
+    try {
+      const canvas = this.chartAdminTopIngredientesCanvas?.nativeElement;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-    if (this.chartAdminTopIngredientes) {
-      this.chartAdminTopIngredientes.destroy();
-    }
+      if (this.chartAdminTopIngredientes) {
+        this.chartAdminTopIngredientes.destroy();
+        this.chartAdminTopIngredientes = null;
+      }
 
-    const top = this.topIngredientesConsumidos;
-    const sinDatos = top.length === 0;
+      const top = this.topIngredientesConsumidos;
+      const sinDatos = top.length === 0;
 
-    this.chartAdminTopIngredientes = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: sinDatos ? ['Sin salidas registradas'] : top.map(t => t.nombre),
-        datasets: [{
-          label: 'Consumo',
-          data: sinDatos ? [0] : top.map(t => t.cantidad),
-          backgroundColor: sinDatos
-            ? [TRACK_GAUGE]
-            : top.map((_, idx) => idx % 2 === 0 ? VERDE : AMARILLO),
-          borderRadius: 8,
-          maxBarThickness: 28
-        }]
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 400 },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            ...TOOLTIP_BLANCO,
-            enabled: !sinDatos,
-            callbacks: {
-              label: (c) => {
-                const item = top[c.dataIndex];
-                return ` ${item ? item.cantidad : c.parsed.x} ${item?.unidad || ''}`.trim();
+      this.chartAdminTopIngredientes = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: sinDatos ? ['Sin salidas registradas'] : top.map(t => t.nombre),
+          datasets: [{
+            label: 'Consumo',
+            data: sinDatos ? [0] : top.map(t => t.cantidad),
+            backgroundColor: sinDatos
+              ? [TRACK_GAUGE]
+              : top.map((_, idx) => idx % 2 === 0 ? VERDE : AMARILLO),
+            borderRadius: 8,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 200 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...TOOLTIP_BLANCO,
+              enabled: !sinDatos,
+              callbacks: {
+                label: (c) => {
+                  const item = top[c.dataIndex];
+                  return ` ${item ? item.cantidad : c.parsed.x} ${item?.unidad || ''}`.trim();
+                }
               }
             }
-          }
-        },
-        scales: {
-          x: {
-            beginAtZero: true,
-            grid: { color: '#f1f5f9' },
-            ticks: { font: { size: 11 } }
           },
-          y: {
-            grid: { display: false },
-            ticks: { font: { size: 11, weight: 'bold' as const }, color: '#334155' }
+          scales: {
+            x: {
+              beginAtZero: true,
+              suggestedMax: sinDatos ? 10 : undefined,
+              grid: { color: '#f1f5f9' },
+              ticks: { font: { size: 11 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 11, weight: 'bold' as const }, color: '#334155' }
+            }
           }
         }
-      }
-    });
+      });
+    } catch (err) {
+      console.error('[AdminChart TopIngredientes]', err);
+    }
   }
 
   // Gráfica 2: Estado del Inventario en Sede (Dona: Óptimo / Stock Bajo / Agotado)
   private crearGraficoAdminStock(): void {
-    if (!this.chartAdminStockCanvas?.nativeElement) return;
-    const ctx = this.chartAdminStockCanvas.nativeElement.getContext('2d');
-    if (!ctx) return;
+    try {
+      const canvas = this.chartAdminStockCanvas?.nativeElement;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-    if (this.chartAdminStock) {
-      this.chartAdminStock.destroy();
-    }
-
-    const c = this.conteoInventarioAdmin;
-    const sinDatos = c.total === 0;
-
-    this.chartAdminStock = new Chart(ctx, {
-      type: 'doughnut',
-      data: {
-        labels: sinDatos ? ['Sin inventario'] : ['Óptimo', 'Stock bajo', 'Agotado'],
-        datasets: [{
-          data: sinDatos ? [1] : [c.optimo, c.bajo, c.agotado],
-          backgroundColor: sinDatos ? [TRACK_GAUGE] : [VERDE, AMARILLO, ROJO],
-          borderWidth: 0,
-          borderRadius: 6,
-          spacing: sinDatos ? 0 : 3
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '72%',
-        animation: { duration: 400 },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            ...TOOLTIP_BLANCO,
-            enabled: !sinDatos,
-            callbacks: {
-              label: (ctxTip) => ` ${ctxTip.label}: ${ctxTip.parsed} insumos`
-            }
-          }
-        }
+      if (this.chartAdminStock) {
+        this.chartAdminStock.destroy();
+        this.chartAdminStock = null;
       }
-    });
-  }
 
-  // Gráfica 3: Asistencia Hoy vs. Cupos Autorizados (Barras comparativas)
-  private crearGraficoAdminAsistencia(): void {
-    if (!this.chartAdminAsistenciaCanvas?.nativeElement) return;
-    const ctx = this.chartAdminAsistenciaCanvas.nativeElement.getContext('2d');
-    if (!ctx) return;
+      const c = this.conteoInventarioAdmin;
+      const sinDatos = c.total === 0;
 
-    if (this.chartAdminAsistencia) {
-      this.chartAdminAsistencia.destroy();
-    }
-
-    const hoy = this.hoyIsoLocal;
-    const sedes = this.sedesAdmin;
-    const labels = sedes.length > 0 ? sedes.map(s => s.nombre) : ['Sin sedes'];
-    const cuposData = sedes.length > 0 ? sedes.map(s => s.racionesAsignadas || 0) : [0];
-    const asistenciaData = sedes.length > 0
-      ? sedes.map(s =>
-          this.asistenciasAdmin
-            .filter(a => a.fecha === hoy && Number(a.idSede) === Number(s.id))
-            .reduce((sum, a) => sum + (a.ninosPresentes || 0), 0)
-        )
-      : [0];
-
-    this.chartAdminAsistencia = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels,
-        datasets: [
-          {
-            label: 'Cupos autorizados',
-            data: cuposData,
-            backgroundColor: VERDE,
+      this.chartAdminStock = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: sinDatos ? ['Sin inventario'] : ['Óptimo', 'Stock bajo', 'Agotado'],
+          datasets: [{
+            data: sinDatos ? [1] : [c.optimo, c.bajo, c.agotado],
+            backgroundColor: sinDatos ? [TRACK_GAUGE] : [VERDE, AMARILLO, ROJO],
+            borderWidth: 0,
             borderRadius: 6,
-            maxBarThickness: 34
-          },
-          {
-            label: 'Asistencia hoy',
-            data: asistenciaData,
-            backgroundColor: AMARILLO,
-            borderRadius: 6,
-            maxBarThickness: 34
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 400 },
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: { usePointStyle: true, boxWidth: 8, padding: 14, font: { size: 11, weight: 'bold' as const } }
-          },
-          tooltip: {
-            ...TOOLTIP_BLANCO,
-            callbacks: {
-              label: (c) => ` ${c.dataset.label}: ${c.parsed.y} estudiantes`
-            }
-          }
+            spacing: sinDatos ? 0 : 3
+          }]
         },
-        scales: {
-          x: { grid: { display: false }, ticks: { font: { size: 11, weight: 'bold' as const }, color: '#334155' } },
-          y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { size: 11 } } }
-        }
-      }
-    });
-  }
-
-  // Gráfica 4: Entregas del Periodo por Estado (Dona)
-  private crearGraficoAdminEntregas(): void {
-    if (!this.chartAdminEntregasCanvas?.nativeElement) return;
-    const ctx = this.chartAdminEntregasCanvas.nativeElement.getContext('2d');
-    if (!ctx) return;
-
-    if (this.chartAdminEntregas) {
-      this.chartAdminEntregas.destroy();
-    }
-
-    const e = this.conteoEntregasEstado;
-    const sinDatos = e.total === 0;
-
-    this.chartAdminEntregas = new Chart(ctx, {
-      type: 'doughnut',
-      data: {
-        labels: sinDatos ? ['Sin entregas'] : ['Recibidas', 'En tránsito', 'Con novedad', 'Rechazadas'],
-        datasets: [{
-          data: sinDatos ? [1] : [e.recibidas, e.enTransito, e.conNovedad, e.rechazadas],
-          backgroundColor: sinDatos ? [TRACK_GAUGE] : [VERDE, AMARILLO, '#f97316', ROJO],
-          borderWidth: 0,
-          borderRadius: 6,
-          spacing: sinDatos ? 0 : 3
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '72%',
-        animation: { duration: 400 },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            ...TOOLTIP_BLANCO,
-            enabled: !sinDatos,
-            callbacks: {
-              label: (ctxTip) => ` ${ctxTip.label}: ${ctxTip.parsed} remesas`
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '72%',
+          animation: { duration: 200 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...TOOLTIP_BLANCO,
+              enabled: !sinDatos,
+              callbacks: {
+                label: (ctxTip) => ` ${ctxTip.label}: ${ctxTip.parsed} insumos`
+              }
             }
           }
         }
+      });
+    } catch (err) {
+      console.error('[AdminChart Stock]', err);
+    }
+  }
+
+  cambiarRangoAsistenciaAdmin(dias: 7 | 14): void {
+    if (this.rangoAsistenciaAdmin === dias) return;
+    this.rangoAsistenciaAdmin = dias;
+    this.crearGraficoAdminAsistencia();
+    this.cdRef.markForCheck();
+  }
+
+  // Gráfica 3: Tendencia de Asistencia Diaria (Curva suave)
+  private crearGraficoAdminAsistencia(): void {
+    try {
+      const canvas = this.chartAdminAsistenciaCanvas?.nativeElement;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      if (this.chartAdminAsistencia) {
+        this.chartAdminAsistencia.destroy();
+        this.chartAdminAsistencia = null;
       }
-    });
+
+      const totalDias = this.rangoAsistenciaAdmin;
+      const labels: string[] = [];
+      const datosAsistencia: number[] = [];
+      const cuposRef = this.cuposAutorizadosAdmin;
+      const datosCupos: number[] = [];
+
+      const hoy = new Date();
+      const mesesCortos = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+      for (let i = totalDias - 1; i >= 0; i--) {
+        const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - i);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        labels.push(`${d.getDate()} ${mesesCortos[d.getMonth()]}`);
+        const sumaDia = this.asistenciasAdmin
+          .filter(a => a.fecha === iso)
+          .reduce((sum, a) => sum + (a.ninosPresentes || 0), 0);
+        datosAsistencia.push(sumaDia);
+        datosCupos.push(cuposRef);
+      }
+
+      const gradienteVerde = ctx.createLinearGradient(0, 0, 0, 210);
+      gradienteVerde.addColorStop(0, 'rgba(43, 84, 36, 0.22)');
+      gradienteVerde.addColorStop(1, 'rgba(43, 84, 36, 0.01)');
+
+      this.chartAdminAsistencia = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Asistencia diaria',
+              data: datosAsistencia,
+              borderColor: VERDE,
+              backgroundColor: gradienteVerde,
+              borderWidth: 2.5,
+              tension: 0.4,
+              fill: true,
+              pointRadius: 3.5,
+              pointHoverRadius: 5,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: VERDE,
+              pointBorderWidth: 2
+            },
+            {
+              label: 'Cupos autorizados',
+              data: datosCupos,
+              borderColor: AMARILLO,
+              borderWidth: 2,
+              borderDash: [5, 5],
+              tension: 0,
+              fill: false,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 200 },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { usePointStyle: true, boxWidth: 8, padding: 12, font: { size: 11, weight: 'bold' as const } }
+            },
+            tooltip: {
+              ...TOOLTIP_BLANCO,
+              callbacks: {
+                label: (c) => ` ${c.dataset.label}: ${c.parsed.y} estudiantes`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#64748b' } },
+            y: { beginAtZero: true, suggestedMax: cuposRef > 0 ? cuposRef + 20 : 10, grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { size: 11 }, color: '#64748b' } }
+          }
+        }
+      });
+    } catch (err) {
+      console.error('[AdminChart Asistencia]', err);
+    }
   }
 
   private actualizarGraficosAdmin(): void {
     if (!this.chartAdminTopIngredientes ||
         !this.chartAdminStock ||
-        !this.chartAdminAsistencia ||
-        !this.chartAdminEntregas) {
-      this.programarRenderGraficosAdmin(15);
+        !this.chartAdminAsistencia) {
+      this.programarRenderGraficosAdmin(30);
       return;
     }
     this.crearGraficoAdminTopIngredientes();
     this.crearGraficoAdminStock();
     this.crearGraficoAdminAsistencia();
-    this.crearGraficoAdminEntregas();
   }
 
   private destruirGraficosAdmin(): void {
@@ -1300,10 +1344,6 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.chartAdminAsistencia) {
       this.chartAdminAsistencia.destroy();
       this.chartAdminAsistencia = null;
-    }
-    if (this.chartAdminEntregas) {
-      this.chartAdminEntregas.destroy();
-      this.chartAdminEntregas = null;
     }
   }
 
@@ -1593,6 +1633,158 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   get nombreSedeActivaAdmin(): string {
     const sede = this.authService.obtenerSedeActiva();
     return sede && Number(sede.id_sede) > 0 ? sede.nombre_sede : 'Todas las sedes';
+  }
+
+  get calendarioTitulo(): string {
+    const mes = this.mesesCompletos[this.calendarioMesActual.getMonth()] || '';
+    return `${mes} ${this.calendarioMesActual.getFullYear()}`;
+  }
+
+  cambiarMesCalendario(delta: number): void {
+    this.calendarioMesActual = new Date(
+      this.calendarioMesActual.getFullYear(),
+      this.calendarioMesActual.getMonth() + delta,
+      1
+    );
+    this.cdRef.markForCheck();
+  }
+
+  seleccionarDiaCalendario(iso: string): void {
+    this.fechaCalendarioSeleccionada = iso;
+    this.cdRef.markForCheck();
+  }
+
+  get fechaActivaCalendario(): string {
+    return this.fechaCalendarioSeleccionada || this.hoyIsoLocal;
+  }
+
+  get fechaCalendarioLegible(): string {
+    const iso = this.fechaActivaCalendario;
+    const [y, m, d] = iso.split('-').map(Number);
+    if (!y || !m || !d) return iso;
+    const dateObj = new Date(y, m - 1, d);
+    return new Intl.DateTimeFormat('es-CO', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    }).format(dateObj);
+  }
+
+  get diasCalendario(): {
+    dia: number;
+    iso: string;
+    esMesActual: boolean;
+    esHoy: boolean;
+    esSeleccionado: boolean;
+    tieneEntrega: boolean;
+    tieneAsistencia: boolean;
+    tieneVencimiento: boolean;
+  }[] {
+    const year = this.calendarioMesActual.getFullYear();
+    const month = this.calendarioMesActual.getMonth();
+    const primerDiaMes = new Date(year, month, 1);
+    const ultimoDiaMes = new Date(year, month + 1, 0);
+    // Lunes = 0 ... Domingo = 6
+    const offsetInicio = (primerDiaMes.getDay() + 6) % 7;
+
+    const entregasSet = new Set<string>();
+    const vencimientosSet = new Set<string>();
+    for (const e of this.entregasBase || []) {
+      const fr = String(e.fechaRecepcion || '').slice(0, 10);
+      if (fr) entregasSet.add(fr);
+      const fv = String(e.fechaVencimiento || '').slice(0, 10);
+      if (fv) vencimientosSet.add(fv);
+    }
+
+    const asistenciaSet = new Set<string>();
+    for (const a of this.asistenciasAdmin || []) {
+      if (a.fecha && (a.ninosPresentes || 0) > 0) {
+        asistenciaSet.add(a.fecha);
+      }
+    }
+
+    const hoy = this.hoyIsoLocal;
+    const sel = this.fechaActivaCalendario;
+    const celdas: {
+      dia: number;
+      iso: string;
+      esMesActual: boolean;
+      esHoy: boolean;
+      esSeleccionado: boolean;
+      tieneEntrega: boolean;
+      tieneAsistencia: boolean;
+      tieneVencimiento: boolean;
+    }[] = [];
+
+    const totalCeldas = Math.ceil((offsetInicio + ultimoDiaMes.getDate()) / 7) * 7;
+    for (let i = 0; i < totalCeldas; i++) {
+      const d = new Date(year, month, 1 - offsetInicio + i);
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      celdas.push({
+        dia: d.getDate(),
+        iso,
+        esMesActual: d.getMonth() === month,
+        esHoy: iso === hoy,
+        esSeleccionado: iso === sel,
+        tieneEntrega: entregasSet.has(iso),
+        tieneAsistencia: asistenciaSet.has(iso),
+        tieneVencimiento: vencimientosSet.has(iso)
+      });
+    }
+    return celdas;
+  }
+
+  get eventosDiaSeleccionado(): {
+    asistenciaTotal: number;
+    entregas: { factura: string; detalle: string; estado: string }[];
+    vencimientos: { ingrediente: string; lote: string }[];
+  } {
+    const fecha = this.fechaActivaCalendario;
+    const asistenciaTotal = this.asistenciasAdmin
+      .filter(a => a.fecha === fecha)
+      .reduce((sum, a) => sum + (a.ninosPresentes || 0), 0);
+
+    const entregasMap = new Map<string, { factura: string; count: number; estado: string; primerItem: string }>();
+    const vencimientos: { ingrediente: string; lote: string }[] = [];
+
+    for (const e of this.entregasBase || []) {
+      const fr = String(e.fechaRecepcion || '').slice(0, 10);
+      if (fr === fecha) {
+        const fac = e.numeroFactura || `REM-${e.id}`;
+        const prev = entregasMap.get(fac);
+        if (prev) {
+          prev.count += 1;
+        } else {
+          entregasMap.set(fac, {
+            factura: fac,
+            count: 1,
+            estado: String(e.estado || 'EN_TRANSITO').toUpperCase(),
+            primerItem: `${e.cantidad} ${e.unidad || 'kg'} ${e.ingrediente}`
+          });
+        }
+      }
+      const fv = String(e.fechaVencimiento || '').slice(0, 10);
+      if (fv === fecha) {
+        vencimientos.push({
+          ingrediente: e.ingrediente || 'Insumo',
+          lote: e.loteRegistro || 'Sin lote'
+        });
+      }
+    }
+
+    const entregas = Array.from(entregasMap.values()).map(item => ({
+      factura: item.factura,
+      detalle: item.count > 1 ? `${item.count} productos · ${item.primerItem}` : item.primerItem,
+      estado: item.estado
+    }));
+
+    return { asistenciaTotal, entregas, vencimientos: vencimientos.slice(0, 4) };
+  }
+
+  obtenerInicialesPersona(nombre: string): string {
+    const partes = (nombre || '').trim().split(/\s+/).filter(Boolean);
+    if (partes.length >= 2) return (partes[0][0] + partes[1][0]).toUpperCase();
+    return (nombre || 'PA').slice(0, 2).toUpperCase();
   }
 
   // =========================================================================
