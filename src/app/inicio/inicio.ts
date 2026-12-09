@@ -1425,7 +1425,8 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
     this.usuariosAdmin = idSede
       ? this.usuariosAdminOrigen.filter(u =>
           (u.idSede != null && Number(u.idSede) === idSede) ||
-          (nomSede && String(u.sedeNombre || '').trim().toLowerCase() === nomSede)
+          (nomSede && String(u.sedeNombre || '').trim().toLowerCase() === nomSede) ||
+          (u.idSede == null && esUnicaSede)
         )
       : [...this.usuariosAdminOrigen];
 
@@ -1658,16 +1659,17 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get jefaSedeActual(): any[] {
-    return this.usuariosAdmin.filter(u =>
-      u.rolNorm === 'jefamanipuladoras' || String(u.rolRaw || '').toLowerCase().includes('jefa')
-    );
+    return this.usuariosAdmin.filter(u => {
+      const r = String(u.rolRaw || '').toLowerCase();
+      return u.rolNorm === 'jefamanipuladoras' || r.includes('jefa') || r.includes('jefe');
+    });
   }
 
   get manipuladorasSedeActual(): any[] {
-    return this.usuariosAdmin.filter(u =>
-      u.rolNorm === 'manipuladora' ||
-      (String(u.rolRaw || '').toLowerCase().includes('manipuladora') && !String(u.rolRaw || '').toLowerCase().includes('jefa'))
-    );
+    return this.usuariosAdmin.filter(u => {
+      const r = String(u.rolRaw || '').toLowerCase();
+      return u.rolNorm === 'manipuladora' || (r.includes('manipuladora') && !r.includes('jefa') && !r.includes('jefe'));
+    });
   }
 
   get insumosEnAlertaAdmin(): InsumoAdminDashboard[] {
