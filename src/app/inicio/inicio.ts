@@ -4,8 +4,8 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { of, forkJoin } from 'rxjs';
-import { catchError, timeout, finalize, switchMap, map } from 'rxjs/operators';
+import { of, forkJoin, interval } from 'rxjs';
+import { catchError, timeout, finalize, switchMap, map, filter } from 'rxjs/operators';
 import Chart from 'chart.js/auto';
 
 import { AuthService } from '../services/auth.service';
@@ -180,6 +180,8 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   private chartAdminAsistencia: Chart | null = null;
   private timerRender: any = null;
   private timerRenderAdmin: any = null;
+  private ultimaSincronizacionAdminMs = 0;
+  private cuposAdminEnriquecidos = false;
 
   // Estado calendario operativo y tendencia (Administrador Institucional)
   rangoAsistenciaAdmin: 7 | 14 = 7;
@@ -345,7 +347,26 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
           this.aplicarFiltroSedeActivaAdmin();
         });
       this.cargarDatosAdmin();
+
+      // Auto-sincronización ligera cada 60s solo mientras el dashboard está visible
+      interval(60000)
+        .pipe(
+          takeUntilDestroyed(this.destroyRef),
+          filter(() => typeof document === 'undefined' || !document.hidden)
+        )
+        .subscribe(() => {
+          this.cargarDatosAdmin();
+        });
     }
+  }
+
+  @HostListener('window:focus')
+  @HostListener('document:visibilitychange')
+  onVentanaActivaAdmin(): void {
+    if (this.esSuperAdministrador) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (Date.now() - this.ultimaSincronizacionAdminMs < 15000) return;
+    this.cargarDatosAdmin();
   }
 
   ngAfterViewInit(): void {
@@ -471,6 +492,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     this.cargandoAdminEnCurso = true;
+    this.ultimaSincronizacionAdminMs = Date.now();
 
     // 2. Sincronizar sedes, inventario, entregas, salidas, asistencia, usuarios y catálogos en paralelo
     forkJoin({
@@ -518,17 +540,31 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
         if (usuarios !== null && Array.isArray(listaUsuarios)) {
           this.usuariosAdminOrigen = listaUsuarios
             .filter((u: any) => u.is_active !== false)
-            .filter((u: any) => !userInstId || !u.id_institucion || Number(u.id_institucion) === userInstId)
+            .filter((u: any) => {
+              const uInst = typeof u.id_institucion === 'object'
+                ? (u.id_institucion?.id_institucion || u.id_institucion?.id || null)
+                : u.id_institucion;
+              return !userInstId || !uInst || Number(uInst) === userInstId;
+            })
             .map((u: any) => {
-              const rolNorm = this.authService.normalizarRol(u.rol || u.rol_nombre || '');
+              const rolNombre =
+                u.rol_detalle?.nombre_rol ||
+                u.rol_detalle?.nombre ||
+                u.rol_nombre ||
+                (typeof u.rol === 'object' && u.rol !== null ? (u.rol.nombre_rol || u.rol.nombre || '') : '') ||
+                (typeof u.rol === 'string' ? u.rol : '');
+              const rolNorm = this.authService.normalizarRol(rolNombre);
+              const uSede = typeof u.id_sede === 'object' && u.id_sede !== null
+                ? (u.id_sede.id_sede || u.id_sede.id || null)
+                : u.id_sede;
               const nombreCompleto = `${u.nombre || u.first_name || ''} ${u.apellido || u.last_name || ''}`.trim() || u.username || u.email || 'Usuario PAE';
               return {
                 id: Number(u.id_usuario || u.id || 0),
                 nombre: nombreCompleto,
-                rolRaw: String(u.rol || u.rol_nombre || ''),
+                rolRaw: String(rolNombre || ''),
                 rolNorm,
-                idSede: u.id_sede != null ? Number(u.id_sede) : null,
-                sedeNombre: u.sede_nombre || u.nombre_sede || '',
+                idSede: uSede != null ? Number(uSede) : null,
+                sedeNombre: u.sede_nombre || u.nombre_sede || u.id_sede?.nombre_sede || '',
                 email: u.email || '',
                 telefono: u.telefono || ''
               };
@@ -727,7 +763,10 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         this.aplicarFiltroSedeActivaAdmin();
-        this.enriquecerCuposRealesAdmin(userInstId);
+        if (!this.cuposAdminEnriquecidos) {
+          this.cuposAdminEnriquecidos = true;
+          this.enriquecerCuposRealesAdmin(userInstId);
+        }
       },
       error: () => {}
     });
@@ -1370,11 +1409,18 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
           )
         : [...this.entregasBaseOrigen];
     }
+    const esUnicaSede = this.sedesAdminOrigen.length <= 1;
     this.salidasAdmin = idSede
-      ? this.salidasAdminOrigen.filter(s => s.idSede != null && Number(s.idSede) === idSede)
+      ? this.salidasAdminOrigen.filter(s =>
+          (s.idSede != null && Number(s.idSede) === idSede) ||
+          (s.idSede == null && esUnicaSede)
+        )
       : [...this.salidasAdminOrigen];
     this.asistenciasAdmin = idSede
-      ? this.asistenciasAdminOrigen.filter(a => a.idSede != null && Number(a.idSede) === idSede)
+      ? this.asistenciasAdminOrigen.filter(a =>
+          (a.idSede != null && Number(a.idSede) === idSede) ||
+          (a.idSede == null && esUnicaSede)
+        )
       : [...this.asistenciasAdminOrigen];
     this.usuariosAdmin = idSede
       ? this.usuariosAdminOrigen.filter(u =>
