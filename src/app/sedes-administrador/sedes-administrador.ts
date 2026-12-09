@@ -204,6 +204,12 @@ export class SedesAdministradorComponent implements OnInit, OnDestroy {
       this.sedeSeleccionada = null;
       this.configuracion = null;
       this.errorDetalle = '';
+      this.authService.establecerSedeActiva({
+        id_sede: 0,
+        nombre_sede: 'Todas las sedes',
+        id_institucion: sede.id_institucion,
+        nombre_institucion: this.institucionAsignada,
+      });
       this.cdr.markForCheck();
       return;
     }

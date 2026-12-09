@@ -166,16 +166,20 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('chartSedesCanvas') chartSedesCanvas?: ElementRef<HTMLCanvasElement>;
 
   // Canvases para Chart.js (Administrador Institucional)
-  @ViewChild('chartAdminSedesCanvas') chartAdminSedesCanvas?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('chartAdminTopIngredientesCanvas') chartAdminTopIngredientesCanvas?: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartAdminStockCanvas') chartAdminStockCanvas?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('chartAdminAsistenciaCanvas') chartAdminAsistenciaCanvas?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('chartAdminEntregasCanvas') chartAdminEntregasCanvas?: ElementRef<HTMLCanvasElement>;
 
   // Instancias de Chart.js
   private chartContratos: Chart | null = null;
   private chartFacturas: Chart | null = null;
   private chartLotes: Chart | null = null;
   private chartSedes: Chart | null = null;
-  private chartAdminSedes: Chart | null = null;
+  private chartAdminTopIngredientes: Chart | null = null;
   private chartAdminStock: Chart | null = null;
+  private chartAdminAsistencia: Chart | null = null;
+  private chartAdminEntregas: Chart | null = null;
   private timerRender: any = null;
   private timerRenderAdmin: any = null;
 
@@ -261,6 +265,12 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   private sedesAdminOrigen: SedeAdminDashboard[] = [];
   private insumosAdminOrigen: any[] = [];
   private entregasBaseOrigen: any[] = [];
+  private salidasAdminOrigen: any[] = [];
+  private asistenciasAdminOrigen: any[] = [];
+  private usuariosAdminOrigen: any[] = [];
+  salidasAdmin: any[] = [];
+  asistenciasAdmin: any[] = [];
+  usuariosAdmin: any[] = [];
   private destroyRef = inject(DestroyRef);
 
   insumosAdmin: InsumoAdminDashboard[] = [];
@@ -459,19 +469,22 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     this.cargandoAdminEnCurso = true;
 
-    // 2. Sincronizar sedes, inventario, entregas y catálogos en paralelo
+    // 2. Sincronizar sedes, inventario, entregas, salidas, asistencia, usuarios y catálogos en paralelo
     forkJoin({
       sedes: this.http.get<unknown>(`${environment.apiUrl}/sedes/`).pipe(timeout(45000), catchError(() => of(null))),
       inventario: this.http.get<unknown>(`${environment.apiUrl}/inventario/`).pipe(timeout(45000), catchError(() => of(null))),
       entregas: this.http.get<unknown>(`${environment.apiUrl}/entregas/`).pipe(timeout(45000), catchError(() => of(null))),
       ingredientes: this.http.get<unknown>(`${environment.apiUrl}/ingredientes/`).pipe(timeout(45000), catchError(() => of(null))),
       unidades: this.http.get<unknown>(`${environment.apiUrl}/unidades_medida/`).pipe(timeout(45000), catchError(() => of(null))),
+      salidas: this.http.get<unknown>(`${environment.apiUrl}/salidas-inventario/`).pipe(timeout(45000), catchError(() => of(null))),
+      asistencias: this.http.get<unknown>(`${environment.apiUrl}/asistencia-diaria/`).pipe(timeout(45000), catchError(() => of(null))),
+      usuarios: this.http.get<unknown>(`${environment.apiUrl}/usuarios/`).pipe(timeout(45000), catchError(() => of(null)))
     }).pipe(
       finalize(() => {
         this.cargandoAdminEnCurso = false;
       })
     ).subscribe({
-      next: ({ sedes, inventario, entregas, ingredientes, unidades }) => {
+      next: ({ sedes, inventario, entregas, ingredientes, unidades, salidas, asistencias, usuarios }) => {
         if (ingredientes !== null) {
           this.ingredientesCatalogo = this.extraerLista(ingredientes);
         }
@@ -479,10 +492,66 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
           this.unidadesCatalogo = this.extraerLista(unidades);
         }
 
+        const userInstId = Number(this.authService.obtenerUsuario()?.id_institucion || 0) || null;
+        const ingMap = new Map<number, { nombre: string; unidad?: string }>();
+        for (const ing of this.ingredientesCatalogo) {
+          const idIng = Number(ing.id_ingrediente || ing.id || 0);
+          if (idIng > 0) {
+            ingMap.set(idIng, {
+              nombre: ing.nombre_ingrediente || ing.nombre || `Insumo #${idIng}`,
+              unidad: ing.unidad_medida_nombre || ing.unidad || ''
+            });
+          }
+        }
+        const uniMap = new Map<number, string>();
+        for (const u of this.unidadesCatalogo) {
+          const idU = Number(u.id_unidad_medida || u.id || 0);
+          if (idU > 0) {
+            uniMap.set(idU, u.nombre_unidad || u.abreviatura || u.nombre || 'Kg');
+          }
+        }
+
+        const listaUsuarios = this.extraerLista(usuarios);
+        if (usuarios !== null && Array.isArray(listaUsuarios)) {
+          this.usuariosAdminOrigen = listaUsuarios
+            .filter((u: any) => u.is_active !== false)
+            .filter((u: any) => !userInstId || !u.id_institucion || Number(u.id_institucion) === userInstId)
+            .map((u: any) => {
+              const rolNorm = this.authService.normalizarRol(u.rol || u.rol_nombre || '');
+              const nombreCompleto = `${u.nombre || u.first_name || ''} ${u.apellido || u.last_name || ''}`.trim() || u.username || u.email || 'Usuario PAE';
+              return {
+                id: Number(u.id_usuario || u.id || 0),
+                nombre: nombreCompleto,
+                rolRaw: String(u.rol || u.rol_nombre || ''),
+                rolNorm,
+                idSede: u.id_sede != null ? Number(u.id_sede) : null,
+                sedeNombre: u.sede_nombre || u.nombre_sede || '',
+                email: u.email || '',
+                telefono: u.telefono || ''
+              };
+            });
+          this.usuariosAdmin = [...this.usuariosAdminOrigen];
+        } else if (usuarios !== null) {
+          this.usuariosAdminOrigen = [];
+          this.usuariosAdmin = [];
+        }
+
+        const usuarioSedeMap = new Map<number, number>();
+        const jefaPorSede = new Map<number, string>();
+        for (const u of this.usuariosAdminOrigen) {
+          if (u.id > 0 && u.idSede != null) {
+            usuarioSedeMap.set(u.id, u.idSede);
+          }
+          if (u.idSede != null && (u.rolNorm === 'jefamanipuladoras' || u.rolRaw.toLowerCase().includes('jefa'))) {
+            if (!jefaPorSede.has(u.idSede)) {
+              jefaPorSede.set(u.idSede, u.nombre);
+            }
+          }
+        }
+
         const vencimientoPorIngrediente = new Map<string, { dias: number; lote: string }>();
         const listaEnt = this.extraerLista(entregas);
         if (Array.isArray(listaEnt)) {
-          const userInstId = Number(this.authService.obtenerUsuario()?.id_institucion || 0) || null;
           const filtradasInst = userInstId
             ? listaEnt.filter((e: any) => !e.id_institucion || Number(e.id_institucion) === userInstId)
             : listaEnt;
@@ -546,7 +615,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
               porcentajeCumplimiento: cumplimiento,
               jornadas: item.jornadas_nombres || previa?.jornadas || 'Jornada PAE',
               estadoComedor: previa?.estadoComedor || 'OPERATIVO',
-              responsableCocina: item.jefa_nombre || previa?.responsableCocina || 'Equipo de Cocina PAE',
+              responsableCocina: jefaPorSede.get(idSede) || item.jefa_nombre || previa?.responsableCocina || 'Sin jefa asignada',
               stockEstado: previa?.stockEstado || 'OPTIMO'
             };
           });
@@ -555,6 +624,60 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
         } else if (sedes !== null) {
           this.sedesAdminOrigen = [];
           this.sedesAdmin = [];
+        }
+
+        const listaSalidas = this.extraerLista(salidas);
+        if (salidas !== null && Array.isArray(listaSalidas)) {
+          this.salidasAdminOrigen = listaSalidas
+            .filter((s: any) => !userInstId || !s.id_institucion || Number(s.id_institucion) === userInstId)
+            .map((s: any) => {
+              const idIng = Number(s.id_ingrediente || 0);
+              const obs = String(s.observaciones || '');
+              const matchSede = obs.match(/id_sede=(\d+)/i) || obs.match(/\[SEDE:(\d+)\]/i);
+              const idSedeSal = s.id_sede != null
+                ? Number(s.id_sede)
+                : (s.sede_id != null ? Number(s.sede_id) : (matchSede ? Number(matchSede[1]) : null));
+              const idUni = Number(s.id_unidad_medida || 0);
+              const ingInfo = ingMap.get(idIng);
+              const nombreIng = s.ingrediente_nombre || s.nombre_ingrediente || ingInfo?.nombre || `Insumo #${idIng}`;
+              const unidad = s.unidad_medida_nombre || s.unidad || uniMap.get(idUni) || ingInfo?.unidad || 'g';
+              return {
+                id: Number(s.id_salida || s.id || 0),
+                idIngrediente: idIng,
+                nombre: nombreIng,
+                cantidad: Number(s.cantidad ?? 0),
+                unidad,
+                fecha: String(s.fecha || '').slice(0, 10),
+                idSede: idSedeSal
+              };
+            });
+          this.salidasAdmin = [...this.salidasAdminOrigen];
+        } else if (salidas !== null) {
+          this.salidasAdminOrigen = [];
+          this.salidasAdmin = [];
+        }
+
+        const listaAsistencias = this.extraerLista(asistencias);
+        if (asistencias !== null && Array.isArray(listaAsistencias)) {
+          this.asistenciasAdminOrigen = listaAsistencias
+            .filter((a: any) => !userInstId || !a.id_institucion || Number(a.id_institucion) === userInstId)
+            .map((a: any) => {
+              const idManip = Number(a.id_usuario_manipuladora || a.id_usuario || 0);
+              const idSedeAsist = a.id_sede != null
+                ? Number(a.id_sede)
+                : (idManip > 0 ? (usuarioSedeMap.get(idManip) ?? null) : null);
+              return {
+                id: Number(a.id_asistencia || a.id || 0),
+                fecha: String(a.fecha || '').slice(0, 10),
+                ninosPresentes: Number(a.ninos_presentes ?? 0),
+                idGrado: Number(a.id_grado || 0),
+                idSede: idSedeAsist
+              };
+            });
+          this.asistenciasAdmin = [...this.asistenciasAdminOrigen];
+        } else if (asistencias !== null) {
+          this.asistenciasAdminOrigen = [];
+          this.asistenciasAdmin = [];
         }
 
         const listaInv = this.extraerLista(inventario);
@@ -881,8 +1004,10 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private inicializarGraficosAdmin(intentos = 0): void {
-    if (!this.chartAdminSedesCanvas?.nativeElement ||
-        !this.chartAdminStockCanvas?.nativeElement) {
+    if (!this.chartAdminTopIngredientesCanvas?.nativeElement ||
+        !this.chartAdminStockCanvas?.nativeElement ||
+        !this.chartAdminAsistenciaCanvas?.nativeElement ||
+        !this.chartAdminEntregasCanvas?.nativeElement) {
       if (intentos < 12) {
         if (this.timerRenderAdmin) clearTimeout(this.timerRenderAdmin);
         this.timerRenderAdmin = setTimeout(() => this.inicializarGraficosAdmin(intentos + 1), 60);
@@ -890,40 +1015,43 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    this.crearGraficoAdminSedes();
+    this.crearGraficoAdminTopIngredientes();
     this.crearGraficoAdminStock();
+    this.crearGraficoAdminAsistencia();
+    this.crearGraficoAdminEntregas();
   }
 
-  // Dona 1: raciones servidas vs. pendientes del día (respeta el filtro de sede)
-  private crearGraficoAdminSedes(): void {
-    if (!this.chartAdminSedesCanvas?.nativeElement) return;
-    const ctx = this.chartAdminSedesCanvas.nativeElement.getContext('2d');
+  // Gráfica 1: Top 5 Ingredientes Más Consumidos (Barras horizontales)
+  private crearGraficoAdminTopIngredientes(): void {
+    if (!this.chartAdminTopIngredientesCanvas?.nativeElement) return;
+    const ctx = this.chartAdminTopIngredientesCanvas.nativeElement.getContext('2d');
     if (!ctx) return;
 
-    if (this.chartAdminSedes) {
-      this.chartAdminSedes.destroy();
+    if (this.chartAdminTopIngredientes) {
+      this.chartAdminTopIngredientes.destroy();
     }
 
-    const servidas = this.totalRacionesServidas;
-    const pendientes = this.racionesPendientes;
-    const sinDatos = servidas + pendientes === 0;
+    const top = this.topIngredientesConsumidos;
+    const sinDatos = top.length === 0;
 
-    this.chartAdminSedes = new Chart(ctx, {
-      type: 'doughnut',
+    this.chartAdminTopIngredientes = new Chart(ctx, {
+      type: 'bar',
       data: {
-        labels: sinDatos ? ['Sin datos'] : ['Servidas', 'Pendientes'],
+        labels: sinDatos ? ['Sin salidas registradas'] : top.map(t => t.nombre),
         datasets: [{
-          data: sinDatos ? [1] : [servidas, pendientes],
-          backgroundColor: sinDatos ? [TRACK_GAUGE] : [VERDE_VIVO, AMARILLO_VIVO],
-          borderWidth: 0,
-          borderRadius: 6,
-          spacing: sinDatos ? 0 : 3
+          label: 'Consumo',
+          data: sinDatos ? [0] : top.map(t => t.cantidad),
+          backgroundColor: sinDatos
+            ? [TRACK_GAUGE]
+            : top.map((_, idx) => idx % 2 === 0 ? VERDE : AMARILLO),
+          borderRadius: 8,
+          maxBarThickness: 28
         }]
       },
       options: {
+        indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '74%',
         animation: { duration: 400 },
         plugins: {
           legend: { display: false },
@@ -931,15 +1059,29 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
             ...TOOLTIP_BLANCO,
             enabled: !sinDatos,
             callbacks: {
-              label: (c) => ` ${c.label}: ${c.parsed} raciones`
+              label: (c) => {
+                const item = top[c.dataIndex];
+                return ` ${item ? item.cantidad : c.parsed.x} ${item?.unidad || ''}`.trim();
+              }
             }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: '#f1f5f9' },
+            ticks: { font: { size: 11 } }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { font: { size: 11, weight: 'bold' as const }, color: '#334155' }
           }
         }
       }
     });
   }
 
-  // Dona 2: estado del inventario (óptimo / reorden / crítico)
+  // Gráfica 2: Estado del Inventario en Sede (Dona: Óptimo / Stock Bajo / Agotado)
   private crearGraficoAdminStock(): void {
     if (!this.chartAdminStockCanvas?.nativeElement) return;
     const ctx = this.chartAdminStockCanvas.nativeElement.getContext('2d');
@@ -949,16 +1091,16 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       this.chartAdminStock.destroy();
     }
 
-    const c = this.conteoInventario;
+    const c = this.conteoInventarioAdmin;
     const sinDatos = c.total === 0;
 
     this.chartAdminStock = new Chart(ctx, {
       type: 'doughnut',
       data: {
-        labels: sinDatos ? ['Sin datos'] : ['Óptimo', 'Reorden', 'Crítico'],
+        labels: sinDatos ? ['Sin inventario'] : ['Óptimo', 'Stock bajo', 'Agotado'],
         datasets: [{
-          data: sinDatos ? [1] : [c.optimo, c.bajo, c.critico],
-          backgroundColor: sinDatos ? [TRACK_GAUGE] : [VERDE_VIVO, AMARILLO_VIVO, ROJO],
+          data: sinDatos ? [1] : [c.optimo, c.bajo, c.agotado],
+          backgroundColor: sinDatos ? [TRACK_GAUGE] : [VERDE, AMARILLO, ROJO],
           borderWidth: 0,
           borderRadius: 6,
           spacing: sinDatos ? 0 : 3
@@ -967,7 +1109,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '74%',
+        cutout: '72%',
         animation: { duration: 400 },
         plugins: {
           legend: { display: false },
@@ -983,24 +1125,147 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  // Gráfica 3: Asistencia Hoy vs. Cupos Autorizados (Barras comparativas)
+  private crearGraficoAdminAsistencia(): void {
+    if (!this.chartAdminAsistenciaCanvas?.nativeElement) return;
+    const ctx = this.chartAdminAsistenciaCanvas.nativeElement.getContext('2d');
+    if (!ctx) return;
+
+    if (this.chartAdminAsistencia) {
+      this.chartAdminAsistencia.destroy();
+    }
+
+    const hoy = this.hoyIsoLocal;
+    const sedes = this.sedesAdmin;
+    const labels = sedes.length > 0 ? sedes.map(s => s.nombre) : ['Sin sedes'];
+    const cuposData = sedes.length > 0 ? sedes.map(s => s.racionesAsignadas || 0) : [0];
+    const asistenciaData = sedes.length > 0
+      ? sedes.map(s =>
+          this.asistenciasAdmin
+            .filter(a => a.fecha === hoy && Number(a.idSede) === Number(s.id))
+            .reduce((sum, a) => sum + (a.ninosPresentes || 0), 0)
+        )
+      : [0];
+
+    this.chartAdminAsistencia = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Cupos autorizados',
+            data: cuposData,
+            backgroundColor: VERDE,
+            borderRadius: 6,
+            maxBarThickness: 34
+          },
+          {
+            label: 'Asistencia hoy',
+            data: asistenciaData,
+            backgroundColor: AMARILLO,
+            borderRadius: 6,
+            maxBarThickness: 34
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 400 },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { usePointStyle: true, boxWidth: 8, padding: 14, font: { size: 11, weight: 'bold' as const } }
+          },
+          tooltip: {
+            ...TOOLTIP_BLANCO,
+            callbacks: {
+              label: (c) => ` ${c.dataset.label}: ${c.parsed.y} estudiantes`
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 11, weight: 'bold' as const }, color: '#334155' } },
+          y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  // Gráfica 4: Entregas del Periodo por Estado (Dona)
+  private crearGraficoAdminEntregas(): void {
+    if (!this.chartAdminEntregasCanvas?.nativeElement) return;
+    const ctx = this.chartAdminEntregasCanvas.nativeElement.getContext('2d');
+    if (!ctx) return;
+
+    if (this.chartAdminEntregas) {
+      this.chartAdminEntregas.destroy();
+    }
+
+    const e = this.conteoEntregasEstado;
+    const sinDatos = e.total === 0;
+
+    this.chartAdminEntregas = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: sinDatos ? ['Sin entregas'] : ['Recibidas', 'En tránsito', 'Con novedad', 'Rechazadas'],
+        datasets: [{
+          data: sinDatos ? [1] : [e.recibidas, e.enTransito, e.conNovedad, e.rechazadas],
+          backgroundColor: sinDatos ? [TRACK_GAUGE] : [VERDE, AMARILLO, '#f97316', ROJO],
+          borderWidth: 0,
+          borderRadius: 6,
+          spacing: sinDatos ? 0 : 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        animation: { duration: 400 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            ...TOOLTIP_BLANCO,
+            enabled: !sinDatos,
+            callbacks: {
+              label: (ctxTip) => ` ${ctxTip.label}: ${ctxTip.parsed} remesas`
+            }
+          }
+        }
+      }
+    });
+  }
+
   private actualizarGraficosAdmin(): void {
-    if (!this.chartAdminSedes || !this.chartAdminStock) {
+    if (!this.chartAdminTopIngredientes ||
+        !this.chartAdminStock ||
+        !this.chartAdminAsistencia ||
+        !this.chartAdminEntregas) {
       this.programarRenderGraficosAdmin(15);
       return;
     }
-    // Las donas se redibujan completas: son livianas y así cambian sus colores si no hay datos
-    this.crearGraficoAdminSedes();
+    this.crearGraficoAdminTopIngredientes();
     this.crearGraficoAdminStock();
+    this.crearGraficoAdminAsistencia();
+    this.crearGraficoAdminEntregas();
   }
 
   private destruirGraficosAdmin(): void {
-    if (this.chartAdminSedes) {
-      this.chartAdminSedes.destroy();
-      this.chartAdminSedes = null;
+    if (this.chartAdminTopIngredientes) {
+      this.chartAdminTopIngredientes.destroy();
+      this.chartAdminTopIngredientes = null;
     }
     if (this.chartAdminStock) {
       this.chartAdminStock.destroy();
       this.chartAdminStock = null;
+    }
+    if (this.chartAdminAsistencia) {
+      this.chartAdminAsistencia.destroy();
+      this.chartAdminAsistencia = null;
+    }
+    if (this.chartAdminEntregas) {
+      this.chartAdminEntregas.destroy();
+      this.chartAdminEntregas = null;
     }
   }
 
@@ -1027,6 +1292,18 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
           )
         : [...this.entregasBaseOrigen];
     }
+    this.salidasAdmin = idSede
+      ? this.salidasAdminOrigen.filter(s => s.idSede != null && Number(s.idSede) === idSede)
+      : [...this.salidasAdminOrigen];
+    this.asistenciasAdmin = idSede
+      ? this.asistenciasAdminOrigen.filter(a => a.idSede != null && Number(a.idSede) === idSede)
+      : [...this.asistenciasAdminOrigen];
+    this.usuariosAdmin = idSede
+      ? this.usuariosAdminOrigen.filter(u =>
+          (u.idSede != null && Number(u.idSede) === idSede) ||
+          (nomSede && String(u.sedeNombre || '').trim().toLowerCase() === nomSede)
+        )
+      : [...this.usuariosAdminOrigen];
 
     const recibidas = (this.entregasBase || []).filter((e: any) =>
       String(e.estado || '').toUpperCase() === 'RECIBIDA' || String(e.estado || '').toUpperCase() === 'CON_NOVEDAD'
@@ -1181,6 +1458,103 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
     const bajo = this.insumosAdmin.filter(i => i.estado === 'BAJO').length;
     const critico = this.insumosAdmin.filter(i => i.estado === 'CRITICO').length;
     return { optimo, bajo, critico, total: optimo + bajo + critico };
+  }
+
+  get cuposAutorizadosAdmin(): number {
+    return this.sedesAdmin.reduce((sum, s) => sum + (s.racionesAsignadas || 0), 0);
+  }
+
+  get hoyIsoLocal(): string {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  get asistenciaHoyAdmin(): number {
+    const hoy = this.hoyIsoLocal;
+    return this.asistenciasAdmin
+      .filter(a => a.fecha === hoy)
+      .reduce((sum, a) => sum + (a.ninosPresentes || 0), 0);
+  }
+
+  get porcentajeAsistenciaHoy(): number {
+    const cupos = this.cuposAutorizadosAdmin;
+    return cupos > 0 ? Math.min(100, Math.round((this.asistenciaHoyAdmin / cupos) * 100)) : 0;
+  }
+
+  get topIngredientesConsumidos(): { nombre: string; cantidad: number; unidad: string }[] {
+    const mapa = new Map<string, { nombre: string; cantidad: number; unidad: string }>();
+    for (const s of this.salidasAdmin) {
+      const nombre = String(s.nombre || '').trim();
+      const clave = this.normalizarTextoClave(nombre);
+      if (!clave) continue;
+      const actual = mapa.get(clave);
+      const cant = Number(s.cantidad ?? 0);
+      if (actual) {
+        actual.cantidad = Number((actual.cantidad + cant).toFixed(2));
+      } else {
+        mapa.set(clave, {
+          nombre,
+          cantidad: Number(cant.toFixed(2)),
+          unidad: s.unidad || 'g'
+        });
+      }
+    }
+    return Array.from(mapa.values())
+      .sort((a, b) => b.cantidad - a.cantidad)
+      .slice(0, 5);
+  }
+
+  get ingredienteMasConsumido(): { nombre: string; cantidad: number; unidad: string } | null {
+    return this.topIngredientesConsumidos[0] || null;
+  }
+
+  get conteoInventarioAdmin(): { optimo: number; bajo: number; agotado: number; total: number } {
+    const agotado = this.insumosAdmin.filter(i => (i.stockActual ?? 0) <= 0).length;
+    const bajo = this.insumosAdmin.filter(i => (i.stockActual ?? 0) > 0 && i.estado !== 'OPTIMO').length;
+    const optimo = this.insumosAdmin.filter(i => (i.stockActual ?? 0) > 0 && i.estado === 'OPTIMO').length;
+    return { optimo, bajo, agotado, total: optimo + bajo + agotado };
+  }
+
+  get conteoEntregasEstado(): { recibidas: number; enTransito: number; conNovedad: number; rechazadas: number; total: number } {
+    let recibidas = 0;
+    let enTransito = 0;
+    let conNovedad = 0;
+    let rechazadas = 0;
+    for (const e of this.entregasBase || []) {
+      const st = String(e.estado || '').toUpperCase();
+      if (st === 'RECIBIDA' || st === 'ACEPTADA') recibidas++;
+      else if (st === 'CON_NOVEDAD') conNovedad++;
+      else if (st === 'RECHAZADA' || st === 'DEVUELTA') rechazadas++;
+      else enTransito++;
+    }
+    return { recibidas, enTransito, conNovedad, rechazadas, total: recibidas + enTransito + conNovedad + rechazadas };
+  }
+
+  get jefaSedeActual(): any[] {
+    return this.usuariosAdmin.filter(u =>
+      u.rolNorm === 'jefamanipuladoras' || String(u.rolRaw || '').toLowerCase().includes('jefa')
+    );
+  }
+
+  get manipuladorasSedeActual(): any[] {
+    return this.usuariosAdmin.filter(u =>
+      u.rolNorm === 'manipuladora' ||
+      (String(u.rolRaw || '').toLowerCase().includes('manipuladora') && !String(u.rolRaw || '').toLowerCase().includes('jefa'))
+    );
+  }
+
+  get insumosEnAlertaAdmin(): InsumoAdminDashboard[] {
+    return this.insumosAdmin
+      .filter(i => i.stockActual <= 0 || i.estado !== 'OPTIMO' || i.diasVencimientoProximo <= 7)
+      .slice(0, 5);
+  }
+
+  get nombreSedeActivaAdmin(): string {
+    const sede = this.authService.obtenerSedeActiva();
+    return sede && Number(sede.id_sede) > 0 ? sede.nombre_sede : 'Todas las sedes';
   }
 
   // =========================================================================

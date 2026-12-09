@@ -7,7 +7,7 @@
       <h1 class="bd-title">Inventario de Ingredientes</h1>
       <p class="bd-subtitle">Control de stock, categorías y unidades de medida</p>
     </div>
-    <button type="button" class="bd-new-button" (click)="abrirModalNuevo()">
+    <button *ngIf="!esSoloLecturaAdministrador" type="button" class="bd-new-button" (click)="abrirModalNuevo()">
       <span class="material-symbols-outlined" aria-hidden="true">add</span>
       <span>Nuevo Ingrediente</span>
     </button>
@@ -38,7 +38,7 @@
               <th scope="col">Categoría</th>
               <th scope="col">Unidad de Medida</th>
               <th scope="col">Stock Actual</th>
-              <th scope="col" class="bd-actions-header" style="width: 150px;">Acciones</th>
+              <th *ngIf="!esSoloLecturaAdministrador" scope="col" class="bd-actions-header" style="width: 150px;">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -57,7 +57,7 @@
                 <span style="background:#f0ece1; color:#555555; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:600;">{{ item.unidad_nombre }}</span>
               </td>
               <td style="font-weight:700; color:#2e7d32; font-size: 15px;">{{ item.stock_actual }}</td>
-              <td class="bd-actions" style="width: 150px; text-align: right;">
+              <td *ngIf="!esSoloLecturaAdministrador" class="bd-actions" style="width: 150px; text-align: right;">
                 <button type="button" class="bd-action" title="Registrar Entrada" (click)="abrirModalMovimiento(item, 'entrada')" style="color: #059669;">
                   <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
                 </button>

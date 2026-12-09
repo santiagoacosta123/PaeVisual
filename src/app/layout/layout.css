@@ -1896,3 +1896,36 @@
   box-shadow: 0 6px 16px rgba(255, 169, 40, 0.35);
   transform: translateY(-1px);
 }
+
+/* Balance Verde / Amarillo por sede para Administrador Institucional */
+.adm-shell.adm-sede-verde .svh-accent-bar {
+  background: #2B5424;
+}
+.adm-shell.adm-sede-verde .adm-sede-pill {
+  background: #eaf2e8;
+  color: #2B5424;
+  border: 1px solid rgba(43, 84, 36, 0.25);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.adm-shell.adm-sede-verde .adm-rail-item.active,
+.adm-shell.adm-sede-verde .adm-rail-item.active .adm-rail-icon {
+  color: #2B5424;
+}
+
+.adm-shell.adm-sede-amarilla .svh-accent-bar {
+  background: #F5B81F;
+}
+.adm-shell.adm-sede-amarilla .adm-sede-pill {
+  background: #FFFBEF;
+  color: #92400E;
+  border: 1px solid #F3DFA2;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.adm-shell.adm-sede-amarilla .adm-rail-item.active,
+.adm-shell.adm-sede-amarilla .adm-rail-item.active .adm-rail-icon {
+  color: #b45309;
+}

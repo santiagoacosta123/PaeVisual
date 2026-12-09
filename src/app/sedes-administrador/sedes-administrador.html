@@ -156,80 +156,104 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
       <div class="flex items-center gap-2.5">
         <h2 class="m-0 text-base font-bold text-slate-900">Sedes de la institución</h2>
-        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+        <span class="rounded-full border border-[#2B5424]/25 bg-[#eaf2e8] px-2.5 py-0.5 text-[11px] font-bold text-[#2B5424]">
           {{ sedes.length }} {{ sedes.length === 1 ? 'sede' : 'sedes' }}
         </span>
       </div>
-      <span class="text-xs text-slate-400">Selecciona una sede para ver su configuración</span>
+      <span class="text-xs font-medium text-slate-500">Haz clic en una tarjeta para activar esa sede en todos tus módulos</span>
     </div>
 
-    <div class="overflow-x-auto rounded-xl border border-slate-200/80">
-      <div class="min-w-[640px]">
-        <!-- Cabecera -->
-        <div class="grid grid-cols-[minmax(0,1fr)_130px_145px] items-center gap-4 border-b border-slate-200/80 bg-slate-50 px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          <span class="text-left">Sede</span>
-          <span class="text-left">Estado</span>
-          <span class="text-right">Acciones</span>
-        </div>
+    <!-- Tarjetas interactivas por sede (alternando Verde y Amarillo) -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <article
+        *ngFor="let sede of sedes; let i = index"
+        (click)="seleccionarSede(sede)"
+        role="button"
+        tabindex="0"
+        (keydown.enter)="seleccionarSede(sede)"
+        (keydown.space)="seleccionarSede(sede); $event.preventDefault()"
+        [attr.aria-pressed]="sedeSeleccionada?.id_sede === sede.id_sede"
+        class="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none"
+        [ngClass]="sedeSeleccionada?.id_sede === sede.id_sede
+          ? (i % 2 === 0
+              ? 'border-[#2B5424] bg-[#F3F7F1] ring-2 ring-[#2B5424]/20 shadow-sm'
+              : 'border-[#F5B81F] bg-[#FFFBEF] ring-2 ring-[#F5B81F]/30 shadow-sm')
+          : (i % 2 === 0
+              ? 'border-[#c5d9c0] bg-white hover:border-[#2B5424]'
+              : 'border-[#F3DFA2] bg-white hover:border-[#F5B81F]')">
 
-        <!-- Filas -->
-        <div
-          *ngFor="let sede of sedes"
-          class="grid grid-cols-[minmax(0,1fr)_130px_145px] items-center gap-4 border-t border-slate-100 px-5 py-4 transition hover:bg-[#FFFBEF]"
-          [ngClass]="sedeSeleccionada?.id_sede === sede.id_sede ? 'bg-[#FFFBEF]' : 'bg-white'"
-          [style.border-left]="sedeSeleccionada?.id_sede === sede.id_sede ? '4px solid #F5B81F' : '4px solid transparent'">
+        <!-- Barra superior de identidad Verde / Amarillo -->
+        <div class="absolute inset-x-0 top-0 h-1.5"
+          [ngClass]="i % 2 === 0 ? 'bg-[#2B5424]' : 'bg-[#F5B81F]'"></div>
 
-          <div class="min-w-0 text-left space-y-1.5">
+        <!-- Cabecera de tarjeta -->
+        <div class="mt-1 flex items-start justify-between gap-3">
+          <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <p class="m-0 text-[14.5px] font-bold text-slate-900">{{ sede.nombre_sede }}</p>
+              <h3 class="m-0 text-base font-extrabold tracking-tight text-slate-900">{{ sede.nombre_sede }}</h3>
               <span *ngIf="sede.es_principal"
                 class="rounded-full border border-[#F3DFA2] bg-[#FFF8E6] px-2.5 py-0.5 text-[10.5px] font-bold text-[#92400E]">
-                Sede Principal
+                Principal
               </span>
             </div>
-
-            <div class="flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-600">
-              <span class="rounded-md bg-slate-100 px-2 py-0.5">
-                DANE: <strong class="font-bold text-slate-800">{{ sede.codigo_dane || '11900100001' }}</strong>
-              </span>
-              <span class="rounded-md bg-slate-100 px-2 py-0.5">
-                Contrato: <strong class="font-bold text-slate-800">{{ sede.numero_contrato || 'CTR-PAE-2026-ANT-01' }}</strong>
-              </span>
-              <span class="rounded-md bg-[#eaf2e8] px-2 py-0.5 text-[#2B5424]">
-                Cupos: <strong class="font-bold">{{ sede.cupos_totales || 150 }}</strong>
-              </span>
-              <span class="inline-flex items-center gap-1 truncate pl-1 font-medium text-slate-900">
-                <span class="material-symbols-outlined text-[14px] text-slate-700" aria-hidden="true">location_on</span>
-                {{ sede.direccion || 'Dirección no registrada' }}
-              </span>
-            </div>
+            <p class="mb-0 mt-1 flex items-center gap-1 text-xs font-medium text-slate-600">
+              <span class="material-symbols-outlined text-[15px]"
+                [ngClass]="i % 2 === 0 ? 'text-[#2B5424]' : 'text-[#b45309]'" aria-hidden="true">location_on</span>
+              <span class="truncate">{{ sede.direccion || 'Dirección no registrada' }}</span>
+            </p>
           </div>
 
-          <div class="text-left">
-            <span
-              class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide"
-              [ngClass]="sedeEstaActiva(sede.estado)
-                ? 'border-[#2B5424]/30 bg-[#eaf2e8] text-[#2B5424]'
-                : 'border-slate-200 bg-slate-100 text-slate-600'">
-              <span class="h-1.5 w-1.5 rounded-full" [ngClass]="sedeEstaActiva(sede.estado) ? 'bg-[#2B5424]' : 'bg-slate-400'"></span>
-              {{ sede.estado || 'Sin estado' }}
+          <span
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide"
+            [ngClass]="sedeEstaActiva(sede.estado)
+              ? 'border-[#2B5424]/30 bg-[#eaf2e8] text-[#2B5424]'
+              : 'border-slate-200 bg-slate-100 text-slate-600'">
+            <span class="h-1.5 w-1.5 rounded-full" [ngClass]="sedeEstaActiva(sede.estado) ? 'bg-[#2B5424]' : 'bg-slate-400'"></span>
+            {{ sede.estado || 'Sin estado' }}
+          </span>
+        </div>
+
+        <!-- Métricas compactas de la sede -->
+        <div class="mt-4 grid grid-cols-3 gap-2">
+          <div class="rounded-xl border border-slate-100 bg-white/90 px-3 py-2">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Cupos</span>
+            <span class="text-sm font-black" [ngClass]="i % 2 === 0 ? 'text-[#2B5424]' : 'text-[#b45309]'">
+              {{ sede.cupos_totales || 0 }}
             </span>
           </div>
-
-          <div class="text-right">
-            <button
-              type="button"
-              (click)="seleccionarSede(sede)"
-              [attr.aria-pressed]="sedeSeleccionada?.id_sede === sede.id_sede"
-              class="inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-xl border px-4 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B81F]/50"
-              [ngClass]="sedeSeleccionada?.id_sede === sede.id_sede
-                ? 'border-[#F5B81F] bg-[#F5B81F] text-white shadow-xs'
-                : 'border-[#F3DFA2] bg-[#FFF8E6] text-[#92400E] hover:border-[#F5B81F] hover:bg-[#F5B81F] hover:text-white'">
-              {{ sedeSeleccionada?.id_sede === sede.id_sede ? 'Seleccionada' : 'Seleccionar' }}
-            </button>
+          <div class="rounded-xl border border-slate-100 bg-white/90 px-3 py-2">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">DANE</span>
+            <span class="block truncate text-xs font-bold text-slate-800">{{ sede.codigo_dane || '—' }}</span>
+          </div>
+          <div class="rounded-xl border border-slate-100 bg-white/90 px-3 py-2">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Contrato</span>
+            <span class="block truncate text-xs font-bold text-slate-800">{{ sede.numero_contrato || '—' }}</span>
           </div>
         </div>
-      </div>
+
+        <!-- Pie interactivo -->
+        <div class="mt-4 flex items-center justify-between gap-3 border-t pt-3"
+          [ngClass]="i % 2 === 0 ? 'border-[#c5d9c0]/60' : 'border-[#F3DFA2]/70'">
+          <span class="text-xs font-semibold"
+            [ngClass]="sedeSeleccionada?.id_sede === sede.id_sede
+              ? (i % 2 === 0 ? 'text-[#2B5424]' : 'text-[#92400E]')
+              : 'text-slate-500'">
+            {{ sedeSeleccionada?.id_sede === sede.id_sede ? 'Sede activa en todos los módulos' : 'Clic para gestionar esta sede' }}
+          </span>
+
+          <span
+            class="inline-flex items-center gap-1 rounded-xl border px-3.5 py-1.5 text-xs font-bold transition-all"
+            [ngClass]="sedeSeleccionada?.id_sede === sede.id_sede
+              ? (i % 2 === 0
+                  ? 'border-[#2B5424] bg-[#2B5424] text-white'
+                  : 'border-[#F5B81F] bg-[#F5B81F] text-white')
+              : (i % 2 === 0
+                  ? 'border-[#2B5424]/30 bg-[#eaf2e8] text-[#2B5424] group-hover:bg-[#2B5424] group-hover:text-white'
+                  : 'border-[#F3DFA2] bg-[#FFF8E6] text-[#92400E] group-hover:bg-[#F5B81F] group-hover:text-white')">
+            {{ sedeSeleccionada?.id_sede === sede.id_sede ? 'Activa ✓' : 'Seleccionar →' }}
+          </span>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -388,23 +412,38 @@
         </p>
 
         <div class="space-y-3">
-          <div *ngFor="let jornada of detalle.jornadas"
-            class="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4">
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h4 class="m-0 text-sm font-bold text-slate-900">{{ jornada.nombre_jornada }}</h4>
-              <span class="rounded-full border border-[#2B5424]/30 bg-[#eaf2e8] px-3 py-0.5 text-xs font-bold text-[#2B5424]">
+          <div *ngFor="let jornada of detalle.jornadas; let jIdx = index"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center rounded-xl border p-4"
+            [ngClass]="jIdx % 2 === 0 ? 'border-[#c5d9c0] bg-[#f3f7f1]/50' : 'border-[#F3DFA2] bg-[#FFFBEF]/60'">
+
+            <!-- Lado izquierdo: Jornada y cupos -->
+            <div class="flex flex-wrap items-center justify-between gap-2 md:border-r md:pr-4"
+              [ngClass]="jIdx % 2 === 0 ? 'md:border-[#c5d9c0]' : 'md:border-[#F3DFA2]'">
+              <div>
+                <p class="mb-0.5 mt-0 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                  Jornada
+                </p>
+                <h4 class="m-0 text-sm font-bold text-slate-900">{{ jornada.nombre_jornada }}</h4>
+              </div>
+              <span class="rounded-full border px-3 py-0.5 text-xs font-bold"
+                [ngClass]="jIdx % 2 === 0
+                  ? 'border-[#2B5424]/30 bg-[#eaf2e8] text-[#2B5424]'
+                  : 'border-[#F3DFA2] bg-[#FFFBEF] text-[#92400E]'">
                 {{ jornada.cupos | number }} cupos autorizados
               </span>
             </div>
 
-            <div class="rounded-xl border border-slate-100 bg-white p-3.5">
-              <p class="mb-2.5 mt-0 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
-                Menús / Raciones que maneja esta sede
+            <!-- Lado derecho: Secciones de menú (sin íconos) -->
+            <div>
+              <p class="mb-2 mt-0 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                Secciones de menú
               </p>
               <div *ngIf="jornada.secciones && jornada.secciones.length > 0" class="flex flex-wrap gap-2">
-                <span *ngFor="let seccion of jornada.secciones"
-                  class="inline-flex items-center gap-1.5 rounded-full border border-[#2B5424]/25 bg-[#eaf2e8] px-3 py-1 text-xs font-bold text-[#2B5424]">
-                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">restaurant</span>
+                <span *ngFor="let seccion of jornada.secciones; let sIdx = index"
+                  class="inline-flex items-center rounded-full border px-3.5 py-1 text-xs font-bold"
+                  [ngClass]="(jIdx + sIdx) % 2 === 0
+                    ? 'border-[#2B5424]/25 bg-[#eaf2e8] text-[#2B5424]'
+                    : 'border-[#F3DFA2] bg-[#FFFBEF] text-[#92400E]'">
                   {{ seccion.nombre_seccion }}
                 </span>
               </div>
@@ -412,6 +451,7 @@
                 Esta jornada no tiene secciones de menú configuradas.
               </p>
             </div>
+
           </div>
         </div>
       </article>

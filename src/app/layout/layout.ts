@@ -167,6 +167,17 @@ export class LayoutComponent implements OnInit, OnDestroy {
     return Number(this.sedeActiva?.id_sede) || 0;
   }
 
+  get esSedeTemaAmarillo(): boolean {
+    if (!this.esAdministrador || this.esSuperAdministrador || this.esSupervisor) return false;
+    const idActiva = this.sedeActivaIdAdmin;
+    if (idActiva > 0 && this.sedesAdministrador.length > 0) {
+      const idx = this.sedesAdministrador.findIndex(s => s.id_sede === idActiva);
+      if (idx >= 0) return idx % 2 === 1;
+    }
+    const nom = (this.sedeActiva?.nombre_sede || '').toLowerCase();
+    return nom.includes('secundaria') || nom.includes('alterna') || nom.includes('sede 2');
+  }
+
   private cargarSedesAdministrador(): void {
     const usuario = this.authService.obtenerUsuario();
     const instId = usuario?.id_institucion ? Number(usuario.id_institucion) : undefined;

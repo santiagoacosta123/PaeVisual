@@ -89,6 +89,15 @@ export class InventarioComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
 
+  get esSoloLecturaAdministrador(): boolean {
+    const usuario = this.authService.obtenerUsuario();
+    return !!(
+      usuario &&
+      this.authService.esAdministrador(usuario.rol) &&
+      !this.authService.esSuperAdministrador(usuario.rol)
+    );
+  }
+
   constructor(private productoService: ProductoService) {}
 
   ngOnInit(): void {
@@ -238,6 +247,7 @@ export class InventarioComponent implements OnInit {
   observacionesMovimiento: string = '';
 
   abrirModalNuevo(): void {
+    if (this.esSoloLecturaAdministrador) return;
     this.esEdicion = false;
     this.formIngrediente = {
       nombre: '',
@@ -252,12 +262,14 @@ export class InventarioComponent implements OnInit {
   }
 
   abrirModalEditar(item: Ingrediente): void {
+    if (this.esSoloLecturaAdministrador) return;
     this.esEdicion = true;
     this.formIngrediente = { ...item };
     this.mostrarModal = true;
   }
 
   guardarIngrediente(): void {
+    if (this.esSoloLecturaAdministrador) return;
     if (!this.formIngrediente.nombre.trim()) {
       alert('Por favor ingresa el nombre del ingrediente.');
       return;
@@ -319,6 +331,7 @@ export class InventarioComponent implements OnInit {
   }
 
   eliminarIngrediente(id: number): void {
+    if (this.esSoloLecturaAdministrador) return;
     if (confirm('¿Estás seguro de eliminar este ingrediente del inventario?')) {
       this.productoService.eliminarProducto(id).subscribe({
         next: () => {
@@ -336,6 +349,7 @@ export class InventarioComponent implements OnInit {
   }
 
   abrirModalMovimiento(item: Ingrediente, tipo: 'entrada' | 'salida'): void {
+    if (this.esSoloLecturaAdministrador) return;
     this.itemSeleccionado = item;
     this.tipoMovimiento = tipo;
     this.cantidadMovimiento = 0;
@@ -344,6 +358,7 @@ export class InventarioComponent implements OnInit {
   }
 
   guardarMovimiento(): void {
+    if (this.esSoloLecturaAdministrador) return;
     if (!this.itemSeleccionado) return;
     if (this.cantidadMovimiento <= 0) {
       alert('La cantidad debe ser mayor a cero.');

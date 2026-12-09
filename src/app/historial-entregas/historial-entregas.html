@@ -352,13 +352,13 @@
   }
 
   .he-hint-banner.info {
-    background: #FAF9F5;
-    border-color: #e2e8f0;
-    border-left: 4px solid #94a3b8;
+    background: #F3F7F1;
+    border-color: #C5D9C0;
+    border-left: 4px solid #2B5424;
   }
 
-  .he-hint-banner.info .he-hint-title { color: #1E293B; }
-  .he-hint-banner.info .he-hint-desc  { color: #64748b; }
+  .he-hint-banner.info .he-hint-title { color: #2B5424; }
+  .he-hint-banner.info .he-hint-desc  { color: #475569; }
 
   /* ---------- Selector de Sedes ---------- */
   .he-sedes-bar {
@@ -1467,8 +1467,8 @@
       </div>
     </div>
 
-    <!-- Selector de Sedes (sin iconos) -->
-    <div class="he-sedes-bar" *ngIf="sedes.length > 0">
+    <!-- Selector de Sedes (solo para roles que no seleccionan sede desde Sedes) -->
+    <div class="he-sedes-bar" *ngIf="sedes.length > 0 && !esAdministrador">
       <div class="he-sedes-label">
         <span>Sede de Recepción:</span>
       </div>
