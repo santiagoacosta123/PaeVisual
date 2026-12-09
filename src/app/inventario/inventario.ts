@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject, ChangeDetectorRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ProductoService } from '../services/producto.service';
+import { AuthService } from '../core/auth/auth.service';
 import { CustomSelectComponent } from '../shared/custom-select/custom-select';
 import { SiraeLoaderComponent } from '../shared';
 
@@ -34,11 +36,13 @@ interface InventarioApi {
   cantidad_actual: string;
   stock_minimo: string;
   id_unidad_medida: number;
+  id_sede?: number | null;
 }
 
 interface Ingrediente {
   id_inventario?: number;
   id_ingrediente?: number;
+  id_sede?: number | null;
   nombre: string;
   descripcion: string;
   imagen: string;
@@ -81,10 +85,19 @@ export class InventarioComponent implements OnInit {
   };
 
   private ingredientes: IngredienteApi[] = [];
+  private authService = inject(AuthService);
+  private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   constructor(private productoService: ProductoService) {}
 
   ngOnInit(): void {
+    this.authService.sedeActiva$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.aplicarFiltroInventario();
+        this.cdr.markForCheck();
+      });
     this.cargarDatos();
   }
 
@@ -141,11 +154,20 @@ export class InventarioComponent implements OnInit {
 
   aplicarFiltroInventario(): void {
     const q = (this.busquedaTexto || "").trim().toLowerCase();
+    const usuario = this.authService.obtenerUsuario();
+    const esAdmin = !!(usuario && this.authService.esAdministrador(usuario.rol) && !this.authService.esSuperAdministrador(usuario.rol));
+    const sedeActiva = this.authService.obtenerSedeActiva();
+    const idSedeFiltro = esAdmin && sedeActiva && Number(sedeActiva.id_sede) > 0 ? Number(sedeActiva.id_sede) : null;
+
+    const basePorSede = idSedeFiltro
+      ? this.listaInventario.filter(item => Number(item.id_sede) === idSedeFiltro)
+      : this.listaInventario;
+
     if (!q) {
-      this.listaInventarioFiltrada = this.listaInventario;
+      this.listaInventarioFiltrada = basePorSede;
       return;
     }
-    this.listaInventarioFiltrada = this.listaInventario.filter(item =>
+    this.listaInventarioFiltrada = basePorSede.filter(item =>
       (item.nombre && item.nombre.toLowerCase().includes(q)) ||
       (item.categoria_nombre && item.categoria_nombre.toLowerCase().includes(q)) ||
       (item.descripcion && item.descripcion.toLowerCase().includes(q))
@@ -176,6 +198,7 @@ export class InventarioComponent implements OnInit {
       return {
         id_inventario: item.id_inventario,
         id_ingrediente: item.id_ingrediente,
+        id_sede: item.id_sede ?? null,
         nombre: ingrediente?.nombre_ingrediente || `Ingrediente ${item.id_ingrediente}`,
         descripcion: ingrediente?.descripcion || 'Sin descripción',
         imagen: ingrediente?.imagen_ingrediente || '',

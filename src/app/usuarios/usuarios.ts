@@ -1,4 +1,5 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -102,6 +103,7 @@ export class UsuariosComponent implements OnInit {
 
   supervisorInstitucionesSeleccionadas: number[] = [];
   supervisorRelacionesOriginales: any[] = [];
+  private destroyRef = inject(DestroyRef);
 
   constructor(
     private usuarioService: UsuarioService,
@@ -114,6 +116,11 @@ export class UsuariosComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.authService.sedeActiva$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.cdr.markForCheck();
+      });
     this.cargarRoles();
     this.cargarUsuarios();
     this.cargarInstitucionesYSedes();
@@ -584,7 +591,17 @@ export class UsuariosComponent implements OnInit {
   }
 
   get usuariosFiltrados(): any[] {
+    const usuarioActual = this.authService.obtenerUsuario();
+    const esAdmin = !!(usuarioActual && this.authService.esAdministrador(usuarioActual.rol) && !this.esSuperAdmin);
+    const sedeActiva = this.authService.obtenerSedeActiva();
+    const idSedeFiltro = esAdmin && sedeActiva && Number(sedeActiva.id_sede) > 0 ? Number(sedeActiva.id_sede) : null;
+
     return this.usuariosBase.filter(u => {
+      if (idSedeFiltro) {
+        const uSede = typeof u.id_sede === 'object' ? (u.id_sede?.id_sede || u.id_sede?.id) : u.id_sede;
+        if (Number(uSede) !== idSedeFiltro) return false;
+      }
+
       const textoMatch = 
         (u.nombre?.toLowerCase() || '').includes(this.filtroTexto.toLowerCase()) ||
         (u.apellido?.toLowerCase() || '').includes(this.filtroTexto.toLowerCase()) ||

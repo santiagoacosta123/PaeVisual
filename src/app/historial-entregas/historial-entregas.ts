@@ -193,8 +193,22 @@ export class HistorialEntregas implements OnInit {
     this.institucionIdUsuario = instId;
 
     // Verificar si la institución asignada maneja sedes
-    if (this.esAdministrador && this.institucionIdUsuario) {
-      this.cargarSedesInstitucion(this.institucionIdUsuario);
+    if (this.esAdministrador) {
+      const sedeActiva = this.authService.obtenerSedeActiva();
+      if (sedeActiva && Number(sedeActiva.id_sede) > 0) {
+        this.sedeSeleccionadaId = Number(sedeActiva.id_sede);
+      }
+      this.authService.sedeActiva$
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((sede) => {
+          const idSede = sede && Number(sede.id_sede) > 0 ? Number(sede.id_sede) : null;
+          if (this.sedeSeleccionadaId !== idSede) {
+            this.filtrarPorSede(idSede);
+          }
+        });
+      if (this.institucionIdUsuario) {
+        this.cargarSedesInstitucion(this.institucionIdUsuario);
+      }
     }
 
     // 1. Carga inmediata desde caché local
@@ -272,9 +286,14 @@ export class HistorialEntregas implements OnInit {
             { id_sede: 2, nombre_sede: 'Sede Norte', es_principal: false },
           ];
         }
-        const principal = this.sedes.find(s => s.es_principal);
-        if (principal && this.sedeSeleccionadaId === null) {
-          this.sedeSeleccionadaId = principal.id_sede;
+        const sedeActiva = this.authService.obtenerSedeActiva();
+        if (this.esAdministrador && sedeActiva && Number(sedeActiva.id_sede) === 0) {
+          this.sedeSeleccionadaId = null;
+        } else {
+          const principal = this.sedes.find(s => s.es_principal);
+          if (principal && this.sedeSeleccionadaId === null) {
+            this.sedeSeleccionadaId = principal.id_sede;
+          }
         }
         // Re-filtra desde la lista completa, no desde la ya filtrada
         this.aplicarFiltroInstitucion();

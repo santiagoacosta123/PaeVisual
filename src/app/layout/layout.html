@@ -1221,7 +1221,19 @@
           <div *ngIf="institucionUsuario" class="svh-meta-inline">
             <span class="svh-meta-value" [attr.title]="institucionUsuario">{{ formatearNombreInstitucion(institucionUsuario) }}</span>
             <span class="svh-meta-sep" aria-hidden="true">|</span>
-            <span class="svh-meta-value" [attr.title]="nombreSedeActiva">{{ nombreSedeActiva }}</span>
+            <ng-container *ngIf="sedesAdministrador.length > 0; else textoSedeAdmin">
+              <select
+                aria-label="Seleccionar sede activa"
+                [value]="sedeActivaIdAdmin"
+                (change)="alCambiarSedeAdministrador($event)"
+                style="background: rgba(255,255,255,0.85); border: 1px solid #d5decb; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 700; color: #2B5424; cursor: pointer; outline: none;">
+                <option [value]="0">Todas las sedes</option>
+                <option *ngFor="let s of sedesAdministrador" [value]="s.id_sede">{{ s.nombre_sede }}</option>
+              </select>
+            </ng-container>
+            <ng-template #textoSedeAdmin>
+              <span class="svh-meta-value" [attr.title]="nombreSedeActiva">{{ nombreSedeActiva }}</span>
+            </ng-template>
           </div>
         </div>
 

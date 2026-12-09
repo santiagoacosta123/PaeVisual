@@ -1,4 +1,5 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, ChangeDetectorRef, HostListener, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -257,6 +258,10 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   sedesAdmin: SedeAdminDashboard[] = [];
+  private sedesAdminOrigen: SedeAdminDashboard[] = [];
+  private insumosAdminOrigen: any[] = [];
+  private entregasBaseOrigen: any[] = [];
+  private destroyRef = inject(DestroyRef);
 
   insumosAdmin: InsumoAdminDashboard[] = [];
 
@@ -321,6 +326,11 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       this.cargarDatosDashboard();
     } else {
       // CARGA DE DASHBOARD ADMINISTRADOR INSTITUCIONAL
+      this.authService.sedeActiva$
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this.aplicarFiltroSedeActivaAdmin();
+        });
       this.cargarDatosAdmin();
     }
   }
@@ -477,8 +487,9 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
             ? listaEnt.filter((e: any) => !e.id_institucion || Number(e.id_institucion) === userInstId)
             : listaEnt;
 
-          this.entregasBase = filtradasInst.map((e: any, idx: number) => ({
+          this.entregasBaseOrigen = filtradasInst.map((e: any, idx: number) => ({
             id: Number(e.id_entrega || e.id || idx + 1),
+            idSede: e.id_sede != null ? Number(e.id_sede) : null,
             numeroFactura: e.numero_factura || e.numeroFactura || e.codigo_remision || `ENT-${e.id_entrega || e.id || idx + 1}`,
             loteRegistro: e.lote || e.loteRegistro || '',
             ingrediente: e.ingrediente_nombre || e.nombre_ingrediente || e.ingrediente || 'Insumo PAE',
@@ -492,6 +503,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
             institucionNombre: e.institucion_nombre || e.institucionNombre || '',
             sedeNombre: e.sede_nombre || e.nombre_sede || e.sedeNombre || ''
           }));
+          this.entregasBase = [...this.entregasBaseOrigen];
 
           for (const ent of this.entregasBase) {
             const clave = this.normalizarTextoClave(ent.ingrediente);
@@ -538,8 +550,10 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
               stockEstado: previa?.stockEstado || 'OPTIMO'
             };
           });
+          this.sedesAdminOrigen = sedesApi;
           this.sedesAdmin = sedesApi;
         } else if (sedes !== null) {
+          this.sedesAdminOrigen = [];
           this.sedesAdmin = [];
         }
 
@@ -561,6 +575,7 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
 
             return {
               id: Number(inv.id_inventario || idx + 1),
+              idSede: inv.id_sede != null ? Number(inv.id_sede) : null,
               idInventario: Number(inv.id_inventario) || undefined,
               idIngrediente: idIng || undefined,
               idUnidadMedida: Number(inv.id_unidad_medida) || 1,
@@ -574,14 +589,13 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
               lote: inv.lote || matchEnt?.lote || `INV-${inv.id_inventario || idx + 1}`
             };
           });
+          this.insumosAdminOrigen = this.insumosAdmin;
         } else if (inventario !== null) {
+          this.insumosAdminOrigen = [];
           this.insumosAdmin = [];
         }
 
-        this.recalcularMetricasAdmin();
-        this.actualizarGraficosAdmin();
-        this.cdRef.markForCheck();
-        (this.cdRef as any).detectChanges?.();
+        this.aplicarFiltroSedeActivaAdmin();
       },
       error: () => {}
     });
@@ -988,6 +1002,47 @@ export class InicioComponent implements OnInit, AfterViewInit, OnDestroy {
       this.chartAdminStock.destroy();
       this.chartAdminStock = null;
     }
+  }
+
+  private aplicarFiltroSedeActivaAdmin(): void {
+    const sedeActiva = this.authService.obtenerSedeActiva();
+    const idSede = sedeActiva && Number(sedeActiva.id_sede) > 0 ? Number(sedeActiva.id_sede) : null;
+    const nomSede = (sedeActiva?.nombre_sede || '').trim().toLowerCase();
+
+    if (this.sedesAdminOrigen.length > 0) {
+      this.sedesAdmin = idSede
+        ? this.sedesAdminOrigen.filter(s => Number(s.id) === idSede)
+        : [...this.sedesAdminOrigen];
+    }
+    if (this.insumosAdminOrigen.length > 0) {
+      this.insumosAdmin = idSede
+        ? this.insumosAdminOrigen.filter(i => i.idSede == null || Number(i.idSede) === idSede)
+        : [...this.insumosAdminOrigen];
+    }
+    if (this.entregasBaseOrigen.length > 0) {
+      this.entregasBase = idSede
+        ? this.entregasBaseOrigen.filter(e =>
+            (e.idSede != null && Number(e.idSede) === idSede) ||
+            (nomSede && String(e.sedeNombre || '').trim().toLowerCase() === nomSede)
+          )
+        : [...this.entregasBaseOrigen];
+    }
+
+    const recibidas = (this.entregasBase || []).filter((e: any) =>
+      String(e.estado || '').toUpperCase() === 'RECIBIDA' || String(e.estado || '').toUpperCase() === 'CON_NOVEDAD'
+    );
+    this.metricasAdmin.entregasRecibidasMes = recibidas.length;
+
+    if (idSede && this.sedesAdmin.length === 1) {
+      this.sedeFiltroSeleccionada = this.sedesAdmin[0].nombre;
+    } else if (!idSede) {
+      this.sedeFiltroSeleccionada = 'TODAS';
+    }
+
+    this.recalcularMetricasAdmin();
+    this.actualizarGraficosAdmin();
+    this.cdRef.markForCheck();
+    (this.cdRef as any).detectChanges?.();
   }
 
   recalcularMetricasAdmin(): void {

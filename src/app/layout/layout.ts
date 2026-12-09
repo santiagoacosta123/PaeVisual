@@ -161,6 +161,52 @@ export class LayoutComponent implements OnInit, OnDestroy {
   private notificacionesSubscription?: Subscription;
   private sedesSupervisor: any[] = [];
   private sedesSupervisorCargadas = false;
+  sedesAdministrador: { id_sede: number; nombre_sede: string; id_institucion?: number }[] = [];
+
+  get sedeActivaIdAdmin(): number {
+    return Number(this.sedeActiva?.id_sede) || 0;
+  }
+
+  private cargarSedesAdministrador(): void {
+    const usuario = this.authService.obtenerUsuario();
+    const instId = usuario?.id_institucion ? Number(usuario.id_institucion) : undefined;
+    this.contratosService.getSedes(instId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (lista: any[]) => {
+        const filtradas = (lista || []).filter(s => !instId || Number(s.id_institucion) === instId);
+        this.sedesAdministrador = filtradas.map(s => ({
+          id_sede: Number(s.id_sede || s.id),
+          nombre_sede: s.nombre_sede || s.nombre || `Sede #${s.id_sede || s.id}`,
+          id_institucion: Number(s.id_institucion || instId || 0),
+        })).filter(s => s.id_sede > 0);
+        this.cdr.detectChanges();
+      },
+      error: () => {}
+    });
+  }
+
+  alCambiarSedeAdministrador(event: Event): void {
+    const idSel = Number((event.target as HTMLSelectElement)?.value || 0);
+    const usuario = this.authService.obtenerUsuario();
+    const instId = Number(usuario?.id_institucion || 0);
+    if (idSel <= 0) {
+      this.authService.establecerSedeActiva({
+        id_sede: 0,
+        nombre_sede: 'Todas las sedes',
+        id_institucion: instId,
+        nombre_institucion: this.institucionUsuario || undefined,
+      });
+      return;
+    }
+    const encontrada = this.sedesAdministrador.find(s => s.id_sede === idSel);
+    if (encontrada) {
+      this.authService.establecerSedeActiva({
+        id_sede: encontrada.id_sede,
+        nombre_sede: encontrada.nombre_sede,
+        id_institucion: encontrada.id_institucion || instId,
+        nombre_institucion: this.institucionUsuario || undefined,
+      });
+    }
+  }
 
   // Estado del perfil
   mostrarPerfil = false;
@@ -353,6 +399,10 @@ export class LayoutComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       });
       this.iniciarActualizacionInstituciones();
+    }
+
+    if (this.esAdministrador && !this.esSuperAdministrador && !this.esSupervisor) {
+      this.cargarSedesAdministrador();
     }
 
     if (this.esSuperAdministrador) {
